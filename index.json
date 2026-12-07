@@ -15,13 +15,30 @@
       "title": "Exact dependency reuse: a bundle's declared dependencies determine its checkpoint",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "2300",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "300",
+        "points": "2300",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "400",
+        "total_award_budgets": "59500",
+        "total_awarded": "59320",
+        "total_impact_points": "863",
+        "total_initial_points": "58457",
+        "total_note_points": "12000",
+        "total_reserved_points": "180",
+        "total_returned_points": "8457",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-275-d3efbe884b54-6cacdb43d68e.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/47915354622",
-      "updatedAt": "2026-12-07T21:12:15.243Z",
+      "updatedAt": "2026-12-07T21:12:22.486Z",
       "commentId": 7495757880,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-269-58c594df3d06-583b2e2f85d9",
