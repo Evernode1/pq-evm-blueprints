@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "The 1,227-byte SPHINCS- runtime accepts a 3,300-byte calldata exactly when Ref.verify, the Nat-level form of PR 120 verify at Keccak-256, does",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "statement or artifact already reserved credited or historical",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-234-09c1af4ffe1b-1a1134c37293.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/47861575800",
-      "updatedAt": "2026-12-07T17:28:40.454Z",
+      "updatedAt": "2026-12-07T17:28:45.155Z",
       "commentId": 7487963886,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-151-5581cf58b0d9-ba3c66b95a28",
