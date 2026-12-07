@@ -15,20 +15,40 @@
       "title": "SPHINCS- Yul verifier gas audit: the 150k cap depends on which gas it counts",
       "status": "credited",
       "points": "300",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "300",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "300",
+        "points": "300",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "57500",
+        "total_awarded": "57320",
+        "total_impact_points": "863",
+        "total_initial_points": "56457",
+        "total_note_points": "11700",
+        "total_reserved_points": "180",
+        "total_returned_points": "8117",
+        "transferable": false
+      },
       "awardBudget": "300",
       "initialPaid": "300",
       "impactReserve": "0",
       "reserveReturned": "0",
       "reserveSettled": true,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-109-b20092fbb2a8-8e2fba4ace84",
+        "status": "not-requested"
+      },
       "dependencies": [
         "pr-50-5d20ba2b0537-8635a2592d65"
       ],
       "report": "reports/pr-109-b20092fbb2a8-8e2fba4ace84.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/47860365171",
-      "updatedAt": "2026-12-07T17:20:58.887Z",
+      "updatedAt": "2026-12-07T17:21:06.619Z",
       "commentId": 7448672892,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-286-bcec081d08bb-e03b9c3c0bc0",
