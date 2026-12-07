@@ -15,18 +15,38 @@
       "title": "Exact lifetime hiding budgets for W3-D commit-reveal voting",
       "status": "credited",
       "points": "300",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "300",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "300",
+        "points": "300",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "57800",
+        "total_awarded": "57620",
+        "total_impact_points": "863",
+        "total_initial_points": "56757",
+        "total_note_points": "12000",
+        "total_reserved_points": "180",
+        "total_returned_points": "8117",
+        "transferable": false
+      },
       "awardBudget": "300",
       "initialPaid": "300",
       "impactReserve": "0",
       "reserveReturned": "0",
       "reserveSettled": true,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-297-eabf58f0218e-0d4fbcb9df88",
+        "status": "not-requested"
+      },
       "dependencies": [],
       "report": "reports/pr-297-eabf58f0218e-0d4fbcb9df88.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/47866342667",
-      "updatedAt": "2026-12-07T18:17:37.763Z",
+      "updatedAt": "2026-12-07T18:17:44.944Z",
       "commentId": 7488616012,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-295-365a5a9183c2-0e7d98a0c247",
