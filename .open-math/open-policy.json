@@ -3,7 +3,7 @@
   "problem": "pq-evm-blueprints",
   "repository": "MuncleUscles/pq-evm-blueprints",
   "branch": "research",
-  "objective": "Prove machine-checked security, opcode/bytecode refinement, and >=128-bit gas/complexity improvements across Ethereum's post-quantum execution, signature, and aggregation blueprints under Policy v7 (EthLib, QuantumFoundations, VCVio, PolyFun). Credit substantive advances on four fronts: (1) Verified >=128-bit post-quantum EVM batch verification (EIP-8288 + leanPCS/WHIR over KoalaBear^5 or successor PCS/SNARK verifiers) reducing Glamsterdam (16 gas/byte) block gas below the 6,644,467-gas MCA-128 (B*=266) and 10,759,524-gas Johnson-128 (B*=431) baselines toward <25,000 gas/claim at B<=64 (<1,500,000 total gas), backed by machine-checked soundness; (2) Quantum Random Oracle Model (QROM and compressed-oracle via QuantumFoundations + VCVio) unforgeability theorems, multi-round Fiat-Shamir bounds, and tight quantum query bounds for EthLib leanXMSS, leanSPHINCS, SPHINCS-, WOTS+C, and FORS+C; (3) End-to-end EVM bytecode, Yul, and EthLib.Execution.Evm opcode refinement and PQAI protocol security, covering EIP-8141 validation frames, SETCODEFROM permanent EOA retirement, FOCIL mempool storage non-interference, k-of-n threshold leanSPHINCS wallets (4,814 B baseline), and EIP-8288 commitment-nullifier post-quantum privacy pools; and (4) Composable Blueprint DAG and PnpTrunk checkpoint lemmas with exact dependency reuse, explicit upstream attribution, and strict separation of abstract cryptographic model assumptions from concrete opcode, wire-format, and gas-schedule refinement. Reject stipulated cost formulas, <128-bit toy soundness parameters, and unproved wrappers.",
+  "objective": "Prove upstream-ready post-quantum Ethereum consensus, execution, and cryptographic specifications and theorems directly over the pinned 8-library Policy v7 stack (EthLib@7e6e4b91 pq branch, LeanVM@b813e679, CompPoly, VCVio, QuantumFoundations, PolyFun, OptimalOTS, RiscvZkvm). Highest priority goes to upstream ethereum/EthLib@pq targets stated directly over imported EthLib.* and LeanVM.* types with zero custom wrapper structs in theorem statements and full EthLib CONTRIBUTING.md compliance (ethlibLint: true — normative EIP/RFC/FIPS citations only; zero consensus-specs, execution-specs, or pyspec names, links, or code quotes in Lean text or comments): (1) EthLib#5566 consensus & PQ Gasper on pq: leanXMSS honest block signing & slot attestation aggregation (#5627), external builder bid acceptance & EIP-8483 parentRequests invariants, cross-duty/cross-fork XmssDuty domain & leaf separation, and post-PQ fast-confirmation quorum drift (#2060); (2) EthLib#5604 execution on pq (hegota-devnet-0): EIP-8141 PROOF frames, frameTransactionHash witness-binding injectivity, frame validity & claim-approval invariants, protocol verifiers (0x81a1..0x81a3 incl. leanSPHINCS), EIP-8298 SETCODEFROM irreversible ECDSA/EIP-7702 retirement, and EIP-8483 PQ validator/builder registration predeploys (#5689); (3) >=128-bit QROM and compressed-oracle security (QuantumFoundations + VCVio) for leanXMSS, leanSPHINCS, SPHINCS-, WOTS+C, FORS+C, OptimalOTS, and WHIR Fiat-Shamir; and (4) Verified >=128-bit WHIR/leanPCS EVM verifiers (MCA-128 <=1.5M batch gas at B<=64; Johnson-128 <=600k single-withdrawal post-BN254 privacy pools), EIP-8479/LeanDA 128-column Keccak PeerDAS, and W3-D rollup blueprints. Reject custom toy re-models of EthLib types, <128-bit parameters, stipulated gas formulas, split micro-lemmas, and non-diagnostic research notes.",
   "toolchain": "lean4:4.36.0",
   "allowed_axioms": [
     "propext",
@@ -11,7 +11,7 @@
     "Quot.sound"
   ],
   "admission": "open",
-  "notes": "The isolated Lean, Mathlib and reviewed Policy v7 upstream library verifier checks the exact submitted theorem, definitions and dependencies across six independent kernels. GenLayer decides relevance, attribution and nontransferable research credit under this objective. Written research notes receive nonformal review.",
+  "notes": "The isolated Lean 4.36.0, Mathlib, and reviewed 8-library Policy v7 verifier (EthLib@7e6e4b91, LeanVM@b813e679, CompPoly, VCVio, QuantumFoundations, PolyFun, OptimalOTS, RiscvZkvm) enforces ethlibLint: true and checks the exact submitted theorem, definitions, and dependencies across six proof checkers (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron). GenLayer decides relevance, upstream EthLib@pq readiness, attribution, and nontransferable research credit under this objective. Non-formal research notes are restricted to diagnostic counterexample/impossibility findings (30-point cap, at most one credited note per GitHub account).",
   "mathlib": {
     "repository": "leanprover-community/mathlib4",
     "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
@@ -20,7 +20,7 @@
     {
       "prefix": "EthLib",
       "repository": "ethereum/EthLib",
-      "commit": "212d502f4cdecf59985e427a7c31e5a623be5416"
+      "commit": "7e6e4b9152463e04e21d1597bcfcd17cd3ca823c"
     },
     {
       "prefix": "VCVio",
@@ -36,7 +36,28 @@
       "prefix": "PolyFun",
       "repository": "Verified-zkEVM/PolyFun",
       "commit": "7f64d8b21a0e52d5f84b1a9477e9e65e44edf429"
+    },
+    {
+      "prefix": "CompPoly",
+      "repository": "Verified-zkEVM/CompPoly",
+      "commit": "afb9b1363984a70f10e24bd597f6ff40ebc8afbb"
+    },
+    {
+      "prefix": "LeanVM",
+      "repository": "leanEthereum/leanVM",
+      "commit": "b813e6792f81be77b6b6bef8baae539a0426fe48"
+    },
+    {
+      "prefix": "OptimalOTS",
+      "repository": "leanEthereum/ots.golf-dev",
+      "commit": "8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c"
+    },
+    {
+      "prefix": "RiscvZkvm",
+      "repository": "Verified-zkEVM/riscv-zkvm",
+      "commit": "b878729f3e58629819283635240d021b5f6c21ac"
     }
   ],
+  "ethlibLint": true,
   "checker": "serialized-kernels-v1"
 }
