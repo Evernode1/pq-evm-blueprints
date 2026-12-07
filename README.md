@@ -296,6 +296,563 @@ theorem hasClaim_and_defaultVerifyCode_of_secp256k1_proofFrame
 
 ---
 
+### Priority `#4` (`Challenge IV-I`): `leanSPHINCS` EVM Bytecode Refinement (`Milestones M1–M5`: `ADRS`, `H_msg`, `FORS`, `WOTS+C` Hypertree & `processMessage` Equivalence on `pq@7e6e4b9152`)
+
+#### Protocol Context & Primary-Source Paths in `ethereum/EthLib@7e6e4b9152`
+- **`EthLib` `leanSPHINCS` Re-Exports (`leanEthereum/leanVM@b813e679` `formal/Statement`):**
+  - `EthLib/Cryptography/Proofs/HashSignatures.lean` defines `EthLib.Cryptography.HashSignatures.Message` (`32 B`), `Sphincs.PublicKey` (`32 B`: `PK.seed` in bytes `0..16` and `PK.root` in bytes `16..32` via `HashSig.littleEndianBytes 16`), `Sphincs.Signature` (`7,740 B`: `16 B` randomizer `R` + `4,224 B` FORS opening + `1,156 + 1,156 + 1,188 = 3,500 B` hypertree layers `0, 1, 2`), and `Sphincs.verify : PublicKey → Message → Signature → Bool := _root_.Sphincs.verifyWithKeccak`.
+  - `EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean` defines `VERIFY_PERMUTATIONS : Nat := 515` and proves `verifyPermutations_le` (`≤ 515` on every input) and `verifyPermutations_of_verify` (`= 515` whenever `Sphincs.verify publicKey message signature = true`).
+- **Hegota `PROOF`-Frame Verifier vs. Pre-Hegota L1 & L2 EVM Contract Bytecode:**
+  - In `EthLib/Execution/FrameTransactions/Types.lean` and `EthLib/Execution/Evm/ProtocolVerifiers.lean`, `LEANSPHINCS_VERIFIER` (`0x81a3`, `LEANSPHINCS_VERIFIER_GAS = 13,200`, `PROOF_CLAIM_LENGTH = 64`, `LEANSPHINCS_SIGNATURE_LENGTH = 7,740`) is active only at `fork ≥ .hegota` and is evaluated natively **only** by EIP-8141 `PROOF` frames; an ordinary EVM message call (`CALL` / `STATICCALL`) to a protocol verifier address halts exceptionally with `.protocolVerifierCall address` (`EthLib/Execution/Evm/Call/MessageCall.lean`).
+  - On pre-Hegota L1 (`fork < .hegota`, e.g., `.dencun`, `.pectra`, `.fusaka`) and on L2 smart accounts (Safe `ISignatureValidator` / ERC-4337 `IAccount` validators), `isProtocolVerifier fork _ = false` and smart accounts execute deployed `(code : ByteArray)` EVM contract bytecode (`code.size ≤ 24576` under EIP-170, `code[0]? ≠ some 0xef` under EIP-3541).
+  - No external prototype repository is assumed to be Safe's canonical contract: Milestone `M5` parameterizes verification over arbitrary deployable EVM contract bytecode `(code : ByteArray)` and explicit execution gas bound `(G : Nat)` (`G ≤ GasCosts.TX_MAX_GAS_LIMIT`) over the canonical `7,804 B` packed calldata layout `pk (32 B) || msg (32 B) || sig (7,740 B)` (`ProtocolVerifiers.lean`), quantified across `(Meter : Type) [GasMeter Meter] [LawfulGasMeter Meter]` (covering both single-counter `Nat` gas before `.glamsterdam` and EIP-8037 `StateGasMeter` from `.glamsterdam` onward).
+
+#### Canonical `leanSPHINCS` Intrinsic `KECCAK256` & Permutation Breakdown (`EthLib@7e6e4b9152`)
+
+Each EVM `KECCAK256` call on `r` bytes costs `30 + 6 * ceil(r / 32)` intrinsic `KECCAK256` opcode gas (`EthLib/Execution/Evm/Gas/Prices.lean`: `OPCODE_KECCAK256_BASE = 30`, `OPCODE_KECCAK256_PER_WORD = 6`) and `floor(r / 136) + 1` `Keccak-f[1600]` permutations (`Permutations.lean`: `count_keccak256With`):
+
+| Verification Stage | `KECCAK256` Calls | Input Bytes `r` | `32 B` Words `ceil(r/32)` | Intrinsic Gas / Call | Stage Intrinsic `KECCAK256` Gas | `Keccak-f[1600]` / Call `floor(r/136)+1` | Stage Permutations |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1. `H_msg` (`messageDigestCall`, `i = 0, 1`) | `2` | `84` | `3` | `48` | `96` | `1` | `2` |
+| 2. FORS leaves (`forsLeafHash`) | `24` | `64` | `2` | `42` | `1,008` | `1` | `24` |
+| 3. FORS Merkle path nodes (`24 × 10`) | `240` | `80` | `3` | `48` | `11,520` | `1` | `240` |
+| 4. FORS root compression `T_k` (`forsPublicKey`) | `1` | `432` | `14` | `114` | `114` | `4` | `4` |
+| 5. WOTS+C layer counter encoding (`encode`) | `3` | `68` | `3` | `48` | `144` | `1` | `3` |
+| 6. WOTS+C chain steps (`3 × 64` fixed-sum steps) | `192` | `64` | `2` | `42` | `8,064` | `1` | `192` |
+| 7. WOTS+C one-time leaves `T_l` (`leafHash`) | `3` | `1,072` | `34` | `234` | `702` | `8` | `24` |
+| 8. Hypertree Merkle path nodes (`8 + 8 + 10`) | `26` | `80` | `3` | `48` | `1,248` | `1` | `26` |
+| **Total (Accepting Verification)** | **`491`** | — | **`1,361`** | — | **`22,896` gas** | — | **`515` perms** |
+
+#### `FullLeanV7` Elaboration, Export Semantics & `ethlibLint` Audit Summary
+
+| Milestone Module | Goal ID | Target Theorem | `--trust=0` `-DwarningAsError` | `self_defs` | `semantics()` `stmt_bytes` (`< 32,768`) | `leanexport` NDJSON / Nodes | `statement_hash` | `ethlibLint` |
+|---|---|---|---|---:|---:|---|---|---|
+| `M1_AdrsEncodingMutation` | `LeanSphincsEvm_M1_AdrsEncodingMutation` | `leanSphincs_adrs_u256_encoding_and_mutation` | PASS | `0` | `15,406` B | `5.4 MiB` / `95,182` | `836a09f2db083ae1611a9947b07ad55531edfc9b54cbef0ca3dbe367f3bc0ea6` | PASS (`0` findings) |
+| `M2_HmsgDigestExtraction` | `LeanSphincsEvm_M2_HmsgDigestExtraction` | `leanSphincs_hmsg_and_digest_extraction` | PASS | `0` | `6,800` B | `8.8 MiB` / `157,874` | `47a78a88ef73051998333860d767e2eab4a5f036109a39f7f88b210081673b63` | PASS (`0` findings) |
+| `M3_ForsRootRecovery` | `LeanSphincsEvm_M3_ForsRootRecovery` | `leanSphincs_fors_root_recovery` | PASS | `0` | `14,548` B | `6.6 MiB` / `119,332` | `5a4d343585d29a1d583b779db7a5ab96f723e4726e85d21a72f71cb646ff017e` | PASS (`0` findings) |
+| `M4_WotsCHypertreeLayer` | `LeanSphincsEvm_M4_WotsCHypertreeLayer` | `leanSphincs_wotsc_and_hypertree_layer` | PASS | `0` | `18,553` B | `8.8 MiB` / `157,163` | `9f5823a1eb2079b375958de8d905b92a49fa4da5dcc4d570d6fb5b1baf1a8b2f` | PASS (`0` findings) |
+| `M5_EvmVerifyEquivalence` | `LeanSphincsEvm_M5_EvmVerifyEquivalence` | `leanSphincs_evm_processMessage_iff_verify` | PASS | `0` | `14,363` B | `92.3 MiB` / `1,765,552` | `5d08f41cbe661d7e340ea28a413701f52123d36d7290888ced07883e827f03ef` | PASS (`0` findings) |
+
+> **Prover Tactic Note:** When proving theorems mentioning `Sphincs.verify` (such as `M5`), never invoke unrestricted `simp` or `simpa` on a goal containing `Sphincs.verify`, as Lean will attempt to unfold `_root_.Sphincs.verifyWithKeccak` across all 515 Keccak permutations and hit `maxHeartbeats`. Always rewrite arguments via `rw` / `subst` or `simp only [...]` (matching `EthLib/Execution/Proofs/Evm/ProtocolVerifiers.lean`).
+
+#### `M1` (`LeanSphincsEvm_M1_AdrsEncodingMutation`) — `ADRS` Byte-Word Encoding & In-Place `U256` Word-Masking Mutation Refinement
+- **Bundle `imports`:** `["EthLib.Cryptography.Proofs.LeanSphincs.Permutations", "EthLib.Execution.Evm"]`
+- **Scope:** Proves that packing FIPS 205 §4.2 32-byte `ADRS` fields into a single big-endian EVM `U256` word via `EthLib.Execution.Evm.{bitwiseOr, bitwiseShl, wordBytes}` matches `_root_.Sphincs.makeAddress.toBytes` and `_root_.Sphincs.addressedHashInput` (`PK.seed || ADRS || payload`), and that in-place EVM `bitwiseAnd`/`bitwiseOr`/`bitwiseShl` word mutations from the FORS base word and per-layer base word match `_root_.Sphincs.hashDomainFields` across all 7 verification hash domains (`.forsLeaf`, `.forsNode`, `.forsRoots`, `.encoding`, `.chain`, `.leaf`, `.node`).
+- **Verified Lean 4.36.0 Frontier Specification (`lean --trust=0` `exit=0`, `self_defs = 0`, `15,406` B canonical):**
+```lean
+import Init
+import EthLib.Cryptography.Proofs.LeanSphincs.Permutations
+import EthLib.Execution.Evm
+
+namespace B_4e9f363afdb3f2d24ae405a8a4a9f243c796c1f562005c24b859d9ef5f65c96d
+
+/-!
+# Milestone 1: leanSPHINCS 32-byte ADRS word packing and in-place mutation
+
+Big-endian 256-bit word packing and bit-masking updates agree with FIPS 205 section 4.2 addresses.
+-/
+
+open EthLib.Base
+open EthLib.Execution.Evm
+open EthLib.Cryptography.HashSignatures
+
+/-- Packing and mutating a 32-byte address word in place match every domain of the scheme. -/
+theorem leanSphincs_adrs_u256_encoding_and_mutation
+    {pk : Bytes32} {payload : ByteArray}
+    {layer tree keyPair chainOrTreeHeight hashOrTreeIndex : Nat}
+    {addressType : _root_.Sphincs.AddressType}
+    {idx : _root_.Sphincs.Index} {forsTree : _root_.Sphincs.ForsTreeIndex}
+    {forsLeaf : _root_.Sphincs.ForsLeafIndex}
+    {hypertreeLayer : _root_.Sphincs.Layer} {chainIdx : _root_.Sphincs.ChainIndex}
+    {stepIdx : HashSig.ChainStep} {height nodeIdx : Nat} :
+    let packWord : Nat → Nat → Nat → Nat → Nat → Nat → U256 :=
+      fun l t ty kp ch hi =>
+        bitwiseOr (bitwiseShl 224#256 (BitVec.ofNat 256 (l % 4294967296)))
+          (bitwiseOr (bitwiseShl 128#256 (BitVec.ofNat 256 (t % 18446744073709551616)))
+            (bitwiseOr (bitwiseShl 96#256 (BitVec.ofNat 256 ty))
+              (bitwiseOr (bitwiseShl 64#256 (BitVec.ofNat 256 (kp % 4294967296)))
+                (bitwiseOr (bitwiseShl 32#256 (BitVec.ofNat 256 (ch % 4294967296)))
+                  (BitVec.ofNat 256 (hi % 4294967296))))))
+    let adrsWord : U256 :=
+      packWord layer tree addressType.word keyPair chainOrTreeHeight hashOrTreeIndex
+    let adrsSpec :=
+      _root_.Sphincs.makeAddress layer tree addressType keyPair chainOrTreeHeight hashOrTreeIndex
+    let pkSeed : ByteArray := (⟨pk.toArray⟩ : ByteArray).extract 0 16
+    let maskHigh192 : U256 := bitwiseShl 64#256 (BitVec.allOnes 256)
+    let maskHigh128 : U256 := bitwiseShl 128#256 (BitVec.allOnes 256)
+    let maskTreeKeyPair : U256 :=
+      bitwiseOr maskHigh128 (bitwiseShl 64#256 0xffffffff#256)
+    let t0 : Nat := forsTree.val * 1024 + forsLeaf.val
+    let forsBase : U256 := packWord 0 (idx.val / 256) 3 (idx.val % 256) 0 0
+    let wForsLeaf : U256 := bitwiseOr forsBase (BitVec.ofNat 256 t0)
+    let wForsNode : U256 :=
+      bitwiseOr (bitwiseAnd wForsLeaf maskHigh192)
+        (bitwiseOr (bitwiseShl 32#256 (BitVec.ofNat 256 height))
+          (BitVec.ofNat 256 (t0 >>> height)))
+    let wForsRoots : U256 :=
+      bitwiseOr (bitwiseAnd wForsNode maskTreeKeyPair) (bitwiseShl 96#256 4#256)
+    let htTree := _root_.Sphincs.treeOfIndex hypertreeLayer idx
+    let htLeaf := _root_.Sphincs.leafOfIndex hypertreeLayer idx
+    let layerBase : U256 := packWord hypertreeLayer.val htTree.val 0 htLeaf.val 0 0
+    let wEnc : U256 := bitwiseOr layerBase (bitwiseShl 96#256 7#256)
+    let wChain : U256 :=
+      bitwiseOr layerBase
+        (bitwiseOr (bitwiseShl 32#256 (BitVec.ofNat 256 chainIdx.val))
+          (BitVec.ofNat 256 stepIdx.val))
+    let wLeaf : U256 := bitwiseOr layerBase (bitwiseShl 96#256 1#256)
+    let wTree : U256 :=
+      bitwiseOr (bitwiseAnd layerBase maskHigh128)
+        (bitwiseOr (bitwiseShl 96#256 2#256)
+          (bitwiseOr (bitwiseShl 32#256 (BitVec.ofNat 256 height))
+            (BitVec.ofNat 256 nodeIdx)))
+    1 ≤ height ∧ height ≤ _root_.Sphincs.forsTreeHeight ∧ nodeIdx < 4294967296 →
+      (wordBytes adrsWord).data.toList = adrsSpec.toBytes ∧
+      (pkSeed ++ wordBytes adrsWord ++ payload).data.toList =
+        _root_.Sphincs.addressedHashInput (⟨pk⟩ : Sphincs.PublicKey).fields.publicSeed
+          adrsSpec payload.data.toList ∧
+      (wordBytes wForsLeaf).data.toList =
+        (_root_.Sphincs.hashDomainFields (.forsLeaf idx forsTree forsLeaf)).toBytes ∧
+      (wordBytes wForsNode).data.toList =
+        (_root_.Sphincs.hashDomainFields
+          (.forsNode idx forsTree height (forsLeaf.val / 2 ^ height))).toBytes ∧
+      (wordBytes wForsRoots).data.toList =
+        (_root_.Sphincs.hashDomainFields (.forsRoots idx)).toBytes ∧
+      (wordBytes wEnc).data.toList =
+        (_root_.Sphincs.hashDomainFields (.encoding hypertreeLayer htTree htLeaf)).toBytes ∧
+      (wordBytes wChain).data.toList =
+        (_root_.Sphincs.hashDomainFields
+          (.chain hypertreeLayer htTree htLeaf chainIdx stepIdx)).toBytes ∧
+      (wordBytes wLeaf).data.toList =
+        (_root_.Sphincs.hashDomainFields (.leaf hypertreeLayer htTree htLeaf)).toBytes ∧
+      (wordBytes wTree).data.toList =
+        (_root_.Sphincs.hashDomainFields
+          (.node hypertreeLayer htTree height nodeIdx)).toBytes := by
+  ...
+
+end B_4e9f363afdb3f2d24ae405a8a4a9f243c796c1f562005c24b859d9ef5f65c96d
+```
+
+#### `M2` (`LeanSphincsEvm_M2_HmsgDigestExtraction`) — `EthLib` ↔ `LeanVM` Keccak-256 Bridge, `H_msg` Two-Call Evaluation & Digest Index Extraction
+- **Bundle `imports`:** `["EthLib.Cryptography.Proofs.LeanSphincs.Permutations", "EthLib.Execution.Evm"]`
+- **Scope:** Proves (1) byte-for-byte agreement between `EthLib.Cryptography.Hash.Keccak.keccak256` and `LeanVM.Protocol.KeccakHash.keccak256`, (2) agreement between `HashSig.littleEndianBytes 16 (HashSig.truncateHash ...)` and the top 16 bytes `(wordBytes (keccak data)).extract 0 16` of EVM's `KECCAK256` word, and (3) exact recovery of the 26-bit hypertree index `digestIndex` (`((d0 & 0x3ff) << 16) | (d1 >> 240)`) and all 24 10-bit FORS leaf indices `digestForsLeaves` (`(d0 >> (246 - 10 * κ)) & 0x3ff`) from the two `84`-byte `KECCAK256` calls over `7,804`-byte packed calldata `pk || msg || sig`.
+- **Verified Lean 4.36.0 Frontier Specification (`lean --trust=0` `exit=0`, `self_defs = 0`, `6,800` B canonical):**
+```lean
+import Init
+import EthLib.Cryptography.Proofs.LeanSphincs.Permutations
+import EthLib.Execution.Evm
+
+namespace B_692d2a6bd75bd78ecf2ff93f4009952589cc7c880d81f0f61f7c577ea472d1d2
+
+/-!
+# Milestone 2: Keccak-256 bridge, H_msg evaluation and digest index extraction
+
+Two 84-byte KECCAK256 calls over calldata slices recover the 26-bit index and 24 FORS leaves.
+-/
+
+open EthLib.Base
+open EthLib.Execution.Evm
+open EthLib.Cryptography.HashSignatures
+
+/-- EVM Keccak-256 agrees with the scheme hash and extracts the tree index and FORS leaves. -/
+theorem leanSphincs_hmsg_and_digest_extraction
+    {data : ByteArray} {pk msg : Bytes32} {sig : Sphincs.Signature} :
+    let calldata : ByteArray := ⟨pk.toArray⟩ ++ ⟨msg.toArray⟩ ++ ⟨sig.bytes.toArray⟩
+    let hmsgPrefix : ByteArray := calldata.extract 64 80 ++ calldata.extract 0 64
+    let in0 : ByteArray := hmsgPrefix ++ ⟨#[0, 0, 0, 0]⟩
+    let in1 : ByteArray := hmsgPrefix ++ ⟨#[0, 0, 0, 1]⟩
+    let d0 : U256 := keccak in0
+    let d1 : U256 := keccak in1
+    let digest :=
+      Id.run (_root_.Sphincs.Verification.messageDigest (m := Id) LeanVM.Semantics.keccakF1600
+        (⟨pk⟩ : Sphincs.PublicKey).fields sig.fields.randomizer ⟨msg⟩)
+    (EthLib.Cryptography.Hash.Keccak.keccak256 data).toList =
+        LeanVM.Protocol.KeccakHash.digestBytes
+          (LeanVM.Protocol.KeccakHash.keccak256 data.data.toList) ∧
+      HashSig.littleEndianBytes 16
+          (HashSig.truncateHash
+            (Id.run (HashSig.OverPermutation.keccakHash (m := Id)
+              LeanVM.Semantics.keccakF1600 data.data.toList))) =
+        ((wordBytes (keccak data)).extract 0 16).data.toList ∧
+      in0.size = 84 ∧
+      in1.size = 84 ∧
+      (_root_.Sphincs.digestIndex digest).val =
+        (bitwiseOr (bitwiseShl 16#256 (bitwiseAnd d0 0x3ff#256))
+          (bitwiseShr 240#256 d1)).toNat ∧
+      ∀ forsTree : _root_.Sphincs.ForsTreeIndex,
+        (_root_.Sphincs.digestForsLeaves digest forsTree).val =
+          (bitwiseAnd (bitwiseShr (BitVec.ofNat 256 (246 - 10 * forsTree.val)) d0)
+            0x3ff#256).toNat := by
+  ...
+
+end B_692d2a6bd75bd78ecf2ff93f4009952589cc7c880d81f0f61f7c577ea472d1d2
+```
+
+#### `M3` (`LeanSphincsEvm_M3_ForsRootRecovery`) — `FORS` 24-Tree Height-10 Byte-Slice & `432 B` `T_k` Root Recovery Equivalence
+- **Bundle `imports`:** `["EthLib.Cryptography.Proofs.LeanSphincs.Permutations", "EthLib.Execution.Evm"]`
+- **Scope:** Proves that slicing the `4,224`-byte FORS region `calldata[80..4304]` into `24` openings of `176 B` each (`16 B` leaf secret + `10 × 16 B` authentication path), running the `24` `64`-byte leaf `keccak` calls and `240` `80`-byte Merkle node `keccak` calls, and hashing the `432`-byte `T_k` root buffer (`16 B` `PK.seed` + `32 B` `FORS_ROOTS` `ADRS` + `384 B` concatenated roots) matches `_root_.Sphincs.Verification.forsTreeRecover` on every tree and `_root_.Sphincs.Verification.forsRecover` overall.
+- **Verified Lean 4.36.0 Frontier Specification (`lean --trust=0` `exit=0`, `self_defs = 0`, `14,548` B canonical):**
+```lean
+import Init
+import EthLib.Cryptography.Proofs.LeanSphincs.Permutations
+import EthLib.Execution.Evm
+
+namespace B_531f64b1fed1e5cf7b7707040dbd2573b8da52795aba7d7b3a2025f4093ec802
+
+/-!
+# Milestone 3: FORS 24-tree height-10 byte-slice and 432-byte root recovery
+
+Slicing the 4224-byte FORS opening and hashing the 24 roots recover the FORS public key.
+-/
+
+open EthLib.Base
+open EthLib.Execution.Evm
+open EthLib.Cryptography.HashSignatures
+
+/-- Byte-level FORS leaf, path and 432-byte root hashes match FORS public-key recovery. -/
+theorem leanSphincs_fors_root_recovery
+    {pk msg : Bytes32} {sig : Sphincs.Signature}
+    {idx : _root_.Sphincs.Index}
+    {leaves : _root_.Sphincs.ForsTreeIndex → _root_.Sphincs.ForsLeafIndex} :
+    let calldata : ByteArray := ⟨pk.toArray⟩ ++ ⟨msg.toArray⟩ ++ ⟨sig.bytes.toArray⟩
+    let pkSeed : ByteArray := calldata.extract 0 16
+    let forsSlice : ByteArray := calldata.extract 80 4304
+    let forsBase : U256 :=
+      bitwiseOr (bitwiseShl 128#256 (BitVec.ofNat 256 (idx.val / 256)))
+        (bitwiseOr (bitwiseShl 96#256 3#256)
+          (bitwiseShl 64#256 (BitVec.ofNat 256 (idx.val % 256))))
+    let treeRoot : _root_.Sphincs.ForsTreeIndex → ByteArray := fun forsTree =>
+      let s := leaves forsTree
+      let t0 := forsTree.val * 1024 + s.val
+      let adrs0 := wordBytes (bitwiseOr forsBase (BitVec.ofNat 256 t0))
+      let secret := forsSlice.extract (176 * forsTree.val) (16 + 176 * forsTree.val)
+      let leaf0 := (wordBytes (keccak (pkSeed ++ adrs0 ++ secret))).extract 0 16
+      (List.range 10).foldl (fun cur z =>
+        let sib :=
+          forsSlice.extract (16 + 176 * forsTree.val + 16 * z)
+            (32 + 176 * forsTree.val + 16 * z)
+        let adrsZ :=
+          wordBytes (bitwiseOr forsBase
+            (bitwiseOr (bitwiseShl 32#256 (BitVec.ofNat 256 (z + 1)))
+              (BitVec.ofNat 256 (t0 >>> (z + 1)))))
+        let children := if s.val.testBit z then sib ++ cur else cur ++ sib
+        (wordBytes (keccak (pkSeed ++ adrsZ ++ children))).extract 0 16) leaf0
+    let rootsConcat : ByteArray :=
+      (List.finRange 24).foldl (fun acc forsTree => acc ++ treeRoot forsTree) ByteArray.empty
+    let adrsRoots : ByteArray :=
+      wordBytes (
+        bitwiseOr (bitwiseShl 128#256 (BitVec.ofNat 256 (idx.val / 256)))
+          (bitwiseOr (bitwiseShl 96#256 4#256)
+            (bitwiseShl 64#256 (BitVec.ofNat 256 (idx.val % 256)))))
+    let tkInput : ByteArray := pkSeed ++ adrsRoots ++ rootsConcat
+    forsSlice.size = 4224 ∧
+      tkInput.size = 432 ∧
+      (∀ forsTree : _root_.Sphincs.ForsTreeIndex,
+        (treeRoot forsTree).data.toList =
+          HashSig.littleEndianBytes 16
+            (Id.run (_root_.Sphincs.Verification.forsTreeRecover (m := Id)
+              LeanVM.Semantics.keccakF1600 (⟨pk⟩ : Sphincs.PublicKey).fields.publicSeed
+              idx forsTree (leaves forsTree) (sig.fields.forsOpening forsTree)))) ∧
+      ((wordBytes (keccak tkInput)).extract 0 16).data.toList =
+        HashSig.littleEndianBytes 16
+          (Id.run (_root_.Sphincs.Verification.forsRecover (m := Id)
+            LeanVM.Semantics.keccakF1600 (⟨pk⟩ : Sphincs.PublicKey).fields.publicSeed
+            idx leaves sig.fields.forsOpening)) := by
+  ...
+
+end B_531f64b1fed1e5cf7b7707040dbd2573b8da52795aba7d7b3a2025f4093ec802
+```
+
+#### `M4` (`LeanSphincsEvm_M4_WotsCHypertreeLayer`) — `WOTS+C` 64-Chain Base-4 Fixed-Sum (`T = 128`, `64` Steps) + `1,072 B` Leaf `T_l` & Height `8/8/10` Hypertree Layer Equivalence
+- **Bundle `imports`:** `["EthLib.Cryptography.Proofs.LeanSphincs.Permutations", "EthLib.Execution.Evm"]`
+- **Scope:** Proves for every layer `l : Fin 3` (`1,156 B` on layers `0, 1` with height `8`; `1,188 B` on layer `2` with height `10`, starting at `calldata[4304 + layerSignatureOffset l]`) that the `68`-byte WOTS+C encoding `keccak` call extracts all `64` base-4 digits matching `_root_.Sphincs.TargetSum.base2bDigits`, rejects (`= none`) when the digit sum differs from `targetSum = 128`, and when equal to `128` executes exactly `64` chain steps (`64 B` each) plus the `1,072`-byte `T_l` leaf hash and `h_l`-step (`8`, `8`, or `10`) `80`-byte Merkle fold matching `_root_.Sphincs.Verification.otsLeaf` and `treeFold`.
+- **Verified Lean 4.36.0 Frontier Specification (`lean --trust=0` `exit=0`, `self_defs = 0`, `18,553` B canonical):**
+```lean
+import Init
+import EthLib.Cryptography.Proofs.LeanSphincs.Permutations
+import EthLib.Execution.Evm
+
+namespace B_b6f8c0868e556140e6933d9a1a9e12b40a467ac60d32bb0e65eed82e825f5820
+
+/-!
+# Milestone 4: WOTS+C 64-chain target-sum leaf and hypertree layer equivalence
+
+Byte-level WOTS+C digit-sum checks, 64-step chain walks, 1072-byte leaves and Merkle folds agree.
+-/
+
+open EthLib.Base
+open EthLib.Execution.Evm
+open EthLib.Cryptography.HashSignatures
+
+/-- Concrete WOTS+C counter checks, 64 chain steps, 1072-byte leaf hash and tree fold match. -/
+theorem leanSphincs_wotsc_and_hypertree_layer
+    {pk msg : Bytes32} {sig : Sphincs.Signature}
+    {idx : _root_.Sphincs.Index} {l : _root_.Sphincs.Layer}
+    {msgDigest : HashSig.Digest} :
+    let calldata : ByteArray := ⟨pk.toArray⟩ ++ ⟨msg.toArray⟩ ++ ⟨sig.bytes.toArray⟩
+    let pkSeed : ByteArray := calldata.extract 0 16
+    let pubSeed := (⟨pk⟩ : Sphincs.PublicKey).fields.publicSeed
+    let tree := _root_.Sphincs.treeOfIndex l idx
+    let leaf := _root_.Sphincs.leafOfIndex l idx
+    let layerOff : Nat := 4304 + _root_.Sphincs.layerSignatureOffset l
+    let layerSlice : ByteArray :=
+      calldata.extract layerOff (layerOff + _root_.Sphincs.layerSignatureByteCount l)
+    let msg16 : ByteArray := ⟨(HashSig.littleEndianBytes 16 msgDigest).toArray⟩
+    let layerTreeBase : U256 :=
+      bitwiseOr (bitwiseShl 224#256 (BitVec.ofNat 256 l.val))
+        (bitwiseShl 128#256 (BitVec.ofNat 256 tree.val))
+    let layerBase : U256 :=
+      bitwiseOr layerTreeBase (bitwiseShl 64#256 (BitVec.ofNat 256 leaf.val))
+    let encInput : ByteArray :=
+      pkSeed ++ wordBytes (bitwiseOr layerBase (bitwiseShl 96#256 7#256)) ++
+        msg16 ++ layerSlice.extract 0 4
+    let encWord : U256 := keccak encInput
+    let digitAt : Fin 64 → Nat := fun i =>
+      (bitwiseAnd (bitwiseShr (BitVec.ofNat 256 (254 - 2 * i.val)) encWord) 3#256).toNat
+    let digitTotal : Nat :=
+      (List.finRange 64).foldl (fun acc i => acc + digitAt i) 0
+    let remSteps : Nat :=
+      (List.finRange 64).foldl (fun acc i => acc + (3 - digitAt i)) 0
+    let endpointsConcat : ByteArray :=
+      (List.finRange 64).foldl (fun acc (i : Fin 64) =>
+        let d := digitAt i
+        let startVal := layerSlice.extract (4 + 16 * i.val) (20 + 16 * i.val)
+        let endVal := (List.range (3 - d)).foldl (fun v k =>
+          let adrsStep :=
+            wordBytes (bitwiseOr layerBase
+              (bitwiseOr (bitwiseShl 32#256 (BitVec.ofNat 256 i.val))
+                (BitVec.ofNat 256 (d + k))))
+          (wordBytes (keccak (pkSeed ++ adrsStep ++ v))).extract 0 16) startVal
+        acc ++ endVal) ByteArray.empty
+    let tlInput : ByteArray :=
+      pkSeed ++ wordBytes (bitwiseOr layerBase (bitwiseShl 96#256 1#256)) ++ endpointsConcat
+    let otsLeafEvm : ByteArray := (wordBytes (keccak tlInput)).extract 0 16
+    let hL : Nat := _root_.Sphincs.layerHeight l
+    let rootEvm : ByteArray :=
+      (List.range hL).foldl (fun cur z =>
+        let sib := layerSlice.extract (1028 + 16 * z) (1044 + 16 * z)
+        let adrsNode :=
+          wordBytes (bitwiseOr layerTreeBase
+            (bitwiseOr (bitwiseShl 96#256 2#256)
+              (bitwiseOr (bitwiseShl 32#256 (BitVec.ofNat 256 (z + 1)))
+                (BitVec.ofNat 256 (leaf.val >>> (z + 1))))))
+        let children := if leaf.val.testBit z then sib ++ cur else cur ++ sib
+        (wordBytes (keccak (pkSeed ++ adrsNode ++ children))).extract 0 16) otsLeafEvm
+    let rawEncDigest :=
+      Id.run (_root_.Sphincs.Verification.tweakableHash (m := Id) LeanVM.Semantics.keccakF1600
+        pubSeed (.encoding l tree leaf)
+        (HashSig.littleEndianBytes 16 msgDigest ++
+          _root_.Sphincs.bigEndianBytes 4 (sig.fields.layers l).counter))
+    let specOts :=
+      Id.run (_root_.Sphincs.Verification.otsLeaf (m := Id) LeanVM.Semantics.keccakF1600
+        pubSeed l tree leaf msgDigest (sig.fields.layers l).counter
+        (sig.fields.layers l).chainValues)
+    encInput.size = 68 ∧
+      tlInput.size = 1072 ∧
+      (∀ i : _root_.Sphincs.ChainIndex,
+        (_root_.Sphincs.TargetSum.base2bDigits rawEncDigest i).val = digitAt i) ∧
+      (digitTotal ≠ _root_.Sphincs.targetSum → specOts = none) ∧
+      (digitTotal = _root_.Sphincs.targetSum →
+        remSteps = 64 ∧
+        ∃ otsVal : HashSig.Digest,
+          specOts = some otsVal ∧
+          otsLeafEvm.data.toList = HashSig.littleEndianBytes 16 otsVal ∧
+          rootEvm.data.toList =
+            HashSig.littleEndianBytes 16
+              (Id.run (_root_.Sphincs.Verification.treeFold (m := Id)
+                LeanVM.Semantics.keccakF1600 pubSeed l tree leaf
+                (_root_.Sphincs.Verification.layerPath sig.fields l) hL otsVal))) := by
+  ...
+
+end B_b6f8c0868e556140e6933d9a1a9e12b40a467ac60d32bb0e65eed82e825f5820
+```
+
+#### `M5` (`LeanSphincsEvm_M5_EvmVerifyEquivalence`) — Top-Level `(code : ByteArray)` EVM Execution Equivalence to `Sphincs.verify`
+- **Bundle `imports`:** `["EthLib.Cryptography.Proofs.LeanSphincs.Permutations", "EthLib.Execution.Proofs.Evm.Call.MessageCall", "EthLib.Execution.Proofs.Evm.ProtocolVerifiers"]`
+- **Scope (`self_defs = 0` Frontier Theorem):** Existentially binds arbitrary deployable EVM contract bytecode `(code : ByteArray)` (`code.size ≤ 24576` EIP-170, `code[0]? ≠ some 0xef` EIP-3541) and explicit gas bound `(G : Nat)` (`G ≤ GasCosts.TX_MAX_GAS_LIMIT` EIP-7825), proving that `EthLib.Execution.Evm.processMessage` preserves state and logs, cleanly reverts on malformed calldata length (`≠ 7,804 B`), and returns `wordBytes 1` with `error = none` iff calldata decomposes as `pk (32 B) || msg (32 B) || sig (7,740 B)` with `Sphincs.verify ⟨pk⟩ ⟨msg⟩ sig = true`. Any blueprint submission proves `M5` by supplying its concrete `(code, G)` witness inside the proof term.
+- **Verified Lean 4.36.0 Frontier Specification (`lean --trust=0` `exit=0`, `self_defs = 0`, `14,363` B canonical):**
+```lean
+import Init
+import EthLib.Cryptography.Proofs.LeanSphincs.Permutations
+import EthLib.Execution.Proofs.Evm.Call.MessageCall
+import EthLib.Execution.Proofs.Evm.ProtocolVerifiers
+
+namespace B_3d7f7e3047dd1e720a074a98f9d444cbee114606aec22367ca195d4eaec8e3be
+
+/-!
+# Milestone 5: Top-level EVM bytecode execution equivalence to Sphincs.verify
+
+Deployable EVM bytecode below 24576 bytes decides leanSPHINCS verification within gas bound G.
+-/
+
+open EthLib.Base
+open EthLib.Execution.Evm
+open EthLib.Execution.FrameTransactions
+open EthLib.Execution.State
+open EthLib.Cryptography.HashSignatures
+
+/-- Deployable EVM bytecode verifies packed 7804-byte leanSPHINCS calldata within gas bound G. -/
+theorem leanSphincs_evm_processMessage_iff_verify :
+    ∃ (code : ByteArray) (G : Nat),
+      code.size ≤ 24576 ∧
+      code[0]? ≠ some 0xef ∧
+      G ≤ GasCosts.TX_MAX_GAS_LIMIT ∧
+      ∀ {fork : Fork} (Meter : Type) [GasMeter Meter] [LawfulGasMeter Meter]
+        (message : EthLib.Execution.Evm.Message fork)
+        (state : TransactionState) (substate : Substate),
+        .dencun ≤ fork →
+        message.code = code →
+        message.value = 0 →
+        message.codeAddress.filter (isProtocolVerifier fork) = none →
+        precompileAddress fork message = none →
+        message.data.size < 2 ^ 256 →
+        G ≤ message.gas →
+        ∃ ended,
+          processMessage (Meter := Meter) fork message state substate = .ok ended ∧
+          SameWrites ended.val.state state ∧
+          ended.val.substate.logs = substate.logs ∧
+          (message.data.size ≠ PROOF_CLAIM_LENGTH + LEANSPHINCS_SIGNATURE_LENGTH →
+            ended.val.error = some .revert ∧ ended.val.output = .empty) ∧
+          ((ended.val.error = none ∧ ended.val.output = wordBytes 1) ↔
+            ∃ (pk msg : Bytes32) (sig : Sphincs.Signature),
+              message.data = ⟨pk.toArray⟩ ++ ⟨msg.toArray⟩ ++ ⟨sig.bytes.toArray⟩ ∧
+              Sphincs.verify ⟨pk⟩ ⟨msg⟩ sig = true) ∧
+          (¬(ended.val.error = none ∧ ended.val.output = wordBytes 1) →
+            (ended.val.error = some .revert ∧ ended.val.output = .empty) ∨
+              (ended.val.error = none ∧ ended.val.output = wordBytes 0)) := by
+  ...
+
+end B_3d7f7e3047dd1e720a074a98f9d444cbee114606aec22367ca195d4eaec8e3be
+```
+
+- **Companion `M5_ParameterizedBlueprint` Predicate & `(pk, msg, sig)` Calldata Corollary (for `pq-evm-blueprints` Library Modules):**
+  For Safe `ISignatureValidator` / ERC-4337 `IAccount` wrapper compositions in `pq-evm-blueprints` library modules (where a smart account invokes any verified stateless `STATICCALL` verifier contract `code`), the body of `M5` forms `IsLeanSphincsEvmVerifier (code : ByteArray) (G : Nat) : Prop` and yields the axiom-free `(pk : Bytes32, msg : Bytes32, sig : ByteArray)` specialization theorem `processMessage_calldata_iff_verify`:
+```lean
+import Init
+import EthLib.Cryptography.Proofs.LeanSphincs.Permutations
+import EthLib.Execution.Proofs.Evm.Call.MessageCall
+import EthLib.Execution.Proofs.Evm.ProtocolVerifiers
+
+/-!
+# Parameterized EVM leanSPHINCS verifier contract specification
+
+Any deployable bytecode meeting this predicate decides leanSPHINCS on 7804-byte calldata.
+-/
+
+namespace PqEvmBlueprints.LeanSphincs
+
+open EthLib.Base
+open EthLib.Execution.Evm
+open EthLib.Execution.FrameTransactions
+open EthLib.Execution.State
+open EthLib.Cryptography.HashSignatures
+
+/-- Whether `code` is a deployable EVM leanSPHINCS verifier within execution gas bound `G`. -/
+def IsLeanSphincsEvmVerifier (code : ByteArray) (G : Nat) : Prop :=
+  code.size ≤ 24576 ∧
+    code[0]? ≠ some 0xef ∧
+    G ≤ GasCosts.TX_MAX_GAS_LIMIT ∧
+    ∀ {fork : Fork} (Meter : Type) [GasMeter Meter] [LawfulGasMeter Meter]
+      (message : EthLib.Execution.Evm.Message fork)
+      (state : TransactionState) (substate : Substate),
+      .dencun ≤ fork →
+      message.code = code →
+      message.value = 0 →
+      message.codeAddress.filter (isProtocolVerifier fork) = none →
+      precompileAddress fork message = none →
+      message.data.size < 2 ^ 256 →
+      G ≤ message.gas →
+      ∃ ended,
+        processMessage (Meter := Meter) fork message state substate = .ok ended ∧
+        SameWrites ended.val.state state ∧
+        ended.val.substate.logs = substate.logs ∧
+        (message.data.size ≠ PROOF_CLAIM_LENGTH + LEANSPHINCS_SIGNATURE_LENGTH →
+          ended.val.error = some .revert ∧ ended.val.output = .empty) ∧
+        ((ended.val.error = none ∧ ended.val.output = wordBytes 1) ↔
+          ∃ (pk msg : Bytes32) (sig : Sphincs.Signature),
+            message.data = ⟨pk.toArray⟩ ++ ⟨msg.toArray⟩ ++ ⟨sig.bytes.toArray⟩ ∧
+            Sphincs.verify ⟨pk⟩ ⟨msg⟩ sig = true) ∧
+        (¬(ended.val.error = none ∧ ended.val.output = wordBytes 1) →
+          (ended.val.error = some .revert ∧ ended.val.output = .empty) ∨
+            (ended.val.error = none ∧ ended.val.output = wordBytes 0))
+
+/-- On `(pk, msg, sig)` calldata, a verified contract returns 1 iff `sig` is 7740 B and valid. -/
+theorem processMessage_calldata_iff_verify
+    {code : ByteArray} {G : Nat} {fork : Fork} (Meter : Type) [GasMeter Meter]
+    [LawfulGasMeter Meter] {message : EthLib.Execution.Evm.Message fork}
+    {state : TransactionState} {substate : Substate}
+    {pk msg : Bytes32} {sig : ByteArray}
+    (hver : IsLeanSphincsEvmVerifier code G)
+    (hfork : .dencun ≤ fork) (hcode : message.code = code) (hval : message.value = 0)
+    (hnotpv : message.codeAddress.filter (isProtocolVerifier fork) = none)
+    (hnotpre : precompileAddress fork message = none)
+    (hdata : message.data = ⟨pk.toArray⟩ ++ ⟨msg.toArray⟩ ++ sig)
+    (hsize : message.data.size < 2 ^ 256) (hgas : G ≤ message.gas) :
+    ∃ ended,
+      processMessage (Meter := Meter) fork message state substate = .ok ended ∧
+      SameWrites ended.val.state state ∧
+      ended.val.substate.logs = substate.logs ∧
+      (sig.size ≠ LEANSPHINCS_SIGNATURE_LENGTH →
+        ended.val.error = some .revert ∧ ended.val.output = .empty) ∧
+      ((ended.val.error = none ∧ ended.val.output = wordBytes 1) ↔
+        ∃ h : sig.data.size = _root_.Sphincs.signatureByteCount,
+          Sphincs.verify ⟨pk⟩ ⟨msg⟩ ⟨⟨sig.data, h⟩⟩ = true) := by
+  obtain ⟨_, _, _, hrun⟩ := hver
+  obtain ⟨ended, hok, hwrites, hlogs, hbadlen, hiff, _⟩ :=
+    hrun Meter message state substate hfork hcode hval hnotpv hnotpre hsize hgas
+  have hpk : (⟨pk.toArray⟩ : ByteArray).size = 32 := pk.size_toArray
+  have hmsg : (⟨msg.toArray⟩ : ByteArray).size = 32 := msg.size_toArray
+  have hlen : message.data.size = 64 + sig.size := by
+    rw [hdata, ByteArray.size_append, ByteArray.size_append, hpk, hmsg, Nat.add_assoc]
+  refine ⟨ended, hok, hwrites, hlogs, ?_, ?_⟩
+  · intro hne
+    apply hbadlen
+    rw [hlen]
+    have hconst : PROOF_CLAIM_LENGTH = 64 := rfl
+    omega
+  · rw [hiff]
+    constructor
+    · rintro ⟨pk1, msg1, sig1, heq, hv⟩
+      rw [hdata] at heq
+      have htot := congrArg ByteArray.size heq
+      simp only [ByteArray.size_append] at htot
+      have hpk1 : (⟨pk1.toArray⟩ : ByteArray).size = 32 := pk1.size_toArray
+      have hmsg1 : (⟨msg1.toArray⟩ : ByteArray).size = 32 := msg1.size_toArray
+      have hsig1 : (⟨sig1.bytes.toArray⟩ : ByteArray).size = _root_.Sphincs.signatureByteCount :=
+        sig1.bytes.size_toArray
+      have hsigSize : sig.data.size = _root_.Sphincs.signatureByteCount := by
+        change sig.size = _root_.Sphincs.signatureByteCount
+        omega
+      have hlist := congrArg (fun b : ByteArray => b.data.toList) heq
+      simp only [ByteArray.data_append, Array.toList_append] at hlist
+      have hpkList : pk.toArray.toList.length = 32 := by simp
+      have hpk1List : pk1.toArray.toList.length = 32 := by simp
+      have hmsgList : msg.toArray.toList.length = 32 := by simp
+      have hmsg1List : msg1.toArray.toList.length = 32 := by simp
+      rw [List.append_assoc, List.append_assoc] at hlist
+      have ⟨hpkEqL, hrest1⟩ := List.append_inj hlist (hpkList.trans hpk1List.symm)
+      have ⟨hmsgEqL, hsigEqL⟩ := List.append_inj hrest1 (hmsgList.trans hmsg1List.symm)
+      have hpkEq : pk = pk1 := by simpa using hpkEqL
+      have hmsgEq : msg = msg1 := by simpa using hmsgEqL
+      have hsigData : sig.data = sig1.bytes.toArray := Array.toList_inj.mp hsigEqL
+      have hsigEq : (⟨⟨sig.data, hsigSize⟩⟩ : Sphincs.Signature) = sig1 := by
+        cases sig1 with
+        | mk b1 =>
+          cases b1 with
+          | mk arr1 h1 =>
+            dsimp only at hsigData
+            subst hsigData
+            rfl
+      refine ⟨hsigSize, ?_⟩
+      rw [hpkEq, hmsgEq, hsigEq]
+      exact hv
+    · rintro ⟨hsigSize, hv⟩
+      exact ⟨pk, msg, ⟨⟨sig.data, hsigSize⟩⟩, hdata, hv⟩
+
+end PqEvmBlueprints.LeanSphincs
+```
+
+---
+
 ## Upstream Specifications & Reproducible Baselines (`baselines/` on `main`)
 
 We strictly distinguish **upstream Ethereum specifications & libraries** (`ethereum/EthLib@pq`, `leanEthereum/leanVM`, `ethereum/EIPs`) from **our own open-source Solidity benchmark baseline** (`LeanPcs8288Verifier.sol`, published here as a concrete `revm`-measured starting point to beat):
@@ -335,13 +892,13 @@ Formal contributions earn **80% direct solver credit** plus **20% automatic upst
 
 Upstream `ethereum/EthLib@7e6e4b91` proves classical ROM / random-permutation unforgeability, while `leanEthereum/leanVM@b813e679` notes the gap between `125`-bit classical ROM and `62`-bit naive Grover/QROM bounds. Using `QuantumFoundations` (`5ecbeec2`) and `VCVio` (`de1c84d6`):
 
-1. **Compressed-Oracle `QROM` Multi-Key `SUF-CMA` for `EthLib` `leanXMSS` (`III-A`, Priority `#4`):** Lift `EthLib`'s classical `leanXMSS` `(4, 58, 106)` security proof to `>= 128`-bit `QROM` security across multi-key validator registries with explicit $(Q_H, q_S)$ query bounds.
-2. **`QROM` `EUF-CMA` & Quantum Grinding Extractability for `EthLib` `leanSPHINCS` & `SPHINCS-` (`III-B`, Priority `#6`):** Prove tight `QROM` measure-and-reprogram / compressed-oracle bounds for `WOTS+C`, `FORS+C`, and multi-round `WHIR` Fiat–Shamir grinding bound directly to `EthLib.Cryptography.Sphincs` types.
+1. **Compressed-Oracle `QROM` Multi-Key `SUF-CMA` for `EthLib` `leanXMSS` (`III-A`, Priority `#5`):** Lift `EthLib`'s classical `leanXMSS` `(4, 58, 106)` security proof to `>= 128`-bit `QROM` security across multi-key validator registries with explicit $(Q_H, q_S)$ query bounds.
+2. **`QROM` `EUF-CMA` & Quantum Grinding Extractability for `EthLib` `leanSPHINCS` & `SPHINCS-` (`III-B`, Priority `#7`):** Prove tight `QROM` measure-and-reprogram / compressed-oracle bounds for `WOTS+C`, `FORS+C`, and multi-round `WHIR` Fiat–Shamir grinding bound directly to `EthLib.Cryptography.Sphincs` types.
 
 ### 2. Verified `>= 128`-Bit Sub-`25k`-Gas `WHIR` PCS Batch-Opening Verifier (`B <= 64`, `<= 1.5M` Gas) & Post-BN254 Single-Withdrawal Privacy Pool (`<= 600k` Gas at `B = 1`) (`Challenge II-A..D`)
 
 - **`WHIR` PCS Verifier Gas Ladder (`II-B` `MCA-128` / `II-C` `Johnson-128`):** Cut our open-source `LeanPcs8288Verifier` baseline (`6,644,467` Glamsterdam gas `MCA-128` at $B^* = 266$; `10,759,524` gas `Johnson-128` at $B^* = 431$) across **Rung 1 (`<= 4,500,000` gas)** -> **Rung 2 (`<= 3,000,000` gas)** -> **Rung 3 (`<= 1,500,000` gas, $B^* \le 60 \le 64$)** -> **Rung 4 (`< 1,000,000` gas)** with executable `revm` bytecode + 6-checker `>= 128.0`-bit soundness.
-- **Open `W3-B` Blueprint Nodes (`II-A`, Priority `#5`):** `W3B.VerifierBytecodeRefinement` (`EthLib.Execution.Evm`), `W3B.MaliciousBuilder8288Sound`, and `W3B.LeanStark8288RollupClaim` (`LEANSTARK_SCHEME = 0x11`).
+- **Open `W3-B` Blueprint Nodes (`II-A`, Priority `#6`):** `W3B.VerifierBytecodeRefinement` (`EthLib.Execution.Evm`), `W3B.MaliciousBuilder8288Sound`, and `W3B.LeanStark8288RollupClaim` (`LEANSTARK_SCHEME = 0x11`).
 - **Post-BN254 Single-Withdrawal Privacy Pool (`II-D` / `GoalW41_PostBn254PrivacyPool`):** Verify one hash-based withdrawal proof ($B = 1$, nullifier + Merkle membership + value conservation) in **`<= 600,000` L1 gas** (`revm` exec + calldata) under unconditional `Johnson-128` (`>= 128`-bit, zero precompiles) on today's Prague/Osaka EVM.
 
 ### 3. Post-Quantum PeerDAS (`EIP-8479` / `LeanDA`, `IV-C`) & Rollup Randomness / PQ-VRF / Hybrid Sunset Accounts (`W3-D`, `IV-E/F`)
