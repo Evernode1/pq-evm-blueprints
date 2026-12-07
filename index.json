@@ -13,7 +13,7 @@
       "evidenceKind": "research-note",
       "verification": "not-formal",
       "title": "SPHINCS- Yul verifier gas audit: the 150k cap depends on which gas it counts",
-      "status": "provisional",
+      "status": "approved",
       "points": "0",
       "impact": null,
       "dependencies": [
@@ -21,7 +21,7 @@
       ],
       "report": "reports/pr-109-b20092fbb2a8-8e2fba4ace84.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/47860365171",
-      "updatedAt": "2026-12-07T17:18:31.244Z",
+      "updatedAt": "2026-12-07T17:18:36.804Z",
       "commentId": 7448672892,
       "needsResume": true
     },
