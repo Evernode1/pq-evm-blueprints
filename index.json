@@ -15,13 +15,30 @@
       "title": "Formal EIP-1153 transient-storage soundness, cross-batch isolation, same-depsHash stale-root carryover proof, and root-bound repair for LeanPcs8288Verifier",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "2000",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "300",
+        "points": "2000",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "340",
+        "total_award_budgets": "58800",
+        "total_awarded": "58620",
+        "total_impact_points": "863",
+        "total_initial_points": "57757",
+        "total_note_points": "12000",
+        "total_reserved_points": "180",
+        "total_returned_points": "8317",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-318-1ba708eff059-d85e8a3f8d1f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/47909722716",
-      "updatedAt": "2026-12-07T20:30:45.138Z",
+      "updatedAt": "2026-12-07T20:30:54.424Z",
       "commentId": 7494866762,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-296-b1e16625271b-ff0bd4170e76",
