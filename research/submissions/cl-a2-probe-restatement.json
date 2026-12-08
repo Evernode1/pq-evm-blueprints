@@ -1,0 +1,45 @@
+{
+  "attribution": {
+    "contributions": "Restated the upstream pre-PQ honest slot aggregate existence theorem verbatim as a hosted-checker probe for the CL-A2 proof closure; no new proof content.",
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb"
+  },
+  "claim": "Machine-checked restatement of the already-proved upstream theorem honestSlotAggregate_exists_ok from EthLib/Consensus/Proofs/HonestSlotAggregate.lean at pinned commit 7e6e4b91. The bundle exists only to test the hosted Policy v7 6-checker, in particular the nanoda stage, on the consensus HonestSlotAggregate proof closure before the CL-A2 (honestSlotAggregate_exists_ok_pq) proof is written. It establishes no new result and claims no milestone.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/cl-a2-probe-restatement.json",
+    "kind": "formal",
+    "reproduce": "Run `pnp check research/submissions/cl-a2-probe-restatement.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `Cla2ProbeRestatement.honestSlotAggregate_exists_ok_restated`."
+  },
+  "kind": "lemma",
+  "limitations": "Restatement only: this proves nothing new and must score 0 on novelty if judged for credit. The PR exists solely to observe the hosted preflight verdict on the consensus proof closure and will be closed after that check. The CL-A2 proof is not included here.",
+  "novelty": "No new mathematics. The theorem is proved upstream in EthLib/Consensus/Proofs/HonestSlotAggregate.lean and is restated here verbatim with the upstream theorem as the proof term. The only new information this submission produces is whether the hosted 6-checker accepts the consensus proof closure; the CL-A2 proof depends on that answer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestSlotAggregate.lean",
+      "relationship": "The restated theorem honestSlotAggregate_exists_ok is proved here upstream in the pinned EthLib tree; this bundle copies its statement verbatim and applies the upstream theorem itself as the proof term, solely to observe whether the hosted 6-checker accepts the consensus proof closure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/AGENTS.md",
+      "relationship": "The probe precedes the CL-A2 proof: CL-A2 (honestSlotAggregate_exists_ok_pq) needs the same consensus proof closure, including honestAttestation_exists_ok and computeOnChainAggregate, to pass the hosted 6-checker stage."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "The upstream theorem was located by reading the pinned EthLib tree; no new search was needed because the theorem is named in the track guide as the pre-PQ analogue of CL-A2.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestSlotAggregate.lean",
+        "relationship": "Theorem statement copied verbatim from the pinned upstream file; proof term is the upstream theorem itself.",
+        "title": "EthLib Consensus Proofs: HonestSlotAggregate"
+      }
+    ]
+  },
+  "research_direction": "Probe the hosted Policy v7 6-checker on the consensus HonestSlotAggregate proof closure before writing CL-A2.",
+  "schema_version": 3,
+  "title": "Checker probe: restatement of upstream honestSlotAggregate_exists_ok (pre-PQ) over EthLib@7e6e4b91"
+}
