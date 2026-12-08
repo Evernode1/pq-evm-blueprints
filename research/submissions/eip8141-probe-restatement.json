@@ -1,0 +1,58 @@
+{
+  "attribution": {
+    "contributions": "Restated the first three conjuncts of the enrolled EIP-8141 theorem executeFrame_contract_proofFrame_isolation as a hosted-checker probe over the ProofFrame closure; no new proof content and no claim on the enrolled milestone.",
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb"
+  },
+  "claim": "Machine-checked probe of the first three conjuncts of the enrolled EIP-8141 theorem executeFrame_contract_proofFrame_isolation (statement_hash 6db6245d7e3d92c89f84086ec57004ea86d8f555b51a5405d129b2f811a38ba2) over EthLib@7e6e4b91: the proof message runs in the pure context, is static, and carries the resolved claim data. The proof uses only the upstream lemmas proofMessage_fields and TransactionEnvironment.pure_of_proof from EthLib/Execution/Proofs/Transactions/ProofFrame.lean and the definitions of proofMessage and Frame.resolveClaim. The bundle exists only to test the hosted Policy v7 6-checker, in particular the nanoda stage, on the ProofFrame proof closure before the full isolation proof is written. It establishes no new result and claims no milestone.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/eip8141-probe-restatement.json",
+    "kind": "formal",
+    "reproduce": "Run `pnp check research/submissions/eip8141-probe-restatement.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `Eip8141Probe.executeFrame_contract_proofFrame_isolation_probe`."
+  },
+  "kind": "lemma",
+  "limitations": "Probe only: this proves nothing new and must score 0 on novelty if judged for credit. It proves only the first three conjuncts of the enrolled statement; the fourth conjunct (the executeFrame outcome) is not included. It adds the hypothesis (hframe : env.tx.frames[index]? = some frame), which the enrolled statement does not carry, so it tests the ProofFrame closure and not the enrolled statement verbatim. The PR exists solely to observe the hosted preflight verdict on the ProofFrame proof closure and will be closed after that check. The full EIP-8141 isolation proof is not included here.",
+  "novelty": "No new mathematics. Each conjunct follows from upstream material in EthLib/Execution/Proofs/Transactions/ProofFrame.lean: the pure conjunct from TransactionEnvironment.pure_of_proof with proofMessage_fields, the static conjunct from proofMessage_fields, and the data conjunct from the definitions of proofMessage and Frame.resolveClaim. The only new information this submission produces is whether the hosted 6-checker accepts the ProofFrame proof closure; the full EIP-8141 isolation proof depends on that answer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "The upstream file proves proofMessage_fields and TransactionEnvironment.pure_of_proof, which are the only lemmas the probe applies; the probe statement copies the first three conjuncts and the context of the enrolled theorem executeFrame_contract_proofFrame_isolation, with the added hframe hypothesis the pure conjunct needs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "The upstream file defines proofMessage, whose record literal fixes the pure context, the static flag, and the claim data the probe concludes; the data conjunct holds by unfolding this definition together with Frame.resolveClaim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/README.md",
+      "relationship": "The track brief enrolls executeFrame_contract_proofFrame_isolation with statement_hash 6db6245d7e3d92c89f84086ec57004ea86d8f555b51a5405d129b2f811a38ba2 and a +2500 point jackpot; the probe tests the ProofFrame closure that the full proof needs and claims none of that jackpot."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "The enrolled statement was located in the track brief and its supporting lemmas were located by reading the pinned EthLib tree; no new search was needed because the theorem is named in the track guide as the EIP-8141 contract proof-frame isolation target.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+        "relationship": "Probe proof applies the upstream lemmas proofMessage_fields and TransactionEnvironment.pure_of_proof from this file; the probe statement copies the enrolled context and first three conjuncts.",
+        "title": "EthLib Execution Proofs: ProofFrame"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "relationship": "Probe data conjunct holds by unfolding the upstream definition proofMessage from this file together with Frame.resolveClaim.",
+        "title": "EthLib Execution Transactions: FrameProcess"
+      }
+    ]
+  },
+  "research_direction": "Probe the hosted Policy v7 6-checker on the EIP-8141 ProofFrame proof closure before writing the full contract proof-frame isolation proof.",
+  "schema_version": 3,
+  "title": "Checker probe: first three conjuncts of executeFrame_contract_proofFrame_isolation (EIP-8141) over EthLib@7e6e4b91"
+}
