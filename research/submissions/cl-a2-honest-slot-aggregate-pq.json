@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "CL-A2 (EthLib#5566): Honest slot aggregate existence from PQ over EthLib HonestSlotAggregate",
+  "claim": "Solves top-priority upstream EthLib@pq target CL-A2 (EthLib5566_HonestSlotAggregatePq) directly over imported EthLib.Consensus.Proofs.HonestSlotAggregate (ethereum/EthLib@7e6e4b91) with zero custom wrapper structs and full ethlibLint: true compliance. Proves honestSlotAggregate_exists_ok_pq, the enrolled statement-hash milestone ethlib-cl-a2-honest-slot-aggregate-pq (+1800 pts): from PQ, whenever a slot has a committee with an honest member, the honest slot aggregate exists. It is the missing PQ half of the existing pre-PQ theorem honestSlotAggregate_exists_ok: each selected committee has an honest attestation (honestAttestation_exists_ok, with the pre-Gloas size bound, the BLS apartness, and the pre-PQ attestation-index conditions all discharged vacuously at PQ), each aggregate names its committee (honestAttestation_spec), and the aggregates join on chain (computeOnChainAggregate) with no BLS signature aggregation and no point-at-infinity case, because from PQ an attestation carries no signature. The selection package (committees with an honest member, each at its position, positions increasing, honest signers preserved) and the PQ join lemma are proved bundle-locally, since the upstream helpers are private to HonestSlotAggregate.lean.",
+  "novelty": "First complete, upstream-ready machine-checked proof of CL-A2 (EthLib5566_HonestSlotAggregatePq) directly against ethereum/EthLib@7e6e4b91 (EthLib.Consensus.Proofs.HonestSlotAggregate), completing the PQ half that the existing pre-PQ theorem honestSlotAggregate_exists_ok leaves open. No credited honestSlotAggregate record exists on the track, and a fresh sweep of the open PRs on 2026-12-08 found no competing CL-A2 claim (closest open PRs are builder-bid theorems).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestSlotAggregate.lean",
+      "relationship": "Pinned upstream EthLib@pq module proving the pre-PQ theorem honestSlotAggregate_exists_ok and the public lemmas honestAttestation_exists_ok and honestAttestation_spec used directly here; its private selection and join helpers are re-proved bundle-locally."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestProposer.lean",
+      "relationship": "Pinned upstream EthLib@pq module defining computeOnChainAggregate and proving the public lemmas computeOnChainAggregate_spec and computeOnChainAggregate_eq_ok_none used here to rule out the none and error cases of the PQ join."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/AGENTS.md",
+      "relationship": "Enrolled CL-A2 milestone ethlib-cl-a2-honest-slot-aggregate-pq (+1800 pts, 65% / 35%): theorem honestSlotAggregate_exists_ok_pq, statement hash f652cceb597c5938201f715091b6764b6efba86371a49f9da50232aad730e7f7, copied byte-identically."
+    }
+  ],
+  "research_direction": "Upstream EthLib@pq (#5566 CL-A2): prove the honest slot aggregate exists from PQ over EthLib HonestSlotAggregate.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestSlotAggregate.lean",
+        "title": "EthLib Consensus Proofs: HonestSlotAggregate",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream definitions (honestSlotAggregate, honestAttestation) and public lemmas (honestAttestation_exists_ok, honestAttestation_spec); private selection and join helpers re-proved bundle-locally.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestProposer.lean",
+        "title": "EthLib Consensus Proofs: HonestProposer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines computeOnChainAggregate and proves computeOnChainAggregate_spec and computeOnChainAggregate_eq_ok_none, used to establish the PQ join.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited pq-evm-blueprints Policy v7 CL-A2 (EthLib5566_HonestSlotAggregatePq), EthLib/Consensus/Proofs/HonestSlotAggregate.lean and HonestProposer.lean at pinned commit 7e6e4b91, verified zero open-PR overlap on 2026-12-08, and proved the exact CL-A2 theorem statement directly over imported EthLib types. Local verification: lake env lean --trust=0 compiles the bundle against pinned EthLib@7e6e4b91; axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cl-a2-honest-slot-aggregate-pq.json",
+    "reproduce": "Run `pnp check research/submissions/cl-a2-honest-slot-aggregate-pq.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5566_HonestSlotAggregatePq.honestSlotAggregate_exists_ok_pq`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "contributions": "Proved CL-A2 (honestSlotAggregate_exists_ok_pq) directly over imported EthLib@7e6e4b91 (HonestSlotAggregate) with zero custom wrapper types and full ethlibLint compliance; selection package and PQ join lemma proved bundle-locally."
+  },
+  "limitations": "Proves existence of the honest slot aggregate from PQ only; it does not cover the pre-PQ case (proved upstream as honestSlotAggregate_exists_ok) and does not prove anything about BLS signatures, which do not exist from PQ. The selection package and the PQ join lemma are re-proved bundle-locally because the upstream helpers are private; no upstream behaviour is changed."
+}
