@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "Full proof of the corrected EIP-8141 theorem executeFrame_contract_proofFrame_isolation (all four conjuncts: pure, isStatic, claim data, and the executeFrame outcome with SameWrites and the success/error status iff), proved over EthLib@7e6e4b91 using only the upstream lemmas proofMessage_fields, TransactionEnvironment.pure_of_proof, executeFrame_of_proof and proveClaim_sameWrites from EthLib/Execution/Proofs/Transactions/ProofFrame.lean plus the definition of proveClaim. Probe-only restatement: it adds the hypothesis (hframe : env.tx.frames[index]? = some frame) that the enrolled statement omits, so it proves the corrected statement, not the enrolled statement verbatim, and claims no milestone.",
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "claim": "Machine-checked full proof of the corrected EIP-8141 theorem executeFrame_contract_proofFrame_isolation (expected corrected statement_hash differs from enrolled 6db6245d7e3d92c89f84086ec57004ea86d8f555b51a5405d129b2f811a38ba2 by the added hframe hypothesis) over EthLib@7e6e4b91: the proof message runs in the pure context, is static, carries the resolved claim data, and executeFrame returns an outcome with zero refund, full-execution gas, no logs, unchanged receipts and journal, SameWrites state, and success status exactly when the contract-verifier call had no error. The bundle exists to test the hosted Policy v7 6-checker, in particular the nanoda stage, on the full proof closure (including the proveClaim contract-verifier branch) before any corrected enrollment appears. It establishes the corrected statement and claims no milestone.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/eip8141-corrected-fullproof-restatement.json",
+    "kind": "formal",
+    "reproduce": "Run `pnp check research/submissions/eip8141-corrected-fullproof-restatement.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `Eip8141FullProof.executeFrame_contract_proofFrame_isolation_full`."
+  },
+  "kind": "lemma",
+  "limitations": "Probe only: this proves the corrected statement, not the enrolled statement verbatim, and must score 0 on novelty if judged for credit. It adds the hypothesis (hframe : env.tx.frames[index]? = some frame), which the enrolled statement (statement_hash 6db6245d7e3d92c89f84086ec57004ea86d8f555b51a5405d129b2f811a38ba2) does not carry; the enrolled statement is false as stated (see the hframe blocker analysis) and this proof does not prove it. The PR exists solely to observe the hosted preflight verdict on the full proof closure and will be closed after that check. Submission-ready only once the track re-enrolls a corrected statement: the statement text and binder order must then be adapted mechanically to the exact enrolled text and its new statement_hash.",
+  "novelty": "No new mathematics. Each conjunct follows from upstream material in EthLib/Execution/Proofs/Transactions/ProofFrame.lean and EthLib/Execution/Transactions/FrameProcess.lean: the pure conjunct from TransactionEnvironment.pure_of_proof with proofMessage_fields, the static conjunct from proofMessage_fields, the data conjunct from the definitions of proofMessage and Frame.resolveClaim, and the outcome conjunct from executeFrame_of_proof with the contract-verifier branch of proveClaim (forced by hnotProto/hnotPre/hnonempty/hcode/hnotDel/hbudget, with the processMessage call equal to hmsg), proveClaim_sameWrites for the SameWrites part, and holds = ended.val.error.isNone for the status iff. The only new information this submission produces is whether the hosted 6-checker accepts the full proof closure; the corrected EIP-8141 isolation proof is ready to submit the moment a corrected enrollment appears.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "The upstream file proves proofMessage_fields, TransactionEnvironment.pure_of_proof, executeFrame_of_proof and proveClaim_sameWrites, which are the only lemmas the full proof applies; the proof statement copies the enrolled context and all four conjuncts, with the added hframe hypothesis the pure conjunct needs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "The upstream file defines proofMessage, proveClaim and executeFrame; the data conjunct holds by unfolding proofMessage together with Frame.resolveClaim, and the outcome conjunct holds by unfolding proveClaim along its contract-verifier branch, whose processMessage call is the hypothesis hmsg."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/README.md",
+      "relationship": "The track brief enrolls executeFrame_contract_proofFrame_isolation with statement_hash 6db6245d7e3d92c89f84086ec57004ea86d8f555b51a5405d129b2f811a38ba2 and a +2500 point jackpot; the enrolled statement is false as stated (it omits the hframe hypothesis), so this probe proves the corrected statement and claims none of that jackpot."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "The enrolled statement was located in the track brief and its supporting lemmas were located by reading the pinned EthLib tree; the hframe defect and the conjunct-4 lemma map were established in the eip8141-hframe-blocker analysis, and the first three conjuncts were already verified by the Dec 8 probe PR #397 (preflight passed 6/6 including nanoda in 264s).",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+        "relationship": "Full proof applies the upstream lemmas proofMessage_fields, TransactionEnvironment.pure_of_proof, executeFrame_of_proof and proveClaim_sameWrites from this file; the proof statement copies the enrolled context and all four conjuncts, with the added hframe hypothesis.",
+        "title": "EthLib Execution Proofs: ProofFrame"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "relationship": "Proof data conjunct holds by unfolding the upstream definition proofMessage from this file together with Frame.resolveClaim; outcome conjunct holds by unfolding proveClaim along its contract-verifier branch.",
+        "title": "EthLib Execution Transactions: FrameProcess"
+      }
+    ]
+  },
+  "research_direction": "Probe the hosted Policy v7 6-checker on the full corrected EIP-8141 proof closure before any corrected enrollment appears.",
+  "schema_version": 3,
+  "title": "Checker probe: full corrected proof of executeFrame_contract_proofFrame_isolation (EIP-8141) over EthLib@7e6e4b91"
+}
