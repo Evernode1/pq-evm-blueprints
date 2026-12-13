@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib full intrinsic-gas ledger: 9 destinations = intrinsic, floor cross-identity, least minimumGas, allocation conservation, all forks/tx types, 0 hypotheses",
+  "claim": "Contribution.result closes the complete intrinsic-gas ledger of pinned EthLib (EthLib.Execution.Transactions.Settlement), with zero custom definitions and 0 validity hypotheses, for every fork, sender, transaction of every kind (legacy, access-list, fee-market, blob, set-code, frame) and lifted-rules setting. Writing b for the pinned intrinsicGasBreakdown, intr for intrinsicGas, floor for calldataFloor and alloc for allocateGas at intr: intr is exactly the sum of its nine destinations -- base, zero-byte, nonzero-byte, creation, init-code, access-list address, access-list key, access-list data and authorization gas -- each priced in closed form (base = baseCost, zero bytes at 4, nonzero bytes at the fork schedule price, creation plus init code = createCost exactly for creations, address plus key = accessListCost, authorizations at authorizationCost each). The floor is base + floor-token term + access-list data, and cancelling the shared base and access-list-data terms gives the exact cross identity floor + nonShared = intr + floorTerm, so the floor binds (floor <= intr) iff floorTerm <= nonShared and conversely. minimumGas is the least gas limit covering intr and, from Pectra, floor: minimumGas <= n iff intr <= n and (Pectra implies floor <= n), with minimumGas = intr iff before Pectra or floor <= intr and minimumGas = floor iff intr <= floor and (Pectra or intr = floor). The EIP-8037 allocation conserves gas exactly: execution + reservoir = gasLimit - intr and intr + execution + reservoir = max intr gasLimit = gasLimit + (intr - gasLimit), equalling the gas limit iff intr <= gasLimit; the reservoir is 0 iff before Glamsterdam, under the gas-cap lift, or the gas past intr fits under the 2^24 cap, and from Glamsterdam without the lift execution = min (2^24 - intr) (gasLimit - intr) with execution + intr = min (max intr 2^24) (max intr gasLimit). The base is 21000 before Glamsterdam with no access-list data charge, and from Glamsterdam takes the four EIP-2780 case values by recipient and value; creation gas vanishes for non-creations and from Glamsterdam, init-code gas before Shapella. The nine-destination identity and the minimumGas bound, with equality iff every transaction is floor-nonbinding, aggregate over any list of transactions in a block.",
+  "novelty": "Fresh title scan 2026-12-13 of all 1,222 pq-evm-blueprints PR titles (#1-#1232): zero hits for minimumGas, calldataFloor, intrinsicGasBreakdown or baseCost, and the only allocateGas title is #730. No record states the intrinsic-gas ledger joining the nine breakdown destinations to the EIP-7623/EIP-7976 floor, the least admissible gas limit and the EIP-8037 execution/reservoir split. The new mechanism is ledger closure across the three subsystems that price a transaction before it runs: the shared base and access-list-data terms cancel between floor and intrinsic gas, giving an exact binding criterion for the floor; minimumGas is characterized as a least element with rigidity for both regimes; and the allocation identity intr + execution + reservoir = max intr gasLimit prices the shortfall when intrinsic gas exceeds the limit, with the 2^24 cap identity exact in all regimes including intr above the cap. Nearest records: credited PR #1047 (the post-run fee lifecycle, destinations of wei, not pre-run gas); PR #730 (allocateGas reservoir/cap alone, no intrinsic breakdown, floor or minimumGas); credited PR #728 (Glamsterdam block-gas counts after the run); PR #856 (settlement-input defects including the floor over-limit excess, no ledger identity); PR #373 (EIP-8141 frameIntrinsicGas bounds, frame subsystem).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1047",
+      "relationship": "Complete post-run fee lifecycle: refund, priority, burn and blob burn against the buyGas deduction. This result is the pre-run counterpart over intrinsicGasBreakdown, calldataFloor, minimumGas and allocateGas, accounting for every gas unit a transaction must carry before it runs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/730",
+      "relationship": "allocateGas reservoir/cap characterization alone. This result embeds the allocation in the full ledger: execution plus reservoir against the exact intrinsic gas from the nine-destination breakdown, the floor cross-identity and the least minimumGas, with list aggregation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/728",
+      "relationship": "Glamsterdam block-gas exact accounting after the run, including BlockGas.sum shortfall. This result prices gas before the run at every fork: intrinsic destinations, floor binding, minimum gas limit and the execution/reservoir split."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/856",
+      "relationship": "Settlement-input defects, including the EIP-7623 floor over-limit excess priced as a defect. This result states no defect: it gives the exact floor/intrinsic cross identity and binding iff, the least-element characterization of minimumGas and allocation conservation at 0 hypotheses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/373",
+      "relationship": "EIP-8141 frameIntrinsicGas bounds and fork monotonicity for frame transactions. This result is the transaction-level intrinsicGas of all six constructors including frame at its neutral fields, with floor, minimumGas and allocateGas closed in one identity."
+    }
+  ],
+  "research_direction": "EthLib full intrinsic-gas ledger: 9 destinations, floor identity, least minimumGas, allocation conservation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions",
+        "title": "EthLib Execution Transactions Validity and Settlement (pinned 7e6e4b91)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of intrinsicGasBreakdown, intrinsicGas, calldataFloor, minimumGas, baseCost and allocateGas that the theorem is stated over; imported through Settlement, not transcribed.",
+        "priority_evidence": "Track pq pin EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per AGENTS.md."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+        "title": "EIP-7623: Increase calldata cost",
+        "authors": [
+          "Toni Wahrstätter"
+        ],
+        "relationship": "Defines the calldata floor whose exact binding criterion against intrinsic gas is proved here.",
+        "priority_evidence": "EIP-7623, Final, activated in Pectra."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8037",
+        "title": "EIP-8037: State Creation Gas Cost Increase",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Defines the multidimensional metering, state-gas reservoir and 2^24 execution cap whose allocation conservation is proved here.",
+        "priority_evidence": "EIP-8037, Last Call for Glamsterdam in the pinned EthLib."
+      }
+    ],
+    "discovery_basis": "Started from credited PR #1047's whole-system conservation shape and applied it to the pre-run gas subsystem it does not cover: intrinsic gas, calldata floor, minimum gas limit and gas allocation. Fresh title scan 2026-12-13 of all 1,222 pq-evm-blueprints PR titles found zero hits for minimumGas, calldataFloor, intrinsicGasBreakdown or baseCost. Compiled locally with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib@7e6e4b91 Settlement import closure, canonical size 31320 bytes, axioms propext, Classical.choice, Quot.sound, no sorry or native_decide."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-intrinsic-gas-ledger.json",
+    "reproduce": "pnp check research/submissions/ethlib-full-intrinsic-gas-ledger-minimumgas-allocation-conservation.json --lean under Policy v7; locally the artifact source with its single EthLib.Execution.Transactions.Settlement import compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib@7e6e4b91 Settlement import closure, canonical size 31320 bytes, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of all pq-evm-blueprints PR titles, derivation of the complete intrinsic-gas ledger identity over pinned EthLib, Lean proof and this record."
+  },
+  "limitations": "Scope is the pinned pre-run gas arithmetic: the nine intrinsic destinations, the calldata floor, the least admissible gas limit and the execution/reservoir allocation for arbitrary inputs at every fork, including inputs block validity would reject, with the binding and rigidity iff marking exactly where each regime holds. Frame-level EIP-8141 intrinsic gas, state-dependent validity (balance, nonce), authorization processing at run time and post-run settlement are outside this statement; the identity is stated at the level of the gas amounts those functions charge and split."
+}
