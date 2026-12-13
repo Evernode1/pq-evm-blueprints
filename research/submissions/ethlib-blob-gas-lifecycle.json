@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib blob-gas lifecycle: tx blob gas + data fee + excess update conserve exactly, reserve sandwich, zero iff, aggregation, all forks/schedules, 0 hypotheses",
+  "claim": "Contribution.result closes the complete blob-gas lifecycle of pinned EthLib (imported through EthLib.Execution.Transactions.Settlement), with zero custom definitions in the statement and 0 validity hypotheses, for every fork, every blob schedule including chain-configured schedules, every parent excess blob gas, parent blob gas used, parent base fee and transaction of every kind (legacy, access-list, fee-market, blob, set-code, frame). Writing target for GAS_PER_BLOB * schedule.target (GAS_PER_BLOB = 131072), excess' for calcExcessBlobGas and price for getBaseFeePerBlobGas: the excess update is exactly the three-regime formula -- 0 when excess + used < target, the EIP-7918 reserve value excess + used * (max - target) / max from Fusaka when BLOB_BASE_COST * baseFee > GAS_PER_BLOB * price, and excess + used - target otherwise. The normal regime conserves exactly: excess' + target = excess + used. The reserve increment is sandwiched exactly: max * (excess' - excess) <= used * (max - target) < max * ((excess' - excess) + 1), with excess <= excess' <= excess + used in every regime. Excess' is 0 iff excess + used < target, or the reserve regime holds with excess = 0 and used * (max - target) < max, or the normal regime holds with excess + used = target. The update is monotone in the gas used, target usage at zero base fee preserves the excess exactly (attainment), and before Fusaka an empty block drains the excess by exactly the target. The price is at least 1 and exactly 1 at zero excess whenever the update fraction is positive. Every transaction carries exactly GAS_PER_BLOB * blobHashes.length blob gas and pays that times the price as data fee, which vanishes iff it carries no blob; blob gas and data fee aggregate over any list of transactions in a block. Before Fusaka the excess telescopes over any list of blocks each using at least the target (final excess + blocks * target = initial excess + total used) and drains by exactly n * target over n empty blocks. The mainnet schedule from Dencun takes its four exact regime values (target/max/fraction 3/6/3338477, 6/9/5007716, 10/15/8346193, 14/21/11684671).",
+  "novelty": "Fresh title scan 2026-12-13 of all 1,263 pq-evm-blueprints PR titles (#1-#1273): zero hits for calcExcessBlobGas, calculateTotalBlobGas, calculateDataFee, getBaseFeePerBlobGas, blobSchedule or fakeExponential. No record joins the three destinations of the blob-gas lifecycle -- the blob gas a block's transactions carry, the data fee they pay at the excess price, and the excess the next block inherits -- in one conservation law over arbitrary schedules. The new mechanism is lifecycle closure: the normal-regime identity excess' + target = excess + used, the exact division sandwich pricing the reserve increment, the zero-excess iff across all three regimes, monotonicity in used, attainment at target usage, price positivity with exact value 1 at zero excess, list aggregation of blob gas and data fee, and multi-block telescoping and drain before Fusaka. Nearest records: PR #1137 (blob gas per carried blob and data fee for one transaction, no excess update, price law or aggregation); PR #641 (two-sided fake_exponential approximation bound, no lifecycle identity); PR #700 (multi-block attainable interval and header realizability, no exact per-block conservation or reserve sandwich); PR #681 (reserve price cannot freeze the excess over empty blocks, a qualitative drain result, not the exact three-regime law); credited PR #1047 (post-run fee lifecycle including blob burn as a wei destination, not the blob-gas excess/price subsystem); PR #1243 (blob schedule envelope, schedule values alone).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1137",
+      "relationship": "Blob gas is exactly GAS_PER_BLOB per carried blob, with zero case, divisibility and data fee for one transaction. This result embeds that count in the full lifecycle: excess update conservation and reserve sandwich, price law, zero iff, list aggregation and multi-block telescoping over arbitrary schedules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/641",
+      "relationship": "Two-sided fake_exponential bound approximating e^(excess/F) at mainnet forks. This result states no approximation: exact price positivity and value 1 at zero excess for arbitrary schedules, joined to the exact excess-update and data-fee identities."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/700",
+      "relationship": "Multi-block rollup blob-gas excess attainable interval and validateHeader realizability. This result gives the exact per-block three-regime update with conservation, reserve division sandwich and zero iff, from which the pre-Fusaka telescoping identity is derived."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/681",
+      "relationship": "EIP-7918 reserve price cannot freeze the blob excess: empty blocks drain it to 0. This result prices the reserve regime exactly for every fork, schedule, excess, used and base fee, with the increment sandwiched between consecutive multiples of max."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1047",
+      "relationship": "Complete post-run fee lifecycle with blob burn as a wei destination. This result is the blob-gas counterpart: carried blob gas, data fee at the excess price and the inherited excess, conserved exactly with aggregation over transactions and blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1243",
+      "relationship": "Blob schedule envelope lemma. This result includes the four mainnet schedule regimes as one component of the lifecycle law over arbitrary schedules, not schedule values alone."
+    }
+  ],
+  "research_direction": "Execution Layer blob-gas lifecycle: excess update, reserve conservation and aggregation over pinned EthLib settlement",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Fees",
+        "title": "EthLib Execution Fees BlobBaseFee (pinned 7e6e4b91)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of calcExcessBlobGas, getBaseFeePerBlobGas, fakeExponential and blobSchedule that the theorem is stated over; imported through Settlement, not transcribed.",
+        "priority_evidence": "Track pq pin EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per AGENTS.md."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-4844",
+        "title": "EIP-4844: Shard Blob Transactions",
+        "authors": [
+          "Vitalik Buterin",
+          "Dankrad Feist",
+          "Diederik Loerakker",
+          "George Kadianakis",
+          "Matt Garnett",
+          "Marius van der Wijden",
+          "Ansgar Dietrichs"
+        ],
+        "relationship": "Defines blob gas, the data fee, the excess blob gas update and the base fee per blob gas whose exact lifecycle is proved here.",
+        "priority_evidence": "EIP-4844, Final, activated in Dencun."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7918",
+        "title": "EIP-7918: Blob base fee bounded by execution cost",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Defines the reserve-price branch of the excess update whose increment is sandwiched exactly here.",
+        "priority_evidence": "EIP-7918, activated in Fusaka in the pinned EthLib."
+      }
+    ],
+    "discovery_basis": "Started from credited PR #1047's whole-system conservation shape and applied it to the blob-gas subsystem it treats only as a wei destination: carried blob gas, data fee and inherited excess. Fresh title scan 2026-12-13 of all 1,263 pq-evm-blueprints PR titles found zero hits for calcExcessBlobGas, calculateTotalBlobGas, calculateDataFee, getBaseFeePerBlobGas or blobSchedule. Compiled locally with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib Settlement import closure, canonical size 18031 bytes, axioms propext and Quot.sound, no sorry or native_decide."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-blob-gas-lifecycle.json",
+    "reproduce": "pnp check research/submissions/ethlib-blob-gas-lifecycle-excess-update-reserve-conservation-aggregation.json --lean under Policy v7; locally the artifact source with its single EthLib.Execution.Transactions.Settlement import compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib Settlement import closure, canonical size 18031 bytes, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of all pq-evm-blueprints PR titles, derivation of the complete blob-gas lifecycle identity over pinned EthLib, Lean proof and this record."
+  },
+  "limitations": "Scope is the pinned blob-gas arithmetic: carried blob gas, data fee at the excess price and the three-regime excess update for arbitrary forks, schedules and inputs, including inputs block validity would reject, with the zero iff and reserve sandwich marking exactly where each regime holds. The price law gives positivity and the exact value at zero excess, not a closed form for fakeExponential at positive excess; multi-block telescoping is stated before Fusaka, where the reserve branch is absent, and header validity, blob sidecar availability and KZG verification are outside this statement."
+}
