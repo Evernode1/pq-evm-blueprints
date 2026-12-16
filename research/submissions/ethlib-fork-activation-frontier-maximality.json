@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib fork-activation frontier exact: activeFork maximality iff, monotonicity, append max, blob-schedule selection, three-chain caps/boundaries, 0 hypotheses",
+  "claim": "Contribution.result closes the complete fork-activation frontier of pinned EthLib (imported through EthLib.Execution.Transactions.Settlement), with zero custom definitions in the statement and 0 hypotheses, for every chain configuration, block number and timestamp. For an arbitrary configuration: activeFork is none iff no listed activation is reached; activeFork is some f iff f is listed with a reached activation and every listed reached fork is at most f, so the active fork is exactly the maximum reached fork, with ties at one block resolved to the later fork; the active fork is monotone in both block number and timestamp; and appending two activation lists takes the maximum of the two active forks, in the exact two-sided form stated. The chain-configured blob schedule is none iff no listed schedule activation is reached, a returned schedule comes from a listed reached entry, appending schedule lists is last-reached-wins, and chainBlobSchedule is exactly that schedule or the fork schedule when none is reached, at every fork from Dencun. For the three pinned chains: mainnet, Hoodi and Sepolia are Ordered with activationsOrdered true and chain IDs 1, 560048 and 11155111, and none sets its own blob schedule, so chainBlobSchedule is the fork schedule on all three. Exact boundaries include mainnet Frontier at genesis and one block before Homestead, Petersburg (not Constantinople) winning the shared block 7280000, Paris at 15537394, the two-dimensional gate that no timestamp before 1681338455 passes Paris at any block number while Shapella holds at that time even at block 0, and BPO2 from time 1767747671 at any block number; Hoodi starts at Dencun and reaches Glamsterdam at 1797361944; Sepolia starts at London, reaches Paris at 1450409 and Glamsterdam at 1791294816. Mainnet never activates Constantinople, Phase0, Altair or Bellatrix, its active fork is at most BPO2, Hoodi and Sepolia are at most Glamsterdam, and every fork at most BPO2 other than those four is attained on mainnet.",
+  "novelty": "Title scan 2026-12-13 of all 1,410 pq-evm-blueprints PR titles (#1-#1419) plus fresh recheck 2026-12-15 of the 500 most recent open PRs (#2582-#3450, title and body) and 100 most recent PRs of any state (#3351-#3450): zero hits for activeFork, chainBlobSchedule, fork-activation, Hoodi, Sepolia or Petersburg. Adjacent hits only: open PR #3320 (execution-config file write/read roundtrip fixed points) and open PR #2884 (eth_execution_blob_schedule export reading the merged configuration's blobScheduleAt), neither of which states the selection law or which fork is active at a block or time. No record states the maximality characterization of activeFork over arbitrary configurations, its monotonicity in the two independent coordinates, the append-max law, last-reached-wins blob-schedule selection, and the exact caps, boundaries and unattainable forks of the three pinned chains in one statement. Nearest records: PR #430 (EIP-7892 blob schedule staging preserves the effective schedule, not the selection frontier or fork activation); PR #1165 (ForkDigest epochs on mainnet, a digest of the schedule, not activeFork itself); PR #1359 (EIP-2124 fork-id validation conflating block and timestamp, peer comparison, not the activation maximum); PR #1243 (blob schedule envelope values by fork, not chain-configured selection); credited PR #1047 (fee lifecycle at a given fork, which presupposes the fork this result selects).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/430",
+      "relationship": "EIP-7892 blob schedule staging preserves the effective schedule. This result gives the selection law itself: blobScheduleAt is none iff nothing listed is reached, a returned schedule is a listed reached entry, appending is last-reached-wins, and chainBlobSchedule falls back to the fork schedule exactly then."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1165",
+      "relationship": "ForkDigest on mainnet is exact over 10 digest epochs with a Fusaka blob fallback. This result is about the underlying activeFork maximum over arbitrary configurations and all three pinned chains, including forks no digest epoch separates, such as Petersburg over Constantinople at their shared block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1359",
+      "relationship": "EIP-2124 fork-id validation conflates block and timestamp by magnitude. This result proves the two coordinates act independently in activeFork: mainnet is capped at Paris for every block number before the Shapella time and reaches BPO2 at its time at block 0."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1243",
+      "relationship": "Blob schedule envelope lemma for the schedule values of each fork. This result covers chain-configured selection between those values and a chain's own schedules, and shows mainnet, Hoodi and Sepolia set none, so the fork schedule always holds there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1047",
+      "relationship": "Complete post-run fee lifecycle at a given fork. This result supplies the fork-selection frontier that lifecycle is parameterized by: which fork is active at a block number and timestamp, on an arbitrary configuration and on the three pinned chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3320",
+      "relationship": "Execution-config file roundtrip: read-back fixes a ChainConfig iff it is writable. This result is the activation semantics of that configuration: which fork is the maximum reached at a block number and timestamp, and which blob schedule is selected, over arbitrary configurations and the three pinned chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2884",
+      "relationship": "eth_execution_blob_schedule export classification: the merged configuration's blobScheduleAt projected to target, maximum and update fraction. This result proves the selection law that export reads: blobScheduleAt is none iff no listed activation is reached, a returned schedule is a listed reached entry, appending is last-reached-wins, and chainBlobSchedule falls back to the fork schedule exactly then."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2185",
+      "relationship": "Concurrent open work on activeFork permutation and concatenation laws. This result is the maximality frontier itself: activeFork is the maximum reached fork iff, with monotonicity, append-max, blob-schedule selection and the three pinned chains' caps and boundaries."
+    }
+  ],
+  "research_direction": "Priority #2 (IV-H): Execution Layer (ethereum/EthLib#5604 & #5689) -- fork-activation frontier: ChainConfig.activeFork, blobScheduleAt, chainBlobSchedule",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/ChainConfig.lean",
+        "title": "EthLib Base ChainConfig (pinned 7e6e4b91)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of Activation, ChainConfig, Ordered, activeFork, blobScheduleAt and the mainnet, Hoodi and Sepolia configurations that the theorem is stated over; imported through Settlement, not transcribed.",
+        "priority_evidence": "Track pq pin EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per AGENTS.md."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-1716",
+        "title": "EIP-1716: Constantinople and Petersburg activation",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Requires Petersburg to take precedence at the block it shares with Constantinople, the tie the maximality law resolves and the mainnet boundary clause pins.",
+        "priority_evidence": "EIP-1716 is Final and specifies Petersburg precedence at the shared Constantinople block."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-6122",
+        "title": "EIP-6122: Fork identifier with timestamp",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Orders timestamp activations after block activations, the order ChainConfig.Ordered and activationsOrdered record for the three pinned chains.",
+        "priority_evidence": "EIP-6122 is Final and orders timestamp activations after block activations."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7892",
+        "title": "EIP-7892: Blob parameter-only hardforks",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Makes blob parameters chain configuration, the schedules blobScheduleAt selects between and chainBlobSchedule falls back from.",
+        "priority_evidence": "EIP-7892, activated with BPO1 and BPO2 in the pinned EthLib."
+      }
+    ],
+    "discovery_basis": "Started from the credited fee lifecycle #1047 and asked which fork its statement is parameterized by: the fork-selection subsystem itself. Fresh title scan 2026-12-13 of all 1,410 pq-evm-blueprints PR titles found zero hits for activeFork, ChainConfig, blobScheduleAt, chainBlobSchedule, Petersburg, Hoodi or Sepolia. Compiled locally with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib Settlement import closure, canonical size 26513 bytes, axioms propext and Quot.sound, no sorry or native_decide."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-fork-activation-frontier-maximality.json",
+    "reproduce": "pnp check research/submissions/ethlib-fork-activation-frontier-maximality.json --lean under Policy v7; locally the artifact source with its single EthLib.Execution.Transactions.Settlement import compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib Settlement import closure, canonical size 26513 bytes, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of all pq-evm-blueprints PR titles, derivation of the complete fork-activation frontier over pinned EthLib, Lean proof and this record."
+  },
+  "limitations": "Scope is the pinned fork-selection arithmetic: the active-fork maximum, monotonicity and append law over arbitrary configurations including unordered ones, chain-configured blob-schedule selection with fork-schedule fallback, and the exact caps, boundaries and attainable forks of the mainnet, Hoodi and Sepolia configurations as pinned, whose timelines end at BPO2 on mainnet and Glamsterdam on the test networks. Header validity, fork-id encoding, terminal-total-difficulty transition and whether a configuration's activations are well-formed beyond the stated Ordered clauses are outside this statement."
+}
