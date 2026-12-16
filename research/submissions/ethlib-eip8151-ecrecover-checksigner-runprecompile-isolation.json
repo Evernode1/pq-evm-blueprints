@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8151 ECRECOVER opt-in isolation exact: checkSignerCode trichotomy, EOA/7702 keep, PQ silence, 3100/200 access, Ecdsa.recover signer",
+  "claim": "Contribution.result is the exact signer-code isolation lifecycle of pinned EthLib EIP-8151 ECRECOVER, with zero custom definitions in the statement, for every fork and every gas meter. First, checkSignerCode is a trichotomy: if charging externalBaseCost fork (accessAddress evm signer).1 fails, the result is the exceptional halt of the original frame; if the charge succeeds and the signer's raw account code is read, the resulting frame keeps the original output exactly when the code is empty or a valid EIP-7702 delegation indicator and empties it otherwise, with the signer recorded in the block access list and inserted into the accessed addresses; if the code read itself errors, that error propagates unchanged. The keep class is exactly empty code or 23-byte code whose first three bytes are the delegation marker, and every delegationIndicator is in it. From Hegota the access charge is exactly 3100 cold and 200 warm. The signer named by a successful ECRECOVER output is exactly the address of an affine point returned by Ecdsa.recover at v = 27 + recovery id. Finally runPrecompile at 0x01: with at least 3000 gas left and the 3000 charge paid, before Hegota or when no signer is recovered the compute output is returned with state and substate unchanged, and a signerless compute output is empty; from Hegota with a recovered signer, paying the signer-access charge and reading empty or delegation code keeps the recovered-address output (unmigrated EOA and EIP-7702 continuity), reading any other code empties it (PQ account ECDSA silencing), failing that charge halts with empty output, and a code-read error aborts the whole run. In the kept and silenced cases the signer is recorded and its address inserted into the accessed set.",
+  "novelty": "Title scan of 1,600 pq-evm-blueprints PR titles through #1617 (local scan 2026-12-13, rechecked against bricks.json 2026-12-14): zero hits for checkSignerCode, runPrecompile, outputSigner or isValidDelegation. The enrolled milestone ethlib-eip8151-ecrecover-optin-isolation (v2, 2,200 bonus) is still listed open in bricks.json generated 2026-12-14, and the merged processMessage record #493 carries a different statement hash, so this record does not claim the enrolled milestone statement; it proves the exact frame-level mechanism that statement must compose: the checkSignerCode trichotomy with output kept iff empty/delegation code, the exact 3100/200 Hegota access charge, the Ecdsa.recover signer identification, and the runPrecompile 0x01 lifecycle across pre-Hegota, signerless, kept, silenced, halted and aborted outcomes in one bundle over all forks and gas meters.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/493",
+      "relationship": "Merged EIP-8151 opt-in isolation over processMessage for milestone v2, with a statement hash different from the still-open enrolled milestone. This result is the frame-level checkSignerCode/runPrecompile trichotomy underneath processMessage, with the exact keep/silence output law and access charge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/601",
+      "relationship": "A paid Hegota ECRECOVER code check leaves its signer in the block access list at any depth and through reverts. This result additionally classifies the output itself: kept exactly for empty or delegation code, emptied otherwise, plus halt and code-read-error outcomes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/525",
+      "relationship": "ECRECOVER signer-recording gas budget for frame transactions. This result gives the underlying per-check charge exactly, 3100 cold and 200 warm from Hegota, inside the full runPrecompile lifecycle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1271",
+      "relationship": "ECRECOVER and P256VERIFY dispatch price, gas-first taxonomy and output dichotomy. This result is the Hegota signer-code check after dispatch at 0x01, which the dispatch taxonomy does not classify."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1395",
+      "relationship": "High-s ecrecover malleation cannot bypass EIP-8151 retirement. This result identifies the recovered signer through Ecdsa.recover and proves silencing is decided by that signer's code class, the mechanism malleation would have to bypass."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/448",
+      "relationship": "Hegota ECDSA retirement permanence across EIP-3607, EIP-7702, EIP-8141 and EIP-8151 gates. This result is the exact EIP-8151 gate itself at frame level: which signer code keeps the recovered address and which silences it."
+    }
+  ],
+  "research_direction": "Priority #1 (IV-H): Hegota EIP-8151 ecrecover opt-in isolation v2 over pinned checkSignerCode/runPrecompile and Ecdsa.recover",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call",
+        "title": "EthLib Execution Evm Call MessageCall (pinned 7e6e4b91)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of checkSignerCode and runPrecompile, including the Hegota EIP-8151 signer-code check, that the theorem is stated over; imported, not transcribed.",
+        "priority_evidence": "Track pq pin EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per AGENTS.md."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/e2fad38cfe2d441614fbb3c7eaedce2f661b1886/EIPS/eip-8151.md",
+        "title": "EIP-8151: ECRECOVER opt-in isolation (modified ecrecover behavior)",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Defines the Hegota rule that ECRECOVER keeps the recovered address only for empty code or a delegation indicator and empties it otherwise, proved here over pinned EthLib.",
+        "priority_evidence": "IV-H Hegota EIP-8141 and EIP-8151 execution proofs; milestone ethlib-eip8151-ecrecover-optin-isolation-v2 open in bricks.json 2026-12-14."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7702",
+        "title": "EIP-7702: Set EOA account code for one transaction",
+        "authors": [
+          "Vitalik Buterin",
+          "Sam Wilson",
+          "Ansgar Dietrichs",
+          "Matt Garnett"
+        ],
+        "relationship": "Defines the 23-byte delegation indicator 0xef0100 || address whose validity class is characterised exactly here.",
+        "priority_evidence": "EIP-7702, Final, activated in Pectra."
+      }
+    ],
+    "discovery_basis": "Started from the open IV-H milestone ethlib-eip8151-ecrecover-optin-isolation-v2 in bricks.json and bounties.json (2026-12-14): the enrolled statement is identified only by hash and merged #493 does not match it, so the strongest provable partial was built instead, the exact checkSignerCode/runPrecompile isolation lifecycle over pinned EthLib with the Ecdsa.recover signer identification. Title scan of 1,600 PR titles through #1617 found zero hits for checkSignerCode, runPrecompile, outputSigner or isValidDelegation. Compiled locally with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib MessageCall import closure, canonical size 19264 bytes, axioms propext, Classical.choice and Quot.sound, no sorry or native_decide."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip8151-ecrecover-checksigner-runprecompile-isolation.json",
+    "reproduce": "pnp check research/submissions/ethlib-eip8151-ecrecover-checksigner-runprecompile-isolation.json --lean under Policy v7; locally the artifact source with its single EthLib.Execution.Evm.Call.MessageCall import compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib MessageCall import closure, canonical size 19264 bytes, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: milestone and duplication scan, derivation of the exact EIP-8151 signer-code isolation lifecycle over pinned EthLib, Lean proof and this record."
+  },
+  "limitations": "This is a partial invariant bundle toward the enrolled milestone, not the enrolled milestone statement itself: it proves the frame-level checkSignerCode and runPrecompile 0x01 lifecycle, the keep/silence code classification, the exact access charge and the Ecdsa.recover signer identification, for arbitrary forks, gas meters, frames and signer code. It does not lift the result through processMessage or frame transactions, does not construct a leanSPHINCS PQ account or prove Sphincs.verify acceptance for migrated accounts, and does not claim the 2,200-point milestone bonus."
+}
