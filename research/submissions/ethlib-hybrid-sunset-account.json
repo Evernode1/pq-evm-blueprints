@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 hybrid-sunset account: 38-byte HASCLAIM bytecode approves iff leanSPHINCS claim, or secp256k1 claim before 2030, in 64 gas",
+  "claim": "HybridSunset.hybrid_sunset_account is stated over the pinned EthLib EIP-8141 frame-transaction interpreter (EthLib@7e6e4b91, Policy v7): runFrame (step .hegota) with the FrameGasMeter, FrameTxEnv.hasClaim, FrameTxEnv.txParam and attemptApproval. The 38-byte account code reads its two keys from the first two calldata words and the canonical signature hash by TXPARAM 8, asks HASCLAIM at the leanSPHINCS protocol verifier 0x81a3 and at the secp256k1 protocol verifier 0x81a1, compares TIMESTAMP with the sunset 1893456000 (2030-01-01), and runs APPROVE with scope 3 exactly when the leanSPHINCS claim holds or the secp256k1 claim holds before the sunset, and with scope 7, which APPROVE refuses, otherwise. For every Hegota frame at pc 0 with empty stack, at least 64 gas, in a non-ASSERT frame of a frame transaction: unauthorized runs revert with state and substate unchanged; authorized runs at the resolved target approve exactly as attemptApproval scope 3 says; a run ending without error was authorized; every case uses exactly 64 gas.",
+  "novelty": "New versus credited and open records is the native EIP-8141 hybrid-sunset account policy in bytecode: permanent leanSPHINCS authorization with a secp256k1 authorization path that sunsets at a fixed timestamp, proved end to end over runFrame with exact 64 gas and revert isolation. Credited neighbours prove a k-of-n HASCLAIM multisig account and a storage-keyed HASCLAIM account with no time dimension, and the expiry verifier deadline check with no claim; open and credited hybrid-sunset records are ERC-4337 EntryPoint account models, not EIP-8141 frame bytecode over hasClaim and attemptApproval. Collision searches on 2026-12-15 for hybrid sunset HASCLAIM, sunset account EIP-8141 and HASCLAIM TIMESTAMP found no records in open, closed or merged PRs, and the credited and open corpus title scan found only the ERC-4337 sunset models and the expiry deadline check. The obstacle is the branch-free scope computation 7 - 4*ok across two HASCLAIM reads, TXPARAM and TIMESTAMP, composed with the APPROVE refusal of scope 7 and the attemptApproval scope-3 outcome.",
+  "prior_art": [
+    {
+      "reference": "EthLib Execution.Evm frame interpreter, FrameContext and FrameApproval at EthLib@7e6e4b91 (github.com/ethereum/EthLib)",
+      "relationship": "Defines step, runFrame, FrameGasMeter, txParam, hasClaim, approveStep and attemptApproval, and proves the symbolic step rules upstream. This contribution imports those definitions and proves the hybrid-sunset account bytecode policy, its exact gas and its revert isolation, not stated upstream."
+    },
+    {
+      "reference": "EIP-8141 frame transactions: HASCLAIM, TXPARAM and APPROVE instructions, protocol verifiers 0x81a1 and 0x81a3",
+      "relationship": "The source specification gives the claim, introspection and approval instructions and the two protocol verifier addresses; the pinned EthLib interpreter fixes their exact semantics, from which the sunset authorization dichotomy follows."
+    }
+  ],
+  "research_direction": "EIP-8141 hybrid-sunset account bytecode: leanSPHINCS claim permanent, secp256k1 claim until sunset timestamp, exact gas",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Policy v7 pin EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per the pq-evm-blueprints policy at the 2026-12-15 check; definitions and upstream proofs read at statement level.",
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Instructions/FrameData.lean",
+        "relationship": "Pinned EIP-8141 instruction definitions imported; the hybrid-sunset account code, authorization dichotomy and exact gas are original to this contribution.",
+        "title": "EthLib EIP-8141 frame instructions (pinned 7e6e4b91)"
+      }
+    ],
+    "discovery_basis": "Read the pinned FrameContext, FrameData, FrameApproval and interpreter definitions and the credited HASCLAIM account neighbours at statement level: they cover multisig counting, storage-keyed authorization and the expiry deadline check, leaving a time-gated hybrid authorization policy unstated. Checked duplication against pq-evm-blueprints PR search and the credited and open corpus on 2026-12-15 (hybrid sunset HASCLAIM and HASCLAIM TIMESTAMP zero hits; sunset titles only ERC-4337 models)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hybrid-sunset-account.json",
+    "reproduce": "Hosted verification: pnp preflight PR_NUMBER --wait (Open-Mathematics-Check, 6-checker Lean 4.36.0, Policy v7). Local: Lean 4.36.0 compile of the artifact source against EthLib@7e6e4b91 using the prebuilt EthLib cache via the compile throttle, plus pnp check on this submission. Artifact imports EthLib.Execution.Proofs.Evm.Logic.Symbolic, EthLib.Execution.Proofs.Evm.Logic.Reach, EthLib.Execution.Evm.Instructions.FrameData and EthLib.Execution.Evm.Machine.FrameGas, no credited dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: live duplication search against pq-evm-blueprints credited, open and closed records; statement-level reading of the pinned EthLib EIP-8141 interpreter definitions and upstream proofs; theorem design, Lean proof, compilation and size measurement, and submission packaging were performed by the agent; the pinned EthLib definitions are upstream work credited in prior_art."
+  },
+  "limitations": "Scope is the pinned Hegota frame interpreter at EthLib@7e6e4b91 for one 38-byte account code in a non-ASSERT frame with at least 64 gas and the two keys in the first two calldata words. The result is the authorization dichotomy, exact gas and revert isolation; it does not prove that any proof frame actually proves a claim, does not classify attemptApproval refusal, halt or abort outcomes beyond the approved case, and does not cover other sunset times, keys in storage, or scopes other than 3."
+}

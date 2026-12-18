@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact cell selection for EthLib engine_getBlobsV4",
+  "claim": "For EthLib at the pinned revision, EngineGetBlobsV4CellsExact.result classifies exactly the cell-selection face of the top-level Engine API entry engine_getBlobsV4 (frontier: the source fixes neither the EIP-8070 bitarray bit order, called a uint128 with no byte order, nor what an available blob is; a wrong reading silently serves the consensus layer cells it did not ask for during data-availability sampling, or withholds sampled cells, and the local engine-getblobs-export result runs this core opaque). There are 128 cells per extended blob and the bitarray is 16 bytes. A cell index is selected exactly when bit i%8 of byte i/8 of the bitarray is set, the SSZ-bitvector reading; the selection is duplicate-free, has at most 128 entries, and the all-zero bitarray selects nothing. A pooled blob holds a cell exactly when some cell slot is present, and holds none exactly when every slot is absent; its answer cells are exactly the pool cells at the requested indices, in request order and count. The per-blob answer is present with exactly those cells when the pool holds a cell, and absent when it holds none, so a blob held with only its whole-blob proof is missing, as in version 2. Versions from 4 take two parameters and earlier versions one. The entry rejects a request naming more hashes than the pool maximum as too-large-request carrying the count and the limit; within the limit a non-serving pool answers absent overall, and a serving pool answers one entry per requested hash, in order, each entry absent for an unknown hash or a blob holding no cell and present with exactly the selected cells otherwise.",
+  "novelty": "Anti-duplicate search on 2026-12-15 (novelty_index.py update, then query EngineGetBlobsV4CellsExact selectedCells holdsCell cellsAt toV4 getBlobsParamCount unpackBits getBlobsV4 CELLS_PER_EXT_BLOB) across the six track research artifacts and submissions and local proofs: the namespace, selectedCells, holdsCell, cellsAt, toV4, getBlobsParamCount and unpackBits each 0 index hits. Adjacent disclosed: getBlobsV4 2 hits (local engine-getblobs-export, which dispatches to this core opaque and never classifies selection or availability, and a pq-evm-blueprints getblobs-versions artifact); CELLS_PER_EXT_BLOB 5 hits (DA column/matrix, KZG cells/recovery, and the same export proof), none classifying the V4 bitarray selection, the holds-a-cell availability rule, or the per-hash answer.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Engine/GetBlobs.lean",
+      "relationship": "Defines selectedCells, PooledBlob.holdsCell/cellsAt/toV4, getBlobsParamCount and getBlobsV4 at the pinned revision, with comments noting the source gives no bit order and does not define available; the present result is their exact classification, proved from the definitions without importing upstream Proofs."
+    }
+  ],
+  "research_direction": "EthLib Engine API top-level entry: engine_getBlobsV4 cell selection, availability and per-hash answer",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Engine/GetBlobs.lean",
+        "title": "EthLib engine_getBlobs definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the version-4 bitarray cell selection, pooled-blob availability and the getBlobsV4 entry at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/engine-getblobs-v4-cells-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/engine-getblobs-v4-cells-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact engine_getBlobsV4 cell-selection classification for EthLib: the SSZ bit-membership equation for every cell index, duplicate-free bounded selection with the empty zero-bitarray case, both holds-a-cell characterizations, the exact per-blob answer cells, the version parameter counts, and the entry's too-large, non-serving and serving per-hash answers including both absent cases.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned selection and entry equations only: it does not classify the JSON parameter/result codecs, versions 1-3, cell-proof validity, or whether the SSZ bit order and holds-a-cell availability reading match a future source clarification (both are classified as defined, where the source is silent)."
+}

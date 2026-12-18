@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib PeerDAS column sidecars from one sidecar export",
+  "claim": "For EthLib at the pinned revision, DaColumnSidecarsFromSidecarExportExact.result classifies the top-level PeerDAS DA entry getDataColumnSidecarsFromColumnSidecarExport and its typed core getDataColumnSidecarsFromColumnSidecarOf in EthLib/Consensus/Exports/Column.lean (frontier: rebuilding every data-column sidecar of a block from one sidecar's bytes and the blob rows, the DA reconstruction API entry; not a helper). The C-ABI entry is pyExport of the typed core. A Fulu preset/fork gate failure propagates, and a named pre-Fulu fork is refused with 'no data column sidecar at' its name before the sidecar bytes or rows are read. After the gate, an undecodable sidecar gives the exact 'input rejected' error code and text before any row is inspected; then a row-shape failure propagates, a retrieval failure from the decoded sidecar gives the exact 'sidecars rejected' code and text, and a per-sidecar SSZ encoding failure propagates. Success holds only through exactly that gate, decode, row-check, retrieval and encoding chain, and then returns exactly the encoded sidecars. The row check accepts no rows, refuses a first row whose cell or proof count is not CELLS_PER_EXT_BLOB with code 0 and the exact counts text, and after a good first row is the check of the rest with that row headed onto its result. Encoding no sidecars is empty, a first encoding failure is the exact 'sidecar rejected' code and text, and a good first sidecar heads the encoding of the rest. Unlike the from-block entry there is no signed-block, bid-commitments or configuration argument.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query getDataColumnSidecarsFromColumnSidecarOf getDataColumnSidecarsFromColumnSidecarExport columnPresetAndFork readSidecar checkRows encodeEach getDataColumnSidecarsFromColumnSidecar) across the six track research artifacts and submissions and local proofs found 0 hits for getDataColumnSidecarsFromColumnSidecarOf and getDataColumnSidecarsFromColumnSidecarExport. Adjacent hits disclosed: columnPresetAndFork in local da-column-sidecar-verify-exports-exact-classification and da-custody-column-exports-exact-classification, readSidecar in the former, checkRows/encodeEach in the latter and da-matrix-compute-recover-exact-classification (plus unrelated checkRows identifier hits in post-quantum-signatures committee-roster-96-uniform and pq-evm-blueprints v7-johnson-sampler-locality), and getDataColumnSidecarsFromColumnSidecar in local da-data-column-sidecars-retrieval-exact-classification. Those cover verification exports, custody/from-block exports, matrix compute/recover and retrieval itself, not this from-one-sidecar export assembly, its decode-before-rows order, or its success-only-through chain.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Exports/Column.lean",
+      "relationship": "Defines getDataColumnSidecarsFromColumnSidecarExport, getDataColumnSidecarsFromColumnSidecarOf, columnPresetAndFork, readSidecar, checkRows and encodeEach at the pinned revision (with getDataColumnSidecarsFromColumnSidecar from Consensus/DataAvailability/Column, nameOf/presetOf/forkOf from Consensus/Exports/Parameters and pyExport/rejectArgument/toResult from Base/Exports); the present result is their exact gate-order classification for this entry, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib PeerDAS DA: top-level column-sidecars-from-one-sidecar reconstruction export, Fulu gate, decode-before-row-check order and exact error texts",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Exports",
+        "title": "EthLib PeerDAS column export definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the data-column-sidecars-from-column-sidecar export entry and its typed core at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/da-column-sidecars-from-sidecar-export-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/da-column-sidecars-from-sidecar-export-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact PeerDAS column-sidecars-from-one-sidecar export classification for EthLib, including the pyExport form of the C-ABI entry, Fulu gate propagation and the named pre-Fulu refusal before inputs are read, exact 'input rejected' sidecar-decode code/text before row inspection, row-shape error propagation, exact 'sidecars rejected' retrieval code/text, per-sidecar encoding error propagation, the success-only-through gate/decode/row-check/retrieval/encoding chain with exact encoded output, and the empty/head steps of the row check (code-0 bad-row counts text) and sidecar encoding (exact 'sidecar rejected' code/text).",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned export entry only: it does not classify retrieval internals beyond its gate position and error wrapping, KZG cell/proof validity, preset/fork name resolution beyond the pre-Fulu refusal composition, SSZ decode/encode internals beyond exact error code/text propagation, custody/sampling, or gossip/reqresp validation. Row-shape and encoding are classified at the empty/head step, not as a full list characterization."
+}

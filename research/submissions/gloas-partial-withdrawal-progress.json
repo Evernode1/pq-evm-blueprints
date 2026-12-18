@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G | A multi-block FIFO progress bound for mature partial withdrawals in EthLib signed state transitions",
+  "claim": "WithdrawalProgress.main quantifies over successful EthLib stateTransition runs of signed mainnet blocks at any fixed fork from Glamsterdam through PQ. Assume only that the first and last states are in the same epoch. Count f blocks whose bid parent hash matches the pre-state latest bid block hash. Write q for the initial builder withdrawal queue length and X, Y for the maximal leading lists of already withdrawable partial requests at the two endpoints. With natural subtraction, the final builder queue has length at most q - 14f, Y = X.drop (|X| - |Y|), and |Y| <= |X| - (8f - (8 floor(q/14) + (q mod 14 - 6))). In particular, q <= 32 and f >= 5 clear the entire mature prefix if it initially has at most 24 entries. The trace may include skipped slots, nonmatching parents and arbitrary successful request batches. No intermediate queue frame, maturity invariant or builder arrival envelope is assumed.",
+  "novelty": "The bound combines a scan that counts reads separately from payments with an amortized cost of builder priority. Each matching parent permits at most one incoming builder before a sweep serving up to 15 builders. A residual backlog of at most six therefore costs no partial capacity, while each full group of 14 costs eight. We prove that new partial requests mature strictly later, then propagate the exact mature suffix through the entire signed transition, including intervening slot processing and all operations. The count uses only bids and pre-states. This gives an endpoint guarantee for a run, even when the total partial queue grows. The single-block FIFO and stage-count results cited below do not supply this bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/579",
+      "relationship": "Lord-Bogdanoff proves the stronger single-call builder batch law. A preliminary derivation used that result. For standalone EthLib export this proof derives just the successful count by induction on the loop. The contribution is the partial queue bound across signed transitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/716",
+      "relationship": "Normal form for processWithdrawals within one block. Here the start and end states surround a whole run of signed blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1041",
+      "relationship": "Explains why an exited validator can leave the queue without payment. We count all such removals as progress and require no eligibility invariant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1579",
+      "relationship": "Distinguishes partial reads and payouts within a single stage. Our result bounds how many mature requests must leave across signed transitions, given the starting backlog and the number of matching parents."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2064",
+      "relationship": "Counts withdrawals in a payload. We use the capacity left after builder settlement to guarantee partial queue progress across multiple blocks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/5700",
+      "relationship": "Accounts for full parents and builder occupancy when bounding the debit of a partial withdrawal to a key. Here the unit is a removed queue position, even when it pays nothing."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/5706",
+      "relationship": "Extends the partial debit budget across forks. We give a same-epoch lower bound on positions consumed and identify the exact remaining mature suffix."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EffectiveFall.lean",
+      "relationship": "Upstream proofs include private late-append and queue-preservation arguments for effective balance analysis. We track the mature list jointly with the builder backlog and quantify progress across a signed trace."
+    }
+  ],
+  "research_direction": "IV-G consensus layer, quantitative FIFO progress under EIP-7732 builder priority on the PQ branch",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus",
+        "title": "EthLib consensus transition and proofs",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Uses upstream stateTransition_ok, processBlock_gloas_ok, request cases, write sets and withdrawal records. The frame arguments follow the upstream proof patterns in PayloadInputs and EffectiveFall.",
+        "priority_evidence": "Pinned EthLib pq commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, CC0-1.0."
+      }
+    ],
+    "discovery_basis": "Derived the backlog potential and the same-epoch mature-suffix bound by studying the two queue updates in the pinned transition. Checked the service model by enumeration and proved the bound over the concrete signed trace."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-partial-withdrawal-progress.json",
+    "reproduce": "Run pnp check research/submissions/gloas-partial-withdrawal-progress.json --lean with the track Policy v7 image. The same record exports with pnp export-ethlib and --module-system."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC2a384BAcFb119344FE85E72b493FC7A0cBBFaEa",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "opencode"
+    },
+    "contributions": "With OpenCode assistance, derived the service bound, formalized the scans, proved the joint queue invariants and composed them over signed transitions. The single-call builder count is already implied by PR #579."
+  },
+  "limitations": "Mainnet preset, fixed fork and one epoch. Both endpoints must lie in the same epoch, including the starting state before the first slot advance. The theorem assumes successful transitions for the supplied configuration, checks, engine and validation flag. It gives no guarantee that five matching parents occur. The bound of 32 in the corollary includes all carry-over. An entry can leave without payment. Reachability and optimality over reachable histories remain open."
+}

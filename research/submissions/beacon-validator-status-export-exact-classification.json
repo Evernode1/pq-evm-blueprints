@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib Beacon API validator-status export",
+  "claim": "For EthLib at the pinned revision, BeaconValidatorStatusExportExact.result classifies standalone and end to end the top-level Beacon API validator-status entry eth_consensus_api_validator_status (apiValidatorStatusExport in EthLib/Consensus/Exports/BeaconApiValidators.lean), previously covered only grouped with the builder status. The C-ABI entry is pyExport of apiValidatorStatusOf, refusing non-tuple arguments at code 0. The core succeeds exactly when the validator JSON decodes in the Phase-0 layout (the status reads no key), returning the validatorStatus name and coarse group name for the given balance and epoch, and fails exactly with the decode error's own code and message under the 'document rejected' context. The status decision is exact in priority order: pending_initialized/pending_queued iff the epoch is before activation, split by whether the eligibility epoch is FAR_FUTURE_EPOCH; active_ongoing/active_exiting/active_slashed iff at or after activation and before exit, split by a far-future exit epoch then the slashed flag; exited_unslashed/exited_slashed iff at or after exit and before the withdrawable epoch, split by the flag; withdrawal_done/withdrawal_possible iff at or after the withdrawable epoch, split by a zero balance. The chosen status always satisfies the source condition ValidatorStatus.Holds, and its name/coarse pair is one of the nine API pairs.",
+  "novelty": "Anti-duplicate search on 2026-12-15 (novelty_index.py query apiValidatorStatusExport eth_consensus_api_validator_status apiValidatorStatusOf validatorStatus ValidatorStatus coarse, plus beacon-validator-status-export ValidatorStatus.Holds FAR_FUTURE_EPOCH pendingInitialized withdrawalDone) across the six track research artifacts and submissions and local proofs found 0 hits for eth_consensus_api_validator_status and beacon-validator-status-export. Adjacent hits disclosed: apiValidatorStatusExport/apiValidatorStatusOf only in local grouped beacon-validator-builder-status-export (decode gate and name pairs, no status decision), validatorStatus in local beacon-state-validator-view (internal state-query use) and that grouped proof, ValidatorStatus.Holds/pendingInitialized in credited pq-evm-blueprints legacy-validator-status-pq (different surface), and withdrawalDone in local beacon-registries. No record classifies this export standalone end to end with the nine priority iffs and Holds.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Exports/BeaconApiValidators.lean",
+      "relationship": "Defines apiValidatorStatusOf/apiValidatorStatusExport at the pinned revision (with validatorStatus, ValidatorStatus.Holds, name/coarse from Consensus/BeaconApi/Validators, Phase-0 Validator JSON decode from Consensus/BeaconApi/Spelling, and pyExport from Base/Exports); the present result is its exact standalone end-to-end classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib Beacon API: top-level validator-status export, Phase-0 decode gate and nine-way status priority decision",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Exports",
+        "title": "EthLib Beacon API validator-status export definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the Beacon API validator-status export entry at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-validator-status-export-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/beacon-validator-status-export-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the standalone end-to-end Beacon API validator-status export classification for EthLib, including the pyExport form and non-tuple refusal, the Phase-0 JSON decode gate with exact code/message mapping, all nine priority-order status iff characterizations in terms of activation/eligibility/exit/withdrawable epochs, the slashed flag and balance, the always-Holds source-condition guarantee (using FAR_FUTURE_EPOCH maximality), and the nine name/coarse pairs.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned export entry, its decode gate and the validatorStatus decision only: it does not classify the builder-status entry, validator JSON spelling/codec internals beyond the decode stage, state-query validator views or filtering, or whether a validator record's epochs are well-ordered (the priority iffs and Holds hold without that assumption)."
+}

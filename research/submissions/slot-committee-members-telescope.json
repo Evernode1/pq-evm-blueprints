@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib slot committee members: one telescoped shuffle slice independent of the committee count, first-error order of slotCommitteeMembers",
+  "claim": "Theorem `SlotCommitteeMembersExact.result` (imports EthLib.Consensus.Proofs.Accessors and EthLib.Consensus.PayloadTimeliness; no dependencies; no definitions of this bundle in its statement) over ethereum/EthLib@102cfcdc (pq), for every preset, fork, config, state and slot. Let E be the epoch of the slot, c = getCommitteeCountPerSlot config state E, P = SLOTS_PER_EPOCH, q = slot mod P, and (A, S) the attester shuffle of E with n = |A|; all arithmetic in natural numbers. (1) Success law: slotCommitteeMembers config state slot = ok m exactly when the shuffle succeeds and either c = 0 and m is empty, or c > 0, P > 0, c * P < 2^64, n * c * (q + 1) < 2^64 and m lists A at the shuffled positions floor(n q / P) + j for j < floor(n (q+1) / P) - floor(n q / P). (2) Count invariance: any two configs with positive counts give the same members whenever both succeed, and computePtcOf, which cuts the payload timeliness committee from these members, returns the same result, error included, for any two positive per-slot counts within those bounds. (3) First error, with the shuffle ok and c > 0: if P > 0 and c * P >= 2^64, arith overflow; if P > 0 and c * P < 2^64, shuffle overflow (n, p) for the least p >= q c with n (p + 1) >= 2^64, when p < q c + c; if P = 0, with p = slot * c: arith overflow when p >= 2^64, otherwise shuffle overflow (n, p) when n * p >= 2^64 and shuffle noCommittee p when n * p < 2^64. With the shuffle failed its error is returned (by definition). No other result arises; in particular indexOutOfRange never occurs. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "New argument: the c committee cuts of a slot, at positions floor(n p / cP) for p = q c .. q c + c, telescope, and floor(n q c / (c P)) = floor(n q / P) removes c, so the members of a slot are one slice of the epoch shuffle whatever the committee count. This answers the equal-count input of credited #583 (pq-fixed-input-committee-recomputation, 225), whose limitations take the committee count as an equal input of computePtcOf: for the members and the PTC it need not be equal. It also matters from PQ, where X_COMMITTEE_COUNTS and X_MAX_COMMITTEE_COUNT_PER_SLOT reset the count: they reshape committees but never who sits in a slot or its PTC. EthLib@102cfcdc proves only that the members are the concatenation of the getBeaconCommittee or beaconCommitteeOf results (slotCommitteeMembers_eq, mem_slotCommitteeMembers, under valid counts; slotCommitteeMembersOf_eq_ok_iff), that their number is the difference of the two cut bounds for the given count (the private size_foldlM_committees behind size_slotCommitteeMembers_le), and that equal registries and mixes give equal members (slotCommitteeMembers_eq_of_eq); it gives no closed form of the members, no count independence and no error order. Our credited #1980 characterizes one getBeaconCommittee call; this result is about the whole slot, needs the telescoping step that #1980 does not contain, and covers c = 0, where slotCommitteeMembers returns empty while every getBeaconCommittee call fails. Open PRs searched: slotCommitteeMembers, slotCommitteeMembersOf, computePtc, getPtc, PTC members, committee count independent; #1766 (closed) and #3481 cover PTC size and activity, not the members.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Accessors.lean",
+      "relationship": "Definitions of slotCommitteeMembers, slotCommitteeMembersOf, beaconCommitteeOf, attesterShuffle and getCommitteeCountPerSlot, the functions characterized here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Accessors.lean",
+      "relationship": "slotCommitteeMembers_eq and mem_slotCommitteeMembers give the members as the concatenation of the committees; no closed form, count independence or failure order."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/PayloadTimeliness.lean",
+      "relationship": "computePtcOf and computePtc cut the payload timeliness committee from slotCommitteeMembersOf with a per-slot count; part (2) shows that count does not matter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/583",
+      "relationship": "Credited fixed-input committee recomputation across the PQ upgrade; its limitations take the committee count as an equal input, which part (2) shows unnecessary for computePtcOf."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1980",
+      "relationship": "Our credited exact getBeaconCommittee result for one committee; this item uses no part of its statement and adds the slot-level telescoping and count invariance."
+    }
+  ],
+  "research_direction": "Exact success, error and regime taxonomies for EthLib consensus accessors",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "title": "EthLib consensus accessors (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Accessors.lean",
+        "relationship": "slotCommitteeMembers and the accessors it calls, the definitions this result is stated over.",
+        "priority_evidence": "Track-pinned EthLib at 102cfcdc (CC0-1.0); definition file read for this submission."
+      },
+      {
+        "title": "EthLib accessor proofs (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Accessors.lean",
+        "relationship": "The concatenation lemmas for slot members, which leave the closed form, count independence and errors unstated.",
+        "priority_evidence": "Track-pinned EthLib at 102cfcdc (CC0-1.0); proof file read for this submission."
+      },
+      {
+        "title": "EthLib payload timeliness (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/PayloadTimeliness.lean",
+        "relationship": "computePtcOf, whose committee-count argument part (2) shows irrelevant within the stated bounds.",
+        "priority_evidence": "Track-pinned EthLib at 102cfcdc (CC0-1.0); definition file read for this submission."
+      }
+    ],
+    "discovery_basis": "Searched the 626 submissions on research for slotCommitteeMembers (one credited record, #583, uses it with an equal count), all PRs with six phrasings, and the evidence reports; read every slotCommitteeMembers lemma in the pinned EthLib. Search limited to the track repository and EthLib@102cfcdc."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slot-committee-members-telescope.json",
+    "reproduce": "pnp check research/submissions/slot-committee-members-telescope.json --lean (Policy v7, Wave 2). Local: scripts/verify_full_lean.py at 49f86aba with the ad058a60 image (EthLib@102cfcdc) and the intake probe passes (production_verified, axioms propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent stated and proved the telescoping slice, the count invariance for slot members and computePtcOf, and the first-error order, and machine-checked the bundle with the official verifier. EthLib definitions and lemmas come unchanged from ethereum/EthLib@102cfcdc (CC0-1.0)."
+  },
+  "limitations": "(1) The attester shuffle (seed, active registry, count bound) is taken as given and its failures are propagated unclassified; open #1498 classifies the seed. (2) The members are stated through EthLib's shuffle positions; no claim that the shuffle is a permutation or about the balance-weighted PTC draw beyond its input. (3) Count invariance needs positive counts within the 64-bit bounds; c = 0 gives empty members and differs. (4) Degenerate presets and configs (P = 0, zero counts, near 2^64 registries) are characterized, not assumed away; live networks do not use them. (5) No claim about getCommitteeCountPerSlot's value or later EthLib revisions."
+}

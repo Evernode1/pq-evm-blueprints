@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact gossip execution-request limits gate classification for EthLib",
+  "claim": "For EthLib at the pinned revision, GossipExecutionRequestsLimitsExact.result classifies checkExecutionRequestsLimits exactly (frontier: DA/gossip validation top-level entry, because from Gloas the execution-request list types bound none of the counts, so this gate inside payload-envelope and beacon-block gossip validation is the only bound on how many requests a gossiped payload may carry; adjacent payload/block gossip results use it only as an opaque outcome). It accepts exactly when the withdrawal, consolidation, builder-deposit and builder-exit counts are within their preset per-payload limits and, whenever the fork reaches Hegota, the validator and builder PQ registration counts are within theirs and, whenever it reaches PQ, the validator preregistration, builder preregistration and voluntary-exit counts are within theirs. It never ignores. Every reject carries exactly one of the nine stated reasons, tied to a bound that is in fact violated: too many withdrawal, consolidation, builder deposit, builder exit, validator PQ registration, builder PQ registration, validator preregistration, builder preregistration, or voluntary exit requests.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py update, then query checkExecutionRequestsLimits MAX_WITHDRAWAL_REQUESTS_PER_PAYLOAD MAX_CONSOLIDATION_REQUESTS_PER_PAYLOAD MAX_BUILDER_DEPOSIT_REQUESTS_PER_PAYLOAD MAX_VALIDATOR_PQ_REGISTRATION_REQUESTS_PER_PAYLOAD MAX_VOLUNTARY_EXIT_REQUESTS_PER_PAYLOAD) across the six track research artifacts and submissions and local proofs: checkExecutionRequestsLimits has only 2 hits, both local adjacent proofs (gossip-payload-validation and gossip-gloas-beacon-block-validation) that use it as an opaque accept/reject outcome, and each sampled preset limit constant has 0 hits. No record states the exact accept-iff-nine-bounds, never-ignore, and reject-reason-tied-to-violated-bound classification proved here.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Gossip/Payload.lean",
+      "relationship": "Consensus/Gossip/Payload.lean defines checkExecutionRequestsLimits at the pinned revision, called by validateExecutionPayloadEnvelope and the Gloas beacon-block gossip validation; the present result is its exact classification, proved from the definition without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib Gloas gossip validation: exact execution-request count limits gate",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Gossip/Payload.lean",
+        "title": "EthLib gossip payload validation definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines checkExecutionRequestsLimits and the payload-envelope gossip validation at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossip-execution-requests-limits-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/gossip-execution-requests-limits-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact gossip execution-request limits classification for EthLib: acceptance exactly under the four Gloas, two Hegota PQ-registration and three PQ preregistration/voluntary-exit preset count bounds, never-ignore, and every reject reason tied to a violated bound among the nine stated reasons.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned request-count gate only: it does not classify the surrounding envelope or beacon-block gossip checks (bid match, block hash, signature, seen records), the preset limit values themselves, or execution-layer processing of the requests."
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact PQ CL block transition classification for EthLib (processBlock PQ branch)",
+  "claim": "For EthLib at the pinned revision, ClPqBlockTransitionExact.result classifies exactly the PQ-onward branch of processBlock, the top-level CL block transition in EthLib/Consensus/Transition/StateTransition.lean (frontier: CL block transition in the PQ window, where EIP-8530 aggregation committees replace sync committees so no sync aggregate follows the operations; the adjacent Altair proof classifies the Altair-to-Heze window and states only the bare chain equation outside it, without success or first-failure classification here). For every preset, fork from PQ onward, config, signature checks, execution engine, state and block, processBlock is exactly two fallible stages in fixed order on successive states: stateBeforeOperations (parent payload, header, execution, RANDAO; eth1-data vote already dropped in this window), then processOperations reading the parent slot captured from the pre-block state's latest block header before the header step replaces it. Nothing runs after the operations. Success holds exactly when both stages succeed in that order, and failure holds exactly when it is the error of the first failing stage, propagated unchanged.",
+  "novelty": "Anti-duplicate search on 2026-12-15 (novelty_index.py query processBlock stateBeforeOperations processOperations processSyncAggregate ClPqBlockTransitionExact cl-pq-block-transition) across the six track research artifacts and submissions and local proofs found 24 hits for processBlock, 7 for stateBeforeOperations, 9 for processOperations, 6 for processSyncAggregate and 0 for ClPqBlockTransitionExact and the slug, all adjacent-disclosed: local process-block-altair classifies the Altair-to-Heze three-stage branch ending in the sync aggregate and gives only the bare outside-window chain equation, not PQ success/first-failure; cl-pre-operations classifies the first stage's internals across fork regimes; process-operations-gloas classifies operations internals; cl-state-transition-gate classifies the validateResult gates around processBlock as a black box; external PQ honest-block and state-transition records cover disjoint surfaces, not the PQ-onward two-stage order with parent slot captured pre-block, nothing after operations, or its exact success and first-failure classification.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/StateTransition.lean",
+      "relationship": "Defines processBlock, processBlockAltair and stateBeforeOperations at the pinned revision; the present result is the exact classification of the PQ-onward processBlock window."
+    }
+  ],
+  "research_direction": "EthLib CL block transition: PQ processBlock two-stage order, EIP-8530 sync aggregate removal, parent slot capture, first failure",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/StateTransition.lean",
+        "title": "EthLib CL block transition definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines processBlock, processBlockAltair, stateBeforeOperations and the block stages at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cl-pq-block-transition-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/cl-pq-block-transition-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact PQ processBlock classification for EthLib: the two-fallible-stage order (pre-operations, then operations reading the parent slot captured from the pre-block latest block header) with no sync aggregate after the operations in the EIP-8530 PQ window, and exact success and first-failure characterizations, with anti-duplicate search across track credited records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned PQ-onward processBlock window only: it does not classify the internals of stateBeforeOperations or processOperations, the Phase-0 branch (which shares the two-stage shape but is not stated), the Altair-to-Heze branch with its sync aggregate, slot advancement or validateResult gates around processBlock, or validity under any external consensus specification."
+}

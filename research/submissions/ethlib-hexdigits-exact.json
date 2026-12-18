@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib ofHexDigits exact fixed-length codec: append shift, sharp bound, injectivity and surjectivity onto numbers below 16^n",
+  "claim": "Over the pinned EthLib (ethereum/EthLib@7e6e4b91, pq branch), `HexDigitsExact.ofHexDigits_exact` proves, with no hypotheses: (1) the append shift law `ofHexDigits (left ++ right) = ofHexDigits left * 16 ^ right.length + ofHexDigits right` for arbitrary digit values; (2) every digit list with all digits below 16 reads below `16 ^ digits.length`; (3) the bound is sharp, since the all-15 list of length n reads exactly `16 ^ n - 1`; (4) the reading is injective on digit lists of one fixed length with digits below 16; and (5) every number below `16 ^ n` is read from a digit list of length n with digits below 16. Conjuncts (2), (4) and (5) say length-n digit lists and numbers below 16^n are in bijection through `ofHexDigits`, the exactness a fixed-width hexadecimal quantity reader needs: no two spellings of one width collide and no value of that width is unspellable. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Upstream EthLib proves only `ofHexDigits_eq` (the by-halves reader equals the one-by-one fold) and `foldl_shift` in EthLib/Base/Proofs/HexDigits.lean; it proves no bound, no injectivity, no surjectivity and no append law for `ofHexDigits`. On this track, searching every credited ledger page (986 records, offsets 0-900) found no claim mentioning `ofHexDigits`, and no open PR on research mentions hex digits. The originally assigned EL-B2 goal was found already credited as ethlib5689-eip8483-predeploys, so this bundle instead closes the codec frontier of the hexadecimal reader that EthLib's JSON-RPC serialization uses, in one statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/HexDigits.lean",
+      "relationship": "Defines ofHexDigits, the by-halves base-16 reader characterized here; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Proofs/HexDigits.lean",
+      "relationship": "Proves ofHexDigits_eq and foldl_shift, the two upstream lemmas this proof builds on; neither gives a bound, injectivity, surjectivity or append law."
+    },
+    {
+      "reference": "research/submissions/ethlib5689-eip8483-predeploys.json (credited, this track)",
+      "relationship": "The EL-B2 bundle this session first targeted; already credited, so not resubmitted. Unrelated territory, cited to document the pivot."
+    }
+  ],
+  "research_direction": "IV-H execution-layer exactness over EthLib@pq: pin down the exact codec frontier of the base-16 digit reader used by EthLib serialization.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/HexDigits.lean",
+        "title": "EthLib Base.HexDigits at the pinned commit",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Source of the definition characterized here.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b91 before this contribution."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Proofs/HexDigits.lean",
+        "title": "EthLib Base.Proofs.HexDigits at the pinned commit",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Source of ofHexDigits_eq and foldl_shift, used as lemmas.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b91 before this contribution."
+      }
+    ],
+    "discovery_basis": "Searched 2026-12-15: all credited ledger pages via pnp list (986 records, offsets 0 to 900 in steps of 100; zero claims mention ofHexDigits), open PR titles on research (none mention hex digits; the two hex-prefix PRs concern a different codec), the 599 credited submission slugs on research, and EthLib@7e6e4b91's HexDigits definition and proofs files. Limits: claim-text search cannot see a credited bundle that characterizes ofHexDigits without naming it in its claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hexdigits-exact.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib-hexdigits-exact.json` for static checks; hosted Lean verifies the signed revision after wallet submission. Locally the proof was checked with Lean 4.36.0 (commit 611c117b) against a faithful copy of the two upstream HexDigits modules, with axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xecBe45c09646BE4Cade92fbdEAA7FD81F900D207",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Searched the credited ledger and open PRs, found the assigned EL-B2 goal already credited, selected the uncharacterized ofHexDigits reader, wrote the five-conjunct proof from upstream ofHexDigits_eq and foldl_shift, and verified it locally with Lean 4.36.0 including the axiom list."
+  },
+  "limitations": "This characterizes the digit-list reader only: it does not prove anything about character-level hexadecimal parsing, the JSON-RPC quantity grammar that feeds digits to ofHexDigits, or any bound on digit values in conjunct (1), which holds for arbitrary values by design. Fixed-length injectivity is the exact frontier; different lengths can read the same number through leading zeros, as conjunct (5) with leading zeros shows."
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "PQ Gasper a-priori accountable safety & weak-subjectivity horizon across upgradeToPq on ValidatorIndex",
+  "research_direction": "IV-G (EthLib#5566, PQ Gasper): a-priori churn-bounded accountable safety and weak-subjectivity period across the post-quantum upgrade (EIP-8061, EIP-8530).",
+  "claim": "Theorem `PqGasperApriori.ethlib_cl_pq_gasper_apriori_safety` (`self_defs = 0`, `dependencies = []`, standard axioms) over `ethereum/EthLib@7e6e4b91` lifts `DirectSafety/Apriori.lean` and `DirectSafety/WeakSubjectivity.lean` from `BLSPubkey` and `fork < .glamsterdam` natively to `ValidatorIndex` across `.pectra`, `.glamsterdam`, `.hegota`, `upgradeToPq`, and `.pq`, removing `fork < .glamsterdam`, `PqInSharedPrefix`, `PqUncrossed`, `PqSettledFrom`, `LegacyKeyCollision`, and observed quorum-call drift. For every `preset`, `config`, and `checks`, it proves three core cross-PQ theorems plus supporting corollaries and arithmetic companions:\n(1a) Single-chain cross-PQ a-priori index-drift bound: along any `tail : Run config checks x y` with `.pectra ≤ x.fork`, `y.state.validators.data.size < 2^64`, `(getCurrentEpoch y.state).toNat ≤ high < FAR_FUTURE_EPOCH.toNat`, per-step churn caps `(e, c, d)`, and effective-balance delta budgets `(pF, pR)`, either `x.fork < .pq ↔ y.fork < .pq` and `iDr x.state y.state ≤ bEnv`, or some `pre : BeaconState preset .hegota` witnesses `upgradeToPq` inside `tail` (`x.fork < .pq`, `y.fork = .pq`) with `iDr x.state y.state ≤ bEnv + 2 * uPS pre` (`uPS pre` = unregistered active stake exiting at `upgradeToPq`), plus corollaries (1b) `uPS pre = 0` when all active validators registered PQ keys and (1c) rounding-slack `2*E + 2*C + A ≤ 3*c` pre-`.glamsterdam` and `≤ 3*c + 4` from `.glamsterdam` onward.\n(2a–2b) Two-chain cross-PQ a-priori accountable safety & EIP-8061 weak-subjectivity horizon: for diverging runs `shared.append left`, `shared.append right` from `Genesis config checks g` under `Parameters preset` with conflicting finalized/justified checkpoints and index-level active stake `> 1.5 * EFFECTIVE_BALANCE_INCREMENT` at every epoch call with epoch `≤ h`, either `HashEvidence` holds or `stake(unslashedIndices x.state) ≤ 3*stake(accountableIndices shared left right) + 2*bEnv + 2*(uPqL + uPqR)`. Under `computeWeakSubjectivityPeriod`/`getTotalActiveBalance` success, `isCh`, `chLe`, and `h - curE ≤ period - MIN_VALIDATOR_WITHDRAWABILITY_DELAY`, this yields `10*sU ≤ 30*sA + 3*total + (if .glamsterdam ≤ x.fork then 80*dW else 0) + 20*(uPqL + uPqR + cEx)` and `0 < sA` when the RHS margin is `< 10*sU`. (2c) Same-epoch justified uniqueness across PQ drops `HashEvidence` (yielding equality or the accountable-stake bound).\n(3a–3c) Supporting bridges & sharpness companions: (3a) `upgradeToPq` sum-split `t.toNat = r.toNat + uPS pre` when post-upgrade active stake `≥ EFFECTIVE_BALANCE_INCREMENT`; (3b) margin re-parameterizations (`60*n*c + 40*uPq ≤ 3*T` with `T ≤ 3*S + 6*n*c + 4*uPq` implies `7*T ≤ 30*S`, plus the `n ≤ d` `17.5%` variant, `3*T < 40*uPq` giving zero truncated-subtraction safe-epoch numerator alongside `¬(7*T ≤ 30*S)` at `3*S + 4*uPq = T`, and the linear corollary `k*uPq < T ∧ T ≤ 3*S + k*uPq ⇒ 0 < S`); and (3c) an `(A, L1, L2)` stake-layer attainment family.",
+  "novelty": "In pinned `ethereum/EthLib@7e6e4b91`, `DirectSafety/Apriori.lean` (`accountable_safety_apriori`) and `DirectSafety/WeakSubjectivity.lean` (`source_safety_of_weakSubjectivityPeriod`) both require `a.fork < .glamsterdam ∧ b.fork < .glamsterdam` and key validators by `BLSPubkey`; `DirectSafety/IndexSafety.lean` requires `PqInSharedPrefix`, `LegacyKeyCollision`, and observed `derivedDrift`; and `Transition/WeakSubjectivitySafety.lean` takes the `n * 3c` stake-change bound as an external hypothesis on abstract `Models.Ffg.Finalized`. Prior merged submissions close separate pieces: `pq-gasper-accountable-safety-across-upgrade.json` proved observed-drift cross-PQ direct accountable safety on `ValidatorIndex` (and an `(A, L, G)` stake-layer attainment witness) while explicitly leaving a-priori churn bounds open; `pq-upgrade-weak-subjectivity.json` measured the single-step `upgradeToPq` unregistered departure mass against `accountable_safety_of_weakSubjectivityPeriod` without deriving a two-chain `Run`-level a-priori bound; `exited-balance-pq.json` lifted one single-epoch exited-balance helper through `.pq`; and `gasper-slack-finality-across-pq-upgrade.json` (#553) lifted single-chain slack finality. This theorem delivers the first end-to-end two-chain cross-PQ `Run`-level a-priori accountable safety and EIP-8061 weak-subjectivity proof on `ValidatorIndex`: it tracks departure/consolidation/deposit queues, Gloas parent-payload requests, registry lifecycle, effective-balance updates, and the one-time `upgradeToPq` unregistered-exit jump through every block, epoch, and upgrade step in `Run`, incorporates the Gloas `+4` weighted-churn rounding-slack lemma, composes the resulting a-priori drift envelope with index-native two-chain slashing, and packages supporting PQ balance-bridge and arithmetic sharpness companions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DirectSafety/Apriori.lean",
+      "relationship": "Upstream `accountable_safety_apriori` (`AccountableDriftBound`, `AccountableWindowBound`) and `DirectSafety/WeakSubjectivity.lean` (`source_safety_of_weakSubjectivityPeriod`), both restricted to `fork < .glamsterdam` and keyed by `BLSPubkey`; lifted here to `ValidatorIndex` across `.glamsterdam`, `.hegota`, `upgradeToPq`, and `.pq`."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DirectSafety/IndexSafety.lean",
+      "relationship": "Upstream `accountable_safety_indices` (requiring `PqInSharedPrefix`, `LegacyKeyCollision`, and observed `derivedDrift`) and `DirectSafety/Fields.lean`, `Transition/SlashedFlags.lean`, `Transition/FfgStake.lean`, `Transition/UpgradePq.lean`, `Transition/DepartureQueue/Trace.lean`, and `Transition/WeakSubjectivitySafety.lean` (reused as imported building blocks)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/WeakSubjectivitySafety.lean",
+      "relationship": "Upstream abstract `Models.Ffg.Finalized` weak-subjectivity safety theorem taking the `n * 3c` stake-change bound as an external hypothesis, together with `EthLib/Consensus/Proofs/WeakSubjectivity.lean` (`balanceChurnPeriod_of_computeWeakSubjectivityPeriod_eq_ok`, `churn_le_of_balanceChurnPeriod_eq_ok`, `balanceChurnPeriod_eq_ok_iff`, `safetyMargin_of_balanceChurnPeriod_eq_ok`) reused and re-parameterized in Parts (2b) and (3b)."
+    },
+    {
+      "reference": "research/submissions/pq-gasper-accountable-safety-across-upgrade.json",
+      "relationship": "Credited observed-drift cross-PQ direct accountable safety on `ValidatorIndex` (explicitly noting a-priori churn bounds as open in its limitations; its Part (4) also gives an `(A, L, G)` stake-layer attainment witness revisited in Part (3c)); not depended on here (`dependencies: []`). Here we derive the full single-chain and two-chain a-priori churn + PQ-exit drift envelope and EIP-8061 weak-subjectivity safety theorem."
+    },
+    {
+      "reference": "research/submissions/pq-upgrade-weak-subjectivity.json",
+      "relationship": "Credited single-step `upgradeToPq` unregistered departure analysis comparing `t - r` against `accountable_safety_of_weakSubjectivityPeriod` (`3*t < 40*(t - r)`) without proving a two-chain `Run`-level a-priori safety theorem; Part (3a) re-sums that surviving-stake bridge and Part (3b) links it to the two-chain a-priori bound."
+    },
+    {
+      "reference": "research/submissions/exited-balance-pq.json",
+      "relationship": "Credited lift of one single-epoch exited-balance helper (`processPendingDeposits_exited_balance_of_electra`) through `.pq`, explicitly disclaiming re-derivation of drift or safety bounds."
+    },
+    {
+      "reference": "research/submissions/gasper-slack-finality-across-pq-upgrade.json",
+      "relationship": "Credited (#553) single-chain lift of slack justification and finalization across `upgradeToPq`, explicitly disclaiming two-chain composition."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2003.03052v3",
+      "relationship": "Gasper (Buterin et al.) and Casper FFG (arXiv:1710.09437, Buterin & Griffith), together with EIP-8061 (Gloas weighted churn and weak subjectivity period) and EIP-8530 (post-quantum consensus upgrade)."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib (pq branch at 7e6e4b91)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned formal library supplying all consensus definitions, state transitions, upstream pre-Gloas `DirectSafety/Apriori` and `WeakSubjectivity` theorems, and imported per-step transition lemmas.",
+        "priority_evidence": "Upstream definitions and pre-Gloas / single-step lemmas predate this work; only the cross-PQ `ValidatorIndex` a-priori drift envelope, Gloas `+4` churn bound, two-chain a-priori accountable safety / weak-subjectivity theorems, and sharpness dichotomy are claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ],
+        "relationship": "Specifies the Heze-to-PQ key migration and forced exit of unregistered active validators modeled by EthLib `upgradeToPq`.",
+        "priority_evidence": "Specification predates this work; only the machine-checked `Run`-level a-priori accountable safety and weak-subjectivity theorems are claimed."
+      }
+    ],
+    "discovery_basis": "Audited `ethereum/EthLib@7e6e4b91` `DirectSafety/Apriori.lean`, `DirectSafety/WeakSubjectivity.lean`, `DirectSafety/IndexSafety.lean`, `Transition/WeakSubjectivitySafety.lean`, `Transition/UpgradePq.lean`, `Transition/DepartureQueue/Trace.lean`, `Transition/ParentPayload.lean`, `Transition/EpochPending.lean`, and merged submissions (`pq-gasper-accountable-safety-across-upgrade.json`, `pq-upgrade-weak-subjectivity.json`, `exited-balance-pq.json`, `gasper-slack-finality-across-pq-upgrade.json`); constructed an index-native cross-PQ queue-and-lifecycle invariant along arbitrary `Run`s from `.pectra` through `upgradeToPq` and `.pq`, proved the Gloas weighted-churn ceiling, and composed it with index-native two-chain accountable safety."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-gasper-apriori-safety-across-upgrade.json",
+    "reproduce": "Run `pnp check research/submissions/pq-gasper-apriori-safety-across-upgrade.json --lean` and `pnp export-ethlib research/submissions/pq-gasper-apriori-safety-across-upgrade.json` against `ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b` (`ethereum/EthLib@7e6e4b91`), selecting `PqGasperApriori.ethlib_cl_pq_gasper_apriori_safety` with `dependencies = []`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and machine-checked the cross-PQ `ValidatorIndex` a-priori drift envelope, Gloas weighted-churn rounding-slack lemma, two-chain a-priori accountable safety and EIP-8061 weak-subjectivity horizon theorems, `HashEvidence`-free same-epoch justified uniqueness across PQ (up to the accountable-stake alternative), and supporting PQ bridge/attainment companions over pinned `ethereum/EthLib@7e6e4b91` with AI assistance. All consensus definitions and imported lemmas are from `ethereum/EthLib@7e6e4b91`."
+  },
+  "limitations": "(1) Per-step churn ceilings (`e`, `c`, `d`), per-epoch `processEffectiveBalanceUpdates` delta budgets (`pF`, `pR`, vanishing to `0` when effective balances are unchanged), the initial scheduled/carry-over envelope `cEx` (analogous to upstream `envelopeExcess`), and per-branch PQ unregistered exit caps (`uPqL`, `uPqR`) are explicit a-priori parameters rather than replaying block-level reward/penalty balance deltas as in pre-Gloas `blockBalanceReplay`; in particular, Part (2b) carries `20 * cEx` and the Gloas `+4` per-epoch rounding-slack term `80 * (period - minDelay)` explicitly alongside `3 * total` (from `SAFETY_DECAY = 10`) and `20 * (uPqL + uPqR)`. (2) Like upstream `DirectSafety/Apriori.lean` and `DirectSafety/IndexSafety.lean`, Parts (2a)–(2b) retain upstream `HashEvidence` as an alternative to slashing for conflicting finalization (whereas Part (2c) eliminates `HashEvidence` for same-epoch justified uniqueness, keeping the accountable-stake alternative), and `Run.votes` / `SlashingEvidenceAt` operate under abstract `SignatureChecks`. (3) Parts (1b), (1c), (3a), and the linear `k*uPq < T` and truncated-`Nat.sub` zero-numerator sub-clauses in (3b) are supporting corollaries/re-parameterizations rather than independent main theorems; Part (3c) quantifies over arbitrary weight functions `w : ValidatorIndex → Nat` (witnessed by a 5-validator electorate in the proof) at the stake-and-quorum layer rather than instantiating full genesis-to-PQ `Run` traces."
+}

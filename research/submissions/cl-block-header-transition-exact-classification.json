@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib CL block header transition (processBlockHeader)",
+  "claim": "For EthLib at the pinned revision, ClBlockHeaderTransitionExact.result classifies exactly processBlockHeader, the header stage of the top-level CL block transition (stateBeforeOperations inside processBlock/processBlockAltair; frontier: CL block transition, whose adjacent pre-operations proof treats this stage as opaque). In fixed order: the block slot equals the state slot, it is newer than the latest header, the slot proposer is computed and equals the block proposer index, the latest-header root is computed and equals the block parent root, the body root is computed, and the proposer validator is fetched and not slashed. Success is exactly those checks and stages succeeding in order, and the output state then differs from the input only in latestBlockHeader, replaced by the block slot, proposer index and parent root with zero state root and the computed body root. Failure is exactly the first failing stage: slotMismatch, notNewer, wrongProposer, wrongParent or proposerSlashed for the five checks, and every proposer, root or validator stage error propagated unchanged.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query processBlockHeader slotMismatch notNewer wrongProposer wrongParent proposerSlashed latestBlockHeader) across the six track research artifacts and submissions and local proofs found wrongProposer and wrongParent zero hits; adjacent hits are disjoint: local cl-pre-operations-transition-exact-classification treats processBlockHeader as an opaque stage and explicitly excludes its internals, pq-evm-blueprints ethlib-blockheader-finality-dichotomy proves a finality dichotomy about it rather than its success, exact output state or first failure, and honest-block-parent-requests-pq and the pq-* across-pq records use it inside wider constructions. None classifies processBlockHeader success, exact output state, or first failure with the five header-check errors; that excluded stage internals surface is exactly the present result.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/Block.lean",
+      "relationship": "Defines processBlockHeader at the pinned revision; the present result is its exact success, output-state and first-failure classification, proved from the definition."
+    }
+  ],
+  "research_direction": "EthLib CL block transition: processBlockHeader header stage, slot/newer/proposer/parent-root/unslashed order, five header-check first failures",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Block.lean",
+        "title": "EthLib CL block header transition definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines processBlockHeader, the header stage of processBlock via stateBeforeOperations, at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cl-block-header-transition-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/cl-block-header-transition-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact processBlockHeader classification for EthLib: success exactly when the slot, newer-than-latest, proposer, parent-root and unslashed-proposer checks pass in order with the proposer, parent-root, body-root and validator stages succeeding, with output state equal to the input except latestBlockHeader replaced by the block header with zero state root and computed body root; and failure exactly at the first failing stage, with slotMismatch, notNewer, wrongProposer, wrongParent or proposerSlashed for the checks and all stage TransitionErrors propagated unchanged.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned processBlockHeader stage dispatch only: the proposer-index and validator accessors and the SSZ hashTreeRoot computations for the latest header and block body are treated as stages, so their internals and finality consequences are not classified here, nor are the other pre-operations stages or processOperations."
+}

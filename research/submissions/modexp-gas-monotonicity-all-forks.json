@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "MODEXP complexity and gas never fall as operands grow, at every fork: all-fork monotonicity, strict EIP-198 steps, max-length fiber",
+  "claim": "Over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, Contribution.result proves for the pinned MODEXP pricing functions EthLib.Execution.Evm.Precompiles.Modexp.complexity and gasCost: at every fork, complexity is monotone nondecreasing in the base length and in the modulus length separately, and depends only on the longer of the two lengths (equal maxima give equal complexity); gasCost is monotone nondecreasing in base length, modulus length, and exponent length (at fixed exponent head) at every fork, covering the EIP-198 piecewise complexity before Berlin, the EIP-2565 word square from Berlin, and the EIP-7883 flat-then-double-square from Fusaka in one statement. Before Berlin the EIP-198 complexity is moreover strictly increasing in the longer operand length at every single byte, with exact join values 4096 at 64 bytes, 4224 at 65, 357376 at 1024, and 357984 at 1025, so both piecewise joins rise rather than dip. From Berlin to before Fusaka the word rounding plateaus (lengths 1 and 8 cost the same, length 9 costs strictly more), and from Fusaka every operand pair with maximum length at most 32 has complexity exactly 16 while length 33 costs strictly more.",
+  "novelty": "Upstream EthLib Proofs/Evm/Precompiles/Modexp/Gas.lean proves complexity and gasCost monotonicity only from Fusaka (complexity_mono_base, complexity_mono_modulus, gasCost_mono_base, gasCost_mono_modulus, gasCost_mono_exponent all carry a fusaka-or-later hypothesis), plus iterations_mono at every fork, which this proof reuses. No credited or open pq-evm-blueprints record states monotonicity before Fusaka: authenticated searches on 2026-12-15 for 'modexp complexity', 'complexity mono', 'modexp gasCost', 'MODEXP monotonic', and 'EIP-198 complexity' returned zero pull requests on this track. The new content is the all-fork package: the EIP-198 three-piece quadratic (x^2, x^2/4+96x-3072, x^2/16+480x-199680) is proved strictly increasing byte by byte including both joins at 64/65 and 1024/1025, the Berlin word-square and Fusaka flat regions are included in the same monotonicity statement, and the max-length fiber and plateau/flat-region exact values delimit where strictness holds and where it fails.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Evm/Precompiles/Modexp/Gas.lean and Constants.lean (complexity, iterations, gasCost)",
+      "relationship": "Pinned upstream definitions proved about; the three fork regimes are EIP-198 before Berlin, EIP-2565 from Berlin, and EIP-7883 from Fusaka."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Proofs/Evm/Precompiles/Modexp/Gas.lean (complexity_mono_base, iterations_mono)",
+      "relationship": "Upstream proofs reused for the Fusaka complexity step and all-fork iteration monotonicity; upstream monotonicity of complexity and gasCost is stated only from Fusaka, which this result extends to every fork."
+    },
+    {
+      "reference": "EIP-198, EIP-2565, and EIP-7883 MODEXP gas specifications",
+      "relationship": "Normative sources of the three complexity formulas and gas divisors/floors formalized by the pinned EthLib definitions."
+    }
+  ],
+  "research_direction": "EVM precompile gas pricing: MODEXP complexity and gas monotonicity across all forks",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib MODEXP precompile gas pricing and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions and Fusaka-only monotonicity proofs; this submission proves the all-fork monotonicity, strict pre-Berlin steps, join values, and max-length fiber over those definitions.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the claim and prior art; duplicate searches over pq-evm-blueprints pull requests on 2026-12-15 found no MODEXP monotonicity record."
+      }
+    ],
+    "discovery_basis": "Duplicate search over pq-evm-blueprints pull requests for modexp complexity, complexity mono, modexp gasCost, MODEXP monotonic, and EIP-198 complexity returned zero hits on 2026-12-15; upstream EthLib proofs cover monotonicity only from Fusaka, leaving the EIP-198 and EIP-2565 regimes and the strictness/fiber package open."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/modexp-gas-monotonicity-all-forks.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/modexp-gas-monotonicity-all-forks.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8848387eC81EF853C5207C8709E6f7e67276F62F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of all-fork MODEXP complexity and gas monotonicity, strict EIP-198 byte steps with exact join values, and the max-length fiber over pinned EthLib, reusing upstream Fusaka and iteration lemmas.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "The theorem is about the pinned EthLib pricing functions for arbitrary Nat lengths and exponent head; it does not bound gas for in-bounds inputs, does not cover the EIP-7823 length caps or input decoding, and exponent monotonicity fixes the exponent head, so lengthening an exponent while changing its head is not claimed monotone. Strictness is claimed only before Berlin; from Berlin the word rounding and from Fusaka the flat region give plateaus, whose exact boundary values are stated instead."
+}

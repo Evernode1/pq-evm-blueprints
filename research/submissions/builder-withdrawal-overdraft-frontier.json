@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gloas builder withdrawal settlement: exact aggregate debit, overdraft frontier and conservation iff",
+  "claim": "Over ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96, BuilderWithdrawalOverdraftFrontier.result gives the exact aggregate builder ledger of the consensus-layer withdrawal step from Gloas. For every preset, every fork from Glamsterdam, every beacon state whose parent is full, and every successful processWithdrawals step applying the expected withdrawals, summing over the whole builder registry (at most 2^40 builders): the builder balances after the step plus the capped debits min(balance, withdrawn) equal the balances before; the total withdrawn from builders equals the capped debit plus the aggregate overdraft sum of (withdrawn - balance); hence balances after plus total withdrawn equals balances before plus aggregate overdraft; and plain conservation, balances after plus total withdrawn equals balances before, holds if and only if every builder's expected withdrawals are covered by its balance. The queued builder payments are paid in full as withdrawals while each builder balance is debited only down to zero, so the overdraft term is exactly the amount paid beyond the consensus balances debited.",
+  "novelty": "The credited processWithdrawals normal form states aggregate conservation only under the hypothesis that every readable balance covers its withdrawals, and explicitly does not characterise builder-balance accounting under Gloas; the credited builder-withdrawal batch result characterises queue selection and the recorded prefix, not the balance debit; the credited mixed-ledger debit result characterises the applyWithdrawals stage at the PQ fork, not the outer processWithdrawals settlement from Gloas. Upstream proves the per-builder saturation law and exact conservation only under a debt-covered invariant. This result removes that invariant at the top-level CL transition: it sums the saturation law over the registry to an exact aggregate ledger, isolates the aggregate overdraft as the sole conservation defect, and proves conservation holds exactly on the covered side of the frontier.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Consensus/Transition/Withdrawals.lean (getExpectedWithdrawals, applyWithdrawal, applyExpectedWithdrawals, processWithdrawals)",
+      "relationship": "Pinned upstream CL transition definitions proved about; queued builder withdrawals pay their full amount and applyWithdrawal debits a builder balance saturating at zero."
+    },
+    {
+      "reference": "pq-evm-blueprints credited EthLib processWithdrawals normal form (exact ok/error iff, wrongWithdrawals first-difference, block-level conservation)",
+      "relationship": "Nearest neighbour: its conservation is conditional on balances covering withdrawals and its limitations state builder-balance accounting under Gloas is not characterised; this result is the unconditional aggregate builder ledger and overdraft frontier."
+    },
+    {
+      "reference": "pq-evm-blueprints credited exact FIFO batch and block settlement normal form for EthLib builder withdrawals",
+      "relationship": "Characterises queue selection, recorded payload prefix and queue update in processWithdrawals; it does not give the aggregate balance debit or overdraft identity proved here."
+    }
+  ],
+  "research_direction": "IV-G EthLib consensus layer: Gloas builder withdrawal settlement ledger and overdraft frontier in processWithdrawals",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "EthLib consensus-layer withdrawals transition and builder balance accounting",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions and per-builder saturation law proved about; upstream exact conservation needs a debt-covered invariant, the aggregate unconditional ledger is new.",
+        "priority_evidence": "Pinned EthLib commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96; duplicate search over credited and open pq-evm-blueprints records found no aggregate builder overdraft ledger for processWithdrawals."
+      }
+    ],
+    "discovery_basis": "Gap left open in credited processWithdrawals limitations: builder-balance accounting under Gloas not characterised, conservation only under a covering hypothesis."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/builder-withdrawal-overdraft-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/builder-withdrawal-overdraft-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact aggregate builder withdrawal ledger, overdraft identity and conservation frontier for the Gloas consensus-layer withdrawal step."
+  },
+  "limitations": "The ledger sums over builders in the registry; a queued withdrawal naming a builder index past the registry pays on the execution layer with no registry balance to debit and is outside the sums. The statement is about the consensus balances debited versus the expected withdrawal amounts, not execution-layer account credits or supply. Reachability of an overdrawn builder under the debt-covered invariant is not claimed; the frontier is exact for every successful step, covered or not. The registry bound 2^40 matches the upstream per-builder law."
+}

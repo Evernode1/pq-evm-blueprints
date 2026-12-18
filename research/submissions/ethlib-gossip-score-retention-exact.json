@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib gossipsub score retention frontier: counters survive reconnect iff before RetainScore expiry, decay erases promises (formal)",
+  "claim": "Theorem Contribution.gossip_score_retention_exact, zero custom definitions over pinned EthLib@102cfcdc: a peer that disconnects at t0 and reconnects at t1 gets its gossipsub score counters back exactly when t1 is before the RetainScore expiry t0 + retainScoreMs, and starts from the default counters at or after the expiry, with the new address recorded and no expiry; the boundary is sharp at the expiry instant. Once a decay runs at or after the expiry, the peer entry and every IWANT promise of the peer are gone, so breaking promises afterwards cannot land a behaviour penalty on it: its entry stays the default and no promise of it remains.",
+  "novelty": "Collision check 2026-12-18 against open and credited Blueprints records and all-state GitHub search: no open or credited record mentions RetainScore, ScoreState or breakPromises; the neighbouring open #3547 characterizes gossipsubParameters values, a different statement. Closed unclaimed neighbours #3361 (RetainScore field-replacement locality), #3331/#3371 (promise tracking and deadline locality) and #2983/#3103 (score table and event application) state different facts and were never reviewed or credited. Upstream EthLib proves the one-step pieces (reconnect before expiry keeps counters, reconnect after expiry resets, decay forgets an expired peer and its promises) but not the composed exact frontier: the single equation giving the reconnected entry on both sides of the sharp expiry boundary, nor that decay-then-breakPromises can no longer penalize the forgotten peer. This is the stateful gossip rule characterization of the 2026-12-17 EthLib spotlight: exactly when retained score survives, and exactly when a broken IWANT promise stops being chargeable.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3547",
+      "relationship": "Open neighbour: gossipsubParameters values (overflow, seen_ttl floor, mainnet 768); different statement, no retention lifecycle."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Networking/Gossip/Scoring.lean",
+      "relationship": "Pinned EthLib definitions ScoreState.disconnect/connect/decay/breakPromises proved about; only identifier renames versus the locally compiled pin 7e6e4b91, none in this statement."
+    },
+    {
+      "reference": "https://github.com/libp2p/specs/blob/dbb98ec63ed3e371e56151dfea694319ab65ed87/pubsub/gossipsub/gossipsub-v1.1.md#peer-scoring",
+      "relationship": "Normative gossipsub v1.1 peer scoring source for RetainScore and the IWANT follow-up penalty."
+    }
+  ],
+  "research_direction": "EthLib gossipsub peer score: exact RetainScore retention and promise-erasure frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3547",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Open neighbour: gossipsubParameters values (overflow, seen_ttl floor, mainnet 768); different statement, no retention lifecycle.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 predates this submission; read 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Networking/Gossip/Scoring.lean",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib definitions ScoreState.disconnect/connect/decay/breakPromises proved about; only identifier renames versus the locally compiled pin 7e6e4b91, none in this statement.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 predates this submission; read 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/libp2p/specs/blob/dbb98ec63ed3e371e56151dfea694319ab65ed87/pubsub/gossipsub/gossipsub-v1.1.md#peer-scoring",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Normative gossipsub v1.1 peer scoring source for RetainScore and the IWANT follow-up penalty.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 predates this submission; read 2026-12-18."
+      }
+    ],
+    "discovery_basis": "2026-12-17 EthLib bug-hunt/rule-characterization spotlight, stateful gossip: composed disconnect/connect/decay/breakPromises lifecycle not stated upstream or in any Blueprints record; collision-checked 2026-12-18 against open, credited and all-state records."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossip-score-retention-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-gossip-score-retention-exact.json --lean with track-pinned tools (EthLib@102cfcdc; Scoring.lean differs from locally compiled 7e6e4b91 only by identifier renames outside this statement). Imports: EthLib.Networking.Proofs.Gossip.Scoring. Selected theorem Contribution.gossip_score_retention_exact. Local Lean 4.36.0 compile: exit 0, axioms propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "contributions": "Chose the target from the EthLib gossip rule-characterization spotlight, designed the exact statement, wrote and compiled the Lean proof and this record. Work done by an AI coding agent operated by the account holder.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Exactness is for the pinned EthLib ScoreState lifecycle functions disconnect, connect, decay and breakPromises at arbitrary times and states. It does not characterize the score value itself, thresholds, mesh graft/prune counters, or whether a heartbeat schedule in a deployed router runs decay before breaking promises; the erasure clause is exactly that after such a decay no penalty can land on the forgotten peer."
+}

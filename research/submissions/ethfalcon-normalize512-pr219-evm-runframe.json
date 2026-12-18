@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Full EthLib runFrame functional equivalence and exact 72,404-gas / OOG dichotomy for pq-ratchets PR 219 ethfalcon-normalize512-evm (879 B, >= Shapella)",
+  "research_direction": "Grand Challenge 3 / II-A: EthLib runFrame bytecode refinement of lattice-based post-quantum signature verification kernels on the EVM",
+  "claim": "Over pinned EthLib@7e6e4b91 for every fork >= Fork.shapella (covering Shapella, Dencun, Pectra/Prague, Fusaka, BPO1–BPO5, Glamsterdam, Hegota, and PQ) under EthLib Nat gas metering, theorem Norm512.result proves complete unconditional functional equivalence, exact execution gas, and exact out-of-gas (OOG) dichotomy for the verbatim 879-byte runtime bytecode of MuncleUscles/pq-ratchets PR #219 (target ethfalcon-normalize512-evm, SHA-256 83b63ae8210a1ab75cf945705e6fdfad64a958f283dd06afdc721a872925aa2e, selector 0x254db0af, normalize(uint256[32],uint256[32],uint256[32])). The statement has zero local definitions (self_defs = 0): the 879-byte code is embedded verbatim via NatCode.ofNat, and all 512+512 16-bit lane extractions, canonical range checks, centered reductions mod q = 12289, and squared L2 norm sums are expressed directly with EthLib and Init primitives. For every fresh EthLib frame b (b.code = NatCode.ofNat codeNat 879, pc = 0, empty stack, empty memory, validJumpDestinations b.code, running = true, error = none, b.gas <= B, b.message.data.size < 2^256) and every MessageRunner r, runFrame halts cleanly with e.running = false in exactly one of three disjoint branches covering every calldata and every b.gas : Nat: (1) Entry guard failure (calldatasize < 3076 or loadWord d 0 32 >>> 224 != 0x254db0af): reverts with empty output in exactly 47 gas (47 + e.gas = b.gas) whenever b.gas >= 47, and halts with EvmError.outOfGas, empty output, and e.gas = 0 whenever b.gas < 47. (2) Non-canonical s1 or h (entryOK holds, but some 16-bit lane of s1 at offsets 4..1027 or h at offsets 2052..3075 is >= 12289): after all 32 fused loop iterations, the post-loop SWAR15 check triggers an empty revert in exactly 72,373 gas (72373 + e.gas = b.gas) whenever b.gas >= 72,373, and OOG (e.gas = 0) whenever b.gas < 72,373. (3) Canonical s1 and h: returns in exactly 72,404 gas (72404 + e.gas = b.gas, matching pq-ratchets #219's externally measured 72,404 Prague gas) whenever b.gas >= 72,404, with e.error = none and 32-byte ABI return word wordBytes 1 iff every 16-bit lane of s2 (offsets 1028..2051) is < 12289 and the 1,024-term centered squared Euclidean norm sum_{i<512} c((h_i - s1_i) mod 12289)^2 + sum_{i<512} c(s2_i)^2 <= 34,034,726 (where c(x) = 12289 - x if x > 6144 else x), else wordBytes 0; and OOG (e.gas = 0) whenever b.gas < 72,404. Zero 256-bit wraparound across all 1,024 squared terms is proved for all canonical inputs (max norm <= 1024 * 6144^2 < 2^256, and even with non-canonical 16-bit s2 lanes every accumulated sum stays far below 2^256). Self-contained (dependencies = []), pure EthLib imports (no Mathlib), standard axioms only.",
+  "novelty": "First complete functional-equivalence, exact-gas, and exact out-of-gas (OOG) EthLib runFrame verification of ethfalcon-normalize512-evm (pq-ratchets PR #219) across all forks >= Fork.shapella. Prior unmerged PR #694 (rejected at 0 points on merit/novelty) verified only execution gas (47 / 72,373 / 72,404) on Fusaka without proving the returned ABI verdict or OOG thresholds, and prior merged ETHFALCON records cover different targets (ethfalcon-ntt64-norm-ratchet-runframe, ethfalcon-nttfw512-ratchet-runframe, ethfalcon-nttinv512-ratchet-runframe) for gas/length on Fusaka only. This theorem closes the full functional and OOG gap: proving bit-exact 32-byte ABI output equivalence (wordBytes 1 iff canon 1028 and s1Norm + s2Norm <= 34,034,726 else wordBytes 0), exact OOG cutovers for all b.gas : Nat, and fork-uniform validity for all forks >= Fork.shapella. Technically, it introduces: (1) a word-list memory model (mb) proving soundness of PR #219s zero-padded 128-byte memory-window lane extraction (6-gas MLOAD(2)/MLOAD(66), unaligned 2-byte-stepped MLOAD(34..62)/MLOAD(98..126), and first-iteration 128->160 byte memory expansion); (2) a ReachesOrOog OK/OOG symbolic evaluator over 32 loop iterations; and (3) BitVec-to-Nat equivalence proofs for SWAR15 carry-free canonicality checking, branchless centered squaring, ADDMOD modular difference, and overflow-free 1,024-term norm accumulation.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-ratchets#219 (ethfalcon-normalize512-memwindow-72404)",
+      "relationship": "The verified object: its merged 879-byte Yul-compiled runtime bytecode achieving 72,404 worst-case Prague gas for ethfalcon-normalize512-evm, whose exact execution semantics, functional output, gas, and OOG thresholds are formally proved here."
+    },
+    {
+      "reference": "pq-ratchets baselines/ethfalcon-normalize512-evm/Reference.sol and target.json (upstream ZKNoxHQ/ETHFALCON@5d60fa17)",
+      "relationship": "Specification of normalize(uint256[32],uint256[32],uint256[32]) (selector 0x254db0af, q = 12289, qs1 = 6144, sigBound = 34034726), canonical range checks on s1 and h, branchless range check on s2, and centered L2 norm bound."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints ethfalcon-ntt64-norm-ratchet-runframe",
+      "relationship": "Merged EthLib runFrame record for a different target (degree-64 ethfalcon-ntt64-norm-evm, PR #246) proving exact gas and output length on Fusaka without functional verdict or OOG thresholds. Not imported."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints ethfalcon-nttfw512-ratchet-runframe and ethfalcon-nttinv512-ratchet-runframe",
+      "relationship": "Merged EthLib runFrame records for the n=512 forward and inverse NTT targets (pq-ratchets PRs #312 and #420) proving exact gas and output length on Fusaka without functional output equivalence. Not imported."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+      "relationship": "Pinned formal EVM execution semantics (EthLib.Execution.Evm.step, runFrame, Fork, loadWord, wordBytes, validJumpDestinations, memoryReadBytes, memoryGasCost) and NatCode bytecode representation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/694",
+      "relationship": "Unmerged PR (reviewed and rejected at 0 points) verifying only Fusaka gas counts (47 / 72,373 / 72,404) for the same PR #219 bytecode without functional verdict equivalence, OOG dichotomy, or >= Shapella fork generality; Norm512.result proves the full functional verdict, exact OOG cutovers for all b.gas, and all forks >= Shapella."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/219",
+        "title": "ethfalcon-normalize512-evm: 72,404 gas via zero-padded 128-byte memory-window lane extraction",
+        "authors": [
+          "MuncleUscles/pq-ratchets#219 contributors"
+        ],
+        "relationship": "Source of the merged 879-byte runtime bytecode verified byte-for-byte in Norm512.result.",
+        "priority_evidence": "Merged into MuncleUscles/pq-ratchets on research for target ethfalcon-normalize512-evm prior to this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/tree/16f2a92f7731d70651499d23e51c9e9eedefed67/baselines/ethfalcon-normalize512-evm",
+        "title": "Pinned ETHFALCON-512 normalization EVM ratchet specification (upstream ZKNoxHQ/ETHFALCON@5d60fa17)",
+        "authors": [
+          "ZKNoxHQ",
+          "MuncleUscles"
+        ],
+        "relationship": "Defines the n = 512, q = 12289 normalization ABI, canonicality rules, centered reduction, and 34,034,726 squared L2 norm bound.",
+        "priority_evidence": "Pinned baseline specification in MuncleUscles/pq-ratchets."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib EVM execution semantics and NatCode logic",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream Lean formalization of EVM execution (runFrame/step), memory model, and NatCode.",
+        "priority_evidence": "Pinned Policy v7 library dependency of pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Inspected the merged MuncleUscles/pq-ratchets PR #219 artifact bytecode and Reference.sol specification for ethfalcon-normalize512-evm and checked pq-evm-blueprints at research@4317dc2b9 (confirming no merged record covers ethfalcon-normalize512-evm and prior unmerged PR #694 was rejected at 0 points for gas-only Fusaka verification without functional equivalence). Built a standalone pure-EthLib symbolic executor with exact OK/OOG step soundness, word-list unaligned memory-window lemmas, 32-iteration loop induction, and BitVec-to-Nat SWAR15 and centered-norm equivalence proofs, yielding the zero-self-def theorem Norm512.result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethfalcon-normalize512-pr219-evm-runframe.json",
+    "reproduce": "TRUSTED_LEAN_IMAGE=ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b OPEN_MATH_PROBLEM_DIR=/home/omi/.local/share/ethpq-tools/pq-evm-blueprints-config-main node /home/omi/.local/share/ethpq-tools/pnp-89ed6956/bin/pnp.mjs check research/submissions/ethfalcon-normalize512-pr219-evm-runframe.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized, proved, and verified with AI assistance: exact OK/OOG per-opcode step lemmas and symbolic EVM executor over EthLib runFrame, word-list memory-window unaligned MLOAD soundness lemmas, 32-iteration loop induction with 12 decide +kernel block certificates, algebraic BitVec-to-Nat proofs for SWAR15 range checking, branchless centered squaring, and overflow-free 1,024-term norm accumulation, and the zero-self-def master theorem Norm512.result."
+  },
+  "limitations": "(1) Frame-level semantics: applies to a fresh EthLib frame (pc = 0, empty stack, memory size 0, validJumpDestinations b.code, running = true, error = none, b.message.data.size < 2^256) under EthLib Nat gas metering; intrinsic transaction and calldata gas are outside runFrame. (2) Fork range: proved for all forks >= Fork.shapella (the runtime uses PUSH0, introduced in Shapella), so pre-Shapella forks are excluded. (3) Calldata length: trailing calldata bytes beyond offset 3,076 are ignored, matching the EVM runtime and Solidity ABI decoder. (4) Cryptographic scope: verifies complete bit-exact functional equivalence and exact gas/OOG semantics for the standalone ETHFALCON-512 normalization kernel (q = 12289, n = 512, sigBound = 34,034,726), not forward/inverse NTT stages, hash-to-point, or lattice hardness assumptions. (5) Lane indexing order: in Norm512.result, each 256-bit word j at offset off + 32*j is unpacked into 16-bit lanes k in 0..15 via (w / 65536^k) % 65536 (little-endian lane order within each big-endian 256-bit word), matching Reference.sol _ZKNOX_NTT_Expand; the runtime sums the same 512 + 512 squared terms in memory-window order and commutativity/associativity of Nat addition yields exact equality."
+}

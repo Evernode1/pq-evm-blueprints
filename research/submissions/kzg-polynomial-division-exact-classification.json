@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact KZG polynomial division classification: zero-divisor iff, silent short-dividend acceptance, quotient size (EthLib)",
+  "claim": "Contribution.result (anchored to pinned EthLib.Cryptography.Kzg.dividePolynomialcoeff, EthLib@7e6e4b91, zero hypotheses, zero custom definitions in the statement): for every dividend a and divisor b in coefficient form over the BLS scalar field, dividePolynomialcoeff a b returns the single error zeroDivisorPolynomial if and only if b is empty, or b is no longer than a and the leading coefficient of b is zero. Success holds if and only if that condition fails. The short-dividend gate masks the zero-leading-coefficient check: a dividend shorter than the divisor is accepted with the empty quotient even when the leading coefficient is zero, while an empty divisor is rejected before that gate, so the two rejection causes have exact first-failure precedence. On success the quotient has exactly a.size + 1 - b.size coefficients when the divisor fits, and the quotient is empty if and only if the dividend is shorter than the divisor.",
+  "novelty": "Triple dedup 2026-12-15: 532 credited blueprints bricks, 586 ledger slugs on research, and 3197 open+closed PR titles contain no polynomial-division, dividePolynomialcoeff or zero-divisor classification; GitHub body search for dividePolynomialcoeff returns 0 PRs. Closest work is the open Lagrange-interpolation classification (PR #2562, interpolatePolynomialcoeff duplicate-node collapse and product-too-long failure) and the open KZG cell-recovery classification (PR #1811, constructVanishingPolynomial and recoverCellsAndKzgProofs gates); neither states the division error iff, the silent acceptance of a zero leading coefficient under a short dividend, or the exact quotient size in all regimes. Upstream EthLib proves the one-way zero-divisor rejection, the short-dividend empty quotient, and quotient/remainder identities under a nonzero leading coefficient, but no unconditional success/error dichotomy or quotient-size law; this bundle adds exactly that joint classification.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2562 exact unconditional classification of EthLib KZG Lagrange interpolation (open)",
+      "relationship": "Same Polynomials module, different function: interpolatePolynomialcoeff length mismatch, product-too-long at 8192 nodes and duplicate-node collapse. No division error taxonomy, gate precedence or quotient size."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1811 exact classification of EthLib KZG cell recovery (open)",
+      "relationship": "PeerDAS recovery surface: vanishing-polynomial construction and recoverCellsAndKzgProofs gate order. The coefficient division step inside recovery is not classified there."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Kzg/Division.lean",
+      "relationship": "Upstream quotient/remainder evaluation identity and remainder degree bound under a nonzero leading coefficient; the unconditional error iff and quotient size are not stated."
+    },
+    {
+      "reference": "EIP-7594 PeerDAS (https://eips.ethereum.org/EIPS/eip-7594)",
+      "relationship": "Normative data-availability sampling specification whose cell recovery divides coefficient polynomials; the pinned EthLib function is the formal object classified here."
+    }
+  ],
+  "research_direction": "Upstream-ready EIP-7594 PeerDAS KZG coefficient-polynomial division: exact error taxonomy, gate precedence and quotient size",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Kzg/Polynomials.lean",
+        "title": "EthLib Kzg Polynomials: dividePolynomialcoeff long division",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned specification function classified here; its two rejection gates and quotient loop are the formal object of the theorem.",
+        "priority_evidence": "Pinned at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in the track Policy v7 library list; body search for dividePolynomialcoeff returned 0 blueprints PRs on 2026-12-15."
+      }
+    ],
+    "discovery_basis": "Asked which pinned EthLib validator or parser still had no exact classification after the 2026-12-15 rescan: body search returned 0 PRs for dividePolynomialcoeff, and its two rejection gates have a masking interaction (short dividend hides a zero leading coefficient) that no upstream lemma states as a dichotomy."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kzg-polynomial-division-exact-classification.json",
+    "reproduce": "pnp check research/submissions/kzg-polynomial-division-exact-classification.json --lean; proof compiled locally with lean --trust=0 against EthLib@7e6e4b91 (axioms propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa9BD42CA48F06e317d5c84D3AD515C87C86dEa3C",
+    "contributions": "Selected the untouched division family after triple dedup, derived the zero-divisor iff with gate precedence, the success dichotomy, the exact quotient size and the empty-quotient iff, and proved the bundle in Lean 4.36 against the pinned EthLib declarations.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the pinned coefficient-form division function alone: the quotient/remainder evaluation identity and remainder degree bound under a nonzero leading coefficient are upstream results and are not restated; interpolation, vanishing-polynomial construction and the full cell-recovery entry are classified by other open work and are not claimed. The leading coefficient is read through Array.back?, so the empty divisor is the separate first disjunct of the error condition."
+}

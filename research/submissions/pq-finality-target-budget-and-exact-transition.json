@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Post-PQ epoch finality: total transition and sharp target-stake budget",
+  "claim": "EthLib PQ epoch vote weighing has an exact whole-state normal form on all tally inputs. It reduces four checked finality rules to two closed lookback intervals, keeps root-read and overflow precedence, and resolves simultaneous eligibility. Conversely, at fixed active stake T, finalizing a distinct old current checkpoint is achievable with at most B extra target Gwei exactly when the current lookback interval contains the epoch and B covers the current deficit plus the previous deficit unless bit zero was already set. Deficits use ceiling(2T/3); the bound is attained.",
+  "novelty": "Gives both a forward compiler for the complete native Except result and a sharp inverse budget with accepted UInt64 witness tallies. Unlike delayed-quorum liveness and conflicting-finality intersection, this is a one-boundary counterfactual characterization for arbitrary native tallies. The previous rule can still fail before the current rule wins; replacing the priority with a short circuit is not equivalent.",
+  "prior_art": [
+    {
+      "reference": "EIP-7549",
+      "relationship": "Defines cross-committee aggregation of attestations carrying source and target checkpoint votes."
+    }
+  ],
+  "research_direction": "Post-PQ CL epoch-finality accounting and exact sensitivity to target participation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Adjacent enabled offsets give closed intervals and a single maximal overflow guard per checkpoint. Separate the two integer quorum deficits and construct a least top-up by raising each required tally to the rounded threshold."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-finality-target-budget-and-exact-transition.json",
+    "reproduce": "Replay PqFinalityCut.result under Policy v7 with ethlibLint enabled."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original theorem and proof with AI assistance, using pinned EthLib transition definitions and checked-arithmetic lemmas."
+  },
+  "limitations": "The total normal form has no reachability hypotheses. The inverse bound assumes readable roots, initial arithmetic headroom and distinct output candidates. Witnesses are pairs of epoch tallies, not commitments to available validators, deliverable votes or chain liveness."
+}

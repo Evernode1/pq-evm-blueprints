@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 pure contract proof frames can distinguish all 256 gas residues in EthLib",
+  "claim": "ProofGasMask.contract_mask proves an exact gas-dependence law over ethereum/EthLib@7e6e4b91 at Hegota. The same 12 bytes of verifier code run in a pure proof frame. With the frame at the stated index, an ordinary target outside proofFrameWarm loading those bytes, the standard precompile map and execution limit L >= 3034, executeFrame succeeds as a computation. Its receipt says failure exactly when bit (L - 3007) mod 256 of the big-endian claim key is set, counting from the least significant bit. The frame charges (L,0) with no logs or refund. Its only effect on the run is recordAccountRead of the verifier.\n\nFor any such code lookup and two funded UInt64 limits, leading frames with fixed target, empty flags, value and state gas zero agree on the pair of validateFrame result and execution status for every 64-byte input with nonzero key iff the limits are congruent modulo 256. A single-bit key separates every pair of different residues. The proof constructs a code-table witness and one fixed 64-byte claim passing validateFrame at 3034, 3035 and 3036 with success, failure and success respectively. For any suffix, a set bit at the first PROOF frame forces processFrameTransaction to return invalid (claimFailed 0).",
+  "novelty": "EIP-8141 explicitly permits dependence on gas. The new result quantifies how much of that input can survive pure execution with this fixed program. The proof derives the mask from the actual instruction steps, paying 3000 for cold access and 7 before the GAS reading, then follows both control-flow paths through runFrame, rollback, processMessage, proveClaim and executeFrame. No premise supplies a completed verifier run. For necessity, a word with a single set bit is encoded as claim data and checked against the real frame rules. For sufficiency, both executions reduce to the same selected bit. This gives a precise condition for safely reusing a verdict uniformly over the tested claims. The transaction-level rejection and the three consecutive budgets are part of the same proof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/818",
+      "relationship": "Characterizes the indexed purity condition and frame outcome assuming a completed processMessage call. Here the bytecode execution supplies that outcome and determines exactly how it varies with the limit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/411",
+      "relationship": "Repairs the frame-at-index premise of the isolation milestone. This proof retains that premise when asserting purity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/5823",
+      "relationship": "Upstream port of #411 and the purity criterion. Its isolation theorem abstracts over the call verdict. This submission uses the earlier pinned EthLib directly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/612",
+      "relationship": "Proves deduplication for funded native protocol checks. The gas-residue result concerns contract checks, where identical claim bytes can produce different verdicts at two funded limits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1718",
+      "relationship": "Open PR on gas thresholds for protocol verifiers. Here the target is ordinary contract code, and the constructed verdict changes twice across consecutive limits."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameValidity.lean#L83-L134",
+      "relationship": "The witness uses the per-frame validator directly to check the flag, size, key and placement rules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/635",
+      "relationship": "The proof of contract creation uses the pinned processMessage_unfold matcher directly. The same technique here passes the computed run through the dependent gas bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/565",
+      "relationship": "Bounds possible proof-frame accesses in general. For these instructions execution preserves the entire run apart from the one recorded verifier read."
+    }
+  ],
+  "research_direction": "IV-H, EthLib #5604. Gas dependence of contract proof-frame verdicts under Hegota isolation.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#pure-context",
+        "title": "EIP-8141, Pure Context",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "The draft treats the gas limit as an input of the pure verifier. The example quantifies this dependence.",
+        "priority_evidence": "Public source at the full commit in the reference."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean#L140-L225",
+        "title": "Contract verifier dispatch and gas accounting",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses proofMessage, proveClaim and executeFrame, and follows the failed first claim through the transaction loop.",
+        "priority_evidence": "Public source at the full commit in the reference."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+        "title": "Proof-frame execution lemmas",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Applies pure_of_proof, executeFrame_of_proof, runFrames_claimFailed and processFrameTransaction_of_runFrames_invalid.",
+        "priority_evidence": "Public source at the full commit in the reference."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Interpreter.lean",
+        "title": "EVM instruction and interpreter rules",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof steps the actual runtime and discharges both normal and exceptional termination paths.",
+        "priority_evidence": "Public source at the full commit in the reference."
+      }
+    ],
+    "discovery_basis": "Reviewed the track ledger, indexed proofs, research branch, open research PRs and upstream PQ activity for proof-frame isolation, caching and gas thresholds. The program and its residue classification are the contribution. No priority claim about general gas-sensitive code."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-contract-proof-gas-mask.json",
+    "reproduce": "With the track's pinned Policy v7 verifier and Docker image, run pnp check research/submissions/eip8141-contract-proof-gas-mask.json --lean. The selected theorem is ProofGasMask.contract_mask."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAf2803e70228F1a53b862f771e497D43A17bf7Ee",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6",
+      "harness": "codex"
+    },
+    "contributions": "Codex developed and checked the Lean proof for timjp87, building on an unfinished local proof from an earlier Codex session. The EVM program, symbolic execution, distinguishing inputs and transaction-level consequence form one submission. It imports the cited EthLib modules (CC0-1.0) directly. Related track results are credited as prior art and no third-party proof bundle is embedded."
+  },
+  "limitations": "The program is a diagnostic example of EVM semantics. It ignores the message and proof and supplies no cryptographic authentication. The 256 classes are exact for this code on limits >= 3034. Other programs can have different classes. The comparison projects validation and receipt status, since full gas charges depend on the limit. The witness constructs a lookup in EthLib's transaction-state maps without proving deployment or consistency of the code hash with Keccak. The universal law applies whenever the stated code lookup holds. The witness passes per-frame validation only. No successful full transaction, fee sufficiency, or block inclusion is claimed. This is an ordinary IV-H result, with no milestone or defect claim."
+}

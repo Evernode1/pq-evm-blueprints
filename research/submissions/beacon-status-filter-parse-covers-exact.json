@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Beacon API status filter exact: parse of 9 status and 4 group names, covers iff status-or-its-group, empty filter passes all (formal)",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91, Contribution.result gives the exact Beacon API validator-status filter semantics. (1) StatusName.parse of the API name of each of the nine ValidatorStatus values returns exactly that status, and parse of the name of each of the four CoarseStatus groups returns exactly that group, so the thirteen schema names decode without collision or precedence loss. (2) A StatusName covers a status exactly when it is that status itself or the coarse group of that status: n.covers a = true iff n = .status a or there is a group g with n = .group g and a.coarse = g. (3) A StatusFilter passes a status exactly when the filter is empty or one of its names covers the status, matching the empty-filter-takes-all rule of the validators endpoint. No self-owned definitions occur in the statement; every symbol is a pinned EthLib declaration. Axioms: propext, Classical.choice, Quot.sound; dependencies [].",
+  "novelty": "Checked 2026-12-16 three ways: (i) local novelty_index.db (pq-evm-blueprints 2360 rows) - StatusName, StatusFilter and poolAttestationMatches have zero hits and no slug states status-filter semantics; (ii) credited ledger slug list - no status-filter slug; (iii) GitHub open+merged PR search in MuncleUscles/pq-evm-blueprints - StatusName 0 hits, StatusFilter 0 hits. Closest prior work classifies the status values themselves, not the filter: open PR #2828/#2529 classify the Beacon API validator/builder status export (names and coarse groups as exported values) and closed PR #1958 classifies the state/validator view; none states that parse inverts name on all thirteen schema names, the covers iff (status itself or its coarse group), or the passes iff (empty filter or a covering name). The new step is this exact filter-semantics classification over the pinned StatusName.parse/covers and StatusFilter.passes definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/beacon-APIs/blob/2178c8426a92d514d179a8c5ef7e00e948da3a50/types/api.yaml",
+      "relationship": "Schema naming the nine validator statuses and four coarse groups used by the status filter."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/BeaconApi/Registries.lean",
+      "relationship": "Defines StatusName.parse, StatusName.covers and StatusFilter.passes used unchanged; proves no parse/covers/passes classification."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/BeaconApi/Validators.lean",
+      "relationship": "Defines ValidatorStatus, CoarseStatus, name and coarse used unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2828",
+      "relationship": "Open: Beacon API validator-status export classification. Classifies exported status values; no filter parse/covers/passes semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2529",
+      "relationship": "Open: Beacon API validator/builder status export classification. Same export scope; no status-filter iff."
+    }
+  ],
+  "research_direction": "IV-H EthLib CL: exact Beacon API validator-status filter semantics, parse/covers/passes classification.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/beacon-APIs/blob/2178c8426a92d514d179a8c5ef7e00e948da3a50/types/api.yaml",
+        "title": "Beacon API types: validator status names and coarse groups",
+        "authors": [
+          "ethereum/beacon-APIs"
+        ],
+        "relationship": "Schema naming the nine validator statuses and four coarse groups used by the status filter.",
+        "priority_evidence": "Pinned commit referenced in the URL."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/BeaconApi/Registries.lean",
+        "title": "EthLib BeaconApi Registries: StatusName parse/covers, StatusFilter passes",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Defines StatusName.parse, StatusName.covers and StatusFilter.passes used unchanged.",
+        "priority_evidence": "Pinned commit referenced in the URL."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/BeaconApi/Validators.lean",
+        "title": "EthLib BeaconApi Validators: ValidatorStatus and CoarseStatus names and groups",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Defines ValidatorStatus, CoarseStatus, name and coarse used unchanged.",
+        "priority_evidence": "Pinned commit referenced in the URL."
+      }
+    ],
+    "discovery_basis": "Screened occupied CL families (PeerDAS custody/sampling/request limits, fork digest epochs, credentials effective balance, shuffle, validator lifecycle windows, builder index flag, withdrawable eligibility, deposit tree) against novelty_index.db and GitHub open+merged titles; each was occupied. StatusName/StatusFilter had zero hits in both. Proved parse inverts name on all nine statuses and four groups by cases, and the covers and passes iffs by constructor/list cases over the pinned definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-status-filter-parse-covers-exact.json",
+    "reproduce": "Run pnp check research/submissions/beacon-status-filter-parse-covers-exact.json on the pinned Policy v7 verifier, then pnp preflight PR_NUMBER --wait. Locally: lake env lean --trust=0 on the artifact source with import EthLib.Consensus.BeaconApi.Registries exits 0; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote all Lean in the artifact: parse-name inversion for the nine statuses and four groups, the covers iff, and the passes iff. Work done by an AI coding agent operated by the account holder, over pinned EthLib definitions used unchanged."
+  },
+  "limitations": "Filter semantics only: this classifies StatusName.parse on schema names, covers and passes; it does not classify parse on non-schema texts (the 400 error branch), the status a validator is assigned, or any endpoint response encoding. The thirteen names are exactly those of the pinned EthLib name functions."
+}

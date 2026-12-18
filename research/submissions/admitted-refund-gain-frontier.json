@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Admitted transaction refund gain: exact realized refund, escrow split and supply burn from inclusion to settlement",
+  "claim": "Over ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96, AdmittedRefundGainFrontier.result closes the refund accounting of an ordinary transaction from block inclusion to settlement. For every fork from Pectra, chain id, block environment, block gas used and block state, every transaction that passes checkInclusion against the block state and then runs to completion under processTransaction has a gas-left amount, a refund counter and a purchase state such that: the counted gas used is the settlement gasUsed at those parameters; the realized refund, the zero-refund counted gas minus the counted gas used, is exactly the counter capped by a fifth of the pre-refund gas and by the space above the calldata floor; the sender refund exceeds the zero-refund counterfactual sender refund by exactly the realized refund times the effective price; the effective price covers the base fee; buying the gas raises the sender nonce by one and charges exactly the gas escrow plus blob fee; sender refund plus priority fee plus burned base fee plus blob fee equals that escrow; the ether supply falls by at least the burned base and blob fees, with equality from Glamsterdam.",
+  "novelty": "The three-cap realized-refund formula was known only as settlement-input arithmetic for arbitrary gas left and refund counter, including inputs block validity rejects, and the escrow defect identities priced conservation without reachability. The new step is reachability with the full loop: inclusion supplies the price bounds, nonce and balance cover, a completed processTransaction run supplies the actual gas left, refund counter and purchase state, and joining them gives the exact realized refund and per-unit sender gain for transactions that actually enter and settle in a block, together with the nonce increment, exact escrow charge and split, and the supply burn. No credited or open record joins checkInclusion and processTransaction to the counterfactual refund gain.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Execution/Transactions/Inclusion.lean (checkInclusion), Process.lean (processTransaction), Settlement.lean (gasUsed, settlement, buyGas, settleGas), Proofs/Transactions/Inclusion.lean, Process.lean, Supply.lean",
+      "relationship": "Pinned upstream definitions proved about; inclusion fixes the sender, price, nonce and balance cover, and a completed run buys the gas, executes the message and settles through settleGas."
+    },
+    {
+      "reference": "EIP-1559 effective price and base-fee burn; EIP-3529 refund cap of a fifth; EIP-4844 blob fee; EIP-7623 calldata floor",
+      "relationship": "Normative sources of the price, refund cap, blob fee and floor rules formalized by the pinned EthLib definitions."
+    }
+  ],
+  "research_direction": "IV-H EthLib execution layer: admitted ordinary transaction refund gain, escrow split and supply burn",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "EthLib transaction inclusion, processing and settlement",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions proved about: checkInclusion admits the transaction against the block state and processTransaction buys gas, executes and settles it.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 named in the claim and prior art; duplicate search over credited and open pq-evm-blueprints records found settlement-input three-cap arithmetic, escrow defect identities and fee-lifecycle arithmetic for arbitrary inputs, but no admitted-and-completed counterfactual refund gain with nonce, escrow and supply closure."
+      }
+    ],
+    "discovery_basis": "Duplicate search over credited and open pq-evm-blueprints records for checkInclusion, processTransaction, senderRefund, settlement and counterfactual refund gain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/admitted-refund-gain-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/admitted-refund-gain-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact realized refund gain, escrow split and supply burn for admitted, completed ordinary transactions over pinned EthLib."
+  },
+  "limitations": "The counterfactual is the same completed run's settlement parameters with the refund counter set to zero, not a second execution; gas left, refund counter and purchase state are existential witnesses extracted from the completed run. Pectra and later forks only, so the calldata floor and fifth cap apply. Supply equality is stated from Glamsterdam; before it only the burn lower bound on the supply drop is claimed, since account deletion can burn more. Block receipt incorporation after processTransaction and commits after the pinned revision are outside the result."
+}

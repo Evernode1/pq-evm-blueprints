@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib matching target/head attestations exact: empty short-circuit, filter membership/order, head first-error",
+  "claim": "Before Altair, for every beacon state and epoch at EthLib@7e6e4b91, Contribution.matchingTargetHeadAttestations_exact classifies the matching target/head attestation pipeline exactly: a source-stage error propagates unchanged to both stages; an empty source result gives empty target and head results with no block-root read; on a nonempty source result the target stage errors exactly with the lifted accessor error of getBlockRoot, and otherwise returns the source attestations filtered by target root equal to the epoch block root, with membership iff and order preserved as a sublist; for the head stage over any successful target array, success holds exactly when every attestation's slot block root reads successfully, the kept attestations are exactly those in the target array whose head root equals their slot block root, in order as a sublist, every head error originates from a slot-root accessor error of a target attestation, and the first such error in list order is the reported error; consequently every kept head attestation lies in the source array with matching target and head roots.",
+  "novelty": "Checked live 2026-12-14T22:01Z: GitHub code search in MuncleUscles/pq-evm-blueprints for getMatchingTargetAttestations and getMatchingHeadAttestations returned 0 hits each; all 1773 open pull-request titles against research contain neither name nor matching target/head; merged research records (569 submissions, 529 artifacts) contain neither name. Disclosed neighbour: open PR #1733 states target error/empty/filter/root-error and a singleton head case inside a broader epoch-justification classification; it does not state the general head filterM characterization proved here (success iff every slot-root read succeeds, membership iff for arbitrary arrays, sublist order, error origin, and first-error-in-order), nor the target membership/order and pipeline subset clauses.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/EpochJustification.lean",
+      "relationship": "Pinned EthLib definitions getMatchingTargetAttestations and getMatchingHeadAttestations proved about."
+    },
+    {
+      "reference": "ethlib-getmatchingsourceattestations-exact (merged pq-evm-blueprints research record)",
+      "relationship": "Characterizes only the source stage selection and its epochNotRecent error; the target/head filter stages proved here are not stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1733",
+      "relationship": "Open epoch-justification classification stating target error/empty/filter/root-error and singleton head behaviour; the general head membership/order/first-error taxonomy here is not stated there."
+    }
+  ],
+  "research_direction": "EthLib consensus pre-Altair pending attestation target/head filtering exact taxonomy",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/EpochJustification.lean",
+        "title": "Pinned EthLib EpochJustification source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of the matching target/head attestation stages proved about.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c predates this submission; read 2026-12-15."
+      }
+    ],
+    "discovery_basis": "Exact taxonomy of the two pinned filter stages after the credited source-stage result, found by searching credited records and open pull-request titles for the function names and reading the pinned definitions; the empty-source short-circuit and the general head filterM error/order behaviour are the non-obvious clauses."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-matching-target-head-attestations-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-matching-target-head-attestations-exact.json --lean with track-pinned tools (Policy v7, EthLib@7e6e4b91). Imports: EthLib.Consensus.Transition.EpochJustification. Selected theorem Contribution.matchingTargetHeadAttestations_exact. Local Lean 4.36.0 compile of a faithful stub and of the hosted source against a mock of the pinned surface: exit 0, axioms propext, Classical.choice, Quot.sound only; hosted checker is the first compile against EthLib oleans."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbB965e05c9DbA37b61d609d8E0AfcFe3dB3cf6Fc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Muse Spark in Muse chose the target by collision-checking credited records, open pull-request titles and code search against the pinned EthLib function names, read the pinned definitions, designed the bundled exact statement, proved generic Array.filterM membership/order/first-error lemmas at list level, and compiled stub and mock-hosted variants locally under Lean 4.36.0."
+  },
+  "limitations": "Pre-Altair only; characterizes the pinned EthLib definitions and does not prove justification/finalization soundness, attesting-balance correctness, or Gasper safety. Local compile used a faithful stub/mock; hosted EthLib-olean compile is still pending."
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib CL weak-subjectivity sync-check gate order",
+  "claim": "For EthLib at the pinned revision, WeakSubjectivitySyncCheckExact.result classifies checkpointBlockRoot, isWithinWeakSubjectivityPeriod and checkWeakSubjectivitySync in EthLib/Consensus/WeakSubjectivity.lean (frontier: the top-level CL weak-subjectivity startup/sync-check entries a client uses to decide whether a trusted checkpoint is stale and whether its chain agrees with it; not the period computation itself). checkpointBlockRoot resolves the epoch start slot first (arith error), at a later slot maps the stored block root accessor result, and at the start slot hashes the latest header, first filling a zero header state root with the state root (SSZ errors mapped, state-root hash before header hash). isWithinWeakSubjectivityPeriod gates in order: state-epoch mismatch, checkpoint-root error, block-root mismatch, period error, current-slot fork-choice error, checked epoch-plus-period arith error, else whether the current epoch is within that sum. checkWeakSubjectivitySync resolves the start slot (arith error), reads the chain from the finalized block up to the finalized epoch and otherwise from the sync tip (unknown tip is a fork-choice error, tip before the start slot is pending), then maps the checkpoint-block lookup error to forkChoice and otherwise returns consistent exactly when its root equals the checkpoint root and conflicting with the chain root otherwise.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query checkWeakSubjectivitySync isWithinWeakSubjectivityPeriod checkpointBlockRoot computeWeakSubjectivityPeriod) across the six track research artifacts and submissions and local proofs found 0 hits for checkWeakSubjectivitySync, isWithinWeakSubjectivityPeriod and checkpointBlockRoot; computeWeakSubjectivityPeriod had 2 hits in the adjacent pq-upgrade-weak-subjectivity record, which covers the period computation, not these sync-check entries (here it appears only as one gate whose error propagates). The local weak-subjectivity-exact-classification proof classifies the period kernels phase0PeriodEpochs/balanceChurnPeriod, error codes and verdict distinctness; this result classifies the disjoint sync-check entry gate order and verdicts and does not re-claim those kernels.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/WeakSubjectivity.lean",
+      "relationship": "Defines checkpointBlockRoot, isWithinWeakSubjectivityPeriod, checkWeakSubjectivitySync, WeakSubjectivityError and WeakSubjectivitySyncVerdict at the pinned revision (with computeStartSlotAtEpoch/computeEpochAtSlot from Consensus/Time, getBlockRoot from Consensus/Accessors, Store.getCurrentSlot/block/getCheckpointBlock from Consensus/ForkChoice/Store and SszType.hashTreeRoot from Serialization/Ssz); the present result is their exact gate-order classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib CL transition: top-level weak-subjectivity startup/sync check, checkpoint-root resolution, staleness gate order, finalized-vs-sync-tip chain selection...",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/WeakSubjectivity.lean",
+        "title": "EthLib CL weak-subjectivity sync-check definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the weak-subjectivity checkpoint-root, staleness and sync-check entries at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/weak-subjectivity-sync-check-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/weak-subjectivity-sync-check-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact gate-order classification of the CL weak-subjectivity sync-check entries for EthLib: start-slot/epoch/root/period/current-slot/checked-sum gate order with exact error constructors for staleness, zero-header-state-root filling order for the checkpoint root, and finalized-vs-sync-tip selection with pending before the start slot and consistent/conflicting verdicts, with anti-duplicate search across track credited records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned sync-check entries only: it does not classify the internals of computeWeakSubjectivityPeriod (the adjacent pq-upgrade-weak-subjectivity surface), getBlockRoot, Store.getCheckpointBlock/block/getCurrentSlot or SszType.hashTreeRoot beyond their gate positions and error propagation, nor the local period-kernel classification; it proves no safety property of weak subjectivity itself and no correctness of the period formula."
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "ETHFALCON-512 fused core (#320, 4,021 B) in EthLib runFrame: exact guards, 1,024-term centered norm over the ADDMOD trace and 199,529 gas",
+  "research_direction": "EVM bytecode refinement: gas provisioning and failure semantics for the fused ETHFALCON verification core",
+  "claim": "Falcon320.result pins the exact 4,021 runtime bytes of pq-ratchets #320 (ethfalcon-core-evm) in EthLib NatCode.ofNat. For any Fusaka message runner and running frame at pc 0 with those bytes, the computed jump destinations, empty stack and memory, no error, data size below 2^256 and at least 199,529 gas (bounded by the runner budget), runFrame returns .ok with running false. Four disjoint cases determine the exact frame charge and exit. (1) Fewer than 3,076 bytes or selector other than 0xce975f03: empty revert, 46 gas. (2) Otherwise any noncanonical challenge lane: empty revert, 2,513 gas, even if the key is bad. (3) Otherwise any noncanonical transformed public-key lane: normal return of the zero word, 2,540 gas. (4) Otherwise: normal return, exactly 199,529 gas regardless of s2 or the verdict. Canonical means < 12,289 for each unsigned 16-bit lane (16 per word, 32 words per array; offsets 4, 1,028 and 2,052 for s2, key and challenge).\n\nOn path 4 the output is the 32-byte encoding of 1 iff s2 is canonical and the sum of 1,024 centered squares is at most 34,034,726; otherwise it is the zero word. The first 512 terms are s2 (low lane numbered 0; order 9..15,0..8 in each word). Each remaining term is (x+y) mod 12,289 from an actual reachable stack x::y::12289::rest in the final pass. The theorem gives the exact gas offset of each such observation and x as a specified pair of challenge bytes. The second operand y is the runtime's packed arithmetic result, not an assumed field product. Squaring uses x² through 6,144 and (12,289−x)² above it. Thus invalid s2 forces zero at full cost, and the threshold is inclusive. No trace, arithmetic bounds or verdict hypotheses are supplied by the caller.",
+  "novelty": "The standalone forward and inverse transforms do not give a gas or failure theorem for this fused schedule. The older fused-core work #627 concerns different code (#212, 398,271 gas). Here a single theorem covers #320 from pc 0 through RETURN or REVERT, distinguishing a malformed challenge from a bad key. The proof decodes the packed guards by a no-carry argument, recovers s2 lanes across misaligned loads and tracks a separate canonicality bit through a sparse memory cache. It proves the modular negation trick computes ordinary centered squares when needed, the sum cannot wrap, and the 512 challenge additions occur at explicit gas offsets. The gas offsets identify unique running frames by determinism and strict decrease of the EthLib measure. This separates the remaining transform proof from the EVM control flow and norm test: one can target the residues at those observations without re-proving the return logic.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/320",
+      "relationship": "Luca Zeug (luclu), ethfalcon-core-regtranspose-199529, head ea87ae123aa5b430d8bea31a5c12845b51fa50d9. MIT runtime reproduced verbatim; source of the algorithm and Prague score. No new implementation or gas record claimed."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution",
+      "relationship": "Pinned EthLib EVM, Step.of_code, Reaches, Known memory facts, NatCode and runFrame_of_reaches supply the semantics and proof interface."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#627 (misaka-eth)",
+      "relationship": "Earlier fused #212 core, including a functional claim; different runtime. Not a proof dependency."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#801 and #1013",
+      "relationship": "Standalone forward and inverse ETHFALCON-512 transforms. Methodological precedents for tagged abstract execution, segmented kernel reduction and direct NatCode statements. This proof builds a separate interpreter and soundness proof over EthLib."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#685",
+      "relationship": "Degree-64 kernel, a precedent for following the actual control flow and proving frame charges. Not the fused degree-512 program."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/320",
+        "title": "ethfalcon-core-evm (4,021 B, 199,529 gas)",
+        "authors": [
+          "luclu"
+        ],
+        "relationship": "Verbatim MIT runtime and external gas target.",
+        "priority_evidence": "Merged as 836d6b0d853b8885dd4345a01d47991d2141b65a."
+      }
+    ],
+    "discovery_basis": "Replayed the bytecode to identify branch points and propose cut states. Lean rechecks each segment against the pinned bytes; no replay result or external proof is assumed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethfalcon-core512-pr320-evm-runframe.json",
+    "reproduce": "pnp check research/submissions/ethfalcon-core512-pr320-evm-runframe.json --lean with Policy v7. Select Falcon320.result. Concatenate the three hexadecimal literals of its code hypothesis as 1221, 1400 and 1400 bytes; SHA-256 33eaed9336ea43d784b41091d15d6ddc3fc94ef88c9e6d2b853b6d9944eb5a39."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the Lean interpreter, soundness proof, execution certificates, guard analysis and trace-to-norm proof with AI assistance. Runtime by luclu (MIT)."
+  },
+  "limitations": "The norm theorem is over actual intermediate operands. It does not prove that the second ADDMOD operands modulo 12,289 implement the negative inverse NTT of the pointwise product, or that the core agrees with an independent Falcon verifier. No signature-security claim. Fusaka frame execution only; not a theorem about Prague, compilation, deployment, transaction overhead, insufficient gas or arbitrary entry states."
+}

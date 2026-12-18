@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The exact law of EthLib's one-seat balance-weighted committee draw for arbitrary balances, where a later position can win 63 times as often (EthLib@102cfcdc)",
+  "claim": "DrawLaw.result, over ethereum/EthLib at the commit the track pins (102cfcdc), with no definition of its own in the statement, evaluates in closed form the chance of each candidate position in EthLib's one-seat balance-weighted committee draw, for arbitrary balances, and gives a witness where a later, richer candidate is drawn exactly 63 times as often as an earlier one. Upstream reaches a sum over a residue class of the 2^64 draw numbers and leaves it unevaluated, under the hypothesis that every candidate shares one balance; this evaluates it without that hypothesis.\n\nThe subject is querySearch (Proofs/Accessors/SearchRandomOracle.lean L93-102), EthLib's own random-oracle form of balanceWeightedSearch (PayloadTimeliness.lean L62-85), with one seat and the candidates in their given order. That is the engine of each EIP-8530 aggregator pick: drawAggregators (AggregationCommittee.lean L45-58) calls computeBalanceWeightedSelection (PayloadTimeliness.lean L100-125) with size 1 and no shuffle, once per aggregator. A draw accepts a candidate of effective balance e when M * r <= e * (2^16 - 1), for M the fork's largest effective balance and r the draw's two hash bytes (drawAccepts, Accessors.lean L490-510).\n\nTake any preset from Electra with 0 < M and M * (2^16 - 1) < 2^64, any array of distinct candidates of size n with 0 < n < 2^64 (the bound computeBalanceWeightedSelection enforces), any balances at most M, any seed, and an oracle cache holding no draw input of that seed. Write p j for the chance that one draw of position j accepts, A k for p k * prod_{j<k} (1 - p j), Q for prod_{j<n} (1 - p j), c k for the whole cycles of n draws that the 2^64 counter allows position k, and chance k for the chance that the search returns position k's candidate. Then, in the theorem's numbering:\n(1) for every k < n, chance k = A k * (1 + Q + .. + Q^(c k - 1)), exactly;\n(4) a witness at the mainnet cap M = 2048 ETH in gwei: with two distinct candidates whose balances are 32 ETH at position 0 and 2048 ETH at position 1, chance 0 = 1/64 and chance 1 = 63/64 exactly, so chance 1 = 63 * chance 0.\n\nTwo clauses stand with them so the law is usable; neither is claimed as a result: (2) Q < 1, and Q^m + (1 - Q) * sum_{q<m} Q^q = 1 for every m, the geometric series of Q written without division; and (3) for k <= m, A m * p k = A k * (p m * prod_{i in [k, m)} (1 - p i)), the exact ratio of the per-cycle chances A with no division. Both are ENNReal arithmetic for any p and any Q at most one. The cycle counts c k differ by one across a cycle boundary, so (3) is a ratio of the A, not of the chances.\n\nSo a candidate wins in proportion to its own acceptance chance times the chance that every earlier candidate of its cycle rejected: the draw is neither proportional to stake nor ordered by position. This advances track goal IV-G's EIP-8530 aggregation-committee frontier, as the first exact law of the draw for unequal balances, the regime credited #610 and #624 name as their limitation.",
+  "novelty": "New:\n1. The exact chance of each position for arbitrary candidate balances, clause (1): the evaluation of the residue-class sum that upstream leaves closed. Upstream has the law only when every candidate shares one balance, and then only as the ratio bound prEvent_querySearch_one_le_of_le (Proofs/AggregationCommitteeBias.lean L142-275); its per-position step is a sum over a residue class of the 2^64 draw numbers, left inside that proof and evaluated in no regime. The obstacle: with per-position balances the acceptance chance depends on the draw number modulo n, so upstream's telescoping step does not apply and the product over the draw numbers must be split by residue class and summed in whole cycles, with the partial last cycle counted exactly.\n2. The witness, clause (4): a finding about the draw, proved as stated. The headline of upstream's file and of that theorem, that an unshuffled draw favours the first positions, holds under its hypothesis of one shared balance and reverses without it; at the mainnet cap the reversal is exact and by a factor of 63.\n\nNot claimed as results: clauses (2) and (3) are elementary arithmetic in ENNReal, carried so that the law has a closed form and a division-free ratio.\n\nReusable and public here: prod_cycle and sum_residue (a residue class reindexed by cycle number), geom (the geometric series for ENNReal, without subtraction), and the oracle steps query_eq and search_eq.\n\nReused: upstream's prEvent_drawAccepts_uniform_of_pectra (Proofs/Accessors/DrawProbability.lean L131-163), the chance of a single draw, used unchanged and not claimed here; likewise run_queryDraws_evalDistEq; the private searchOfVerdicts_one_eq_ok_iff and prEvent_exists_finset_eq_sum, restated in the bundle with upstream's proofs; and the shape of the per-draw-number step. The deterministic side of the draw is credited work and is not restated: #815 gives the single-draw threshold, #610 and #624 the at-cap regime. Nothing here bounds the draws under SHA-256.",
+  "limitations": "The random-oracle model of EthLib's own SearchRandomOracle: the oracle answers the draw hashes and the cache must hold no draw input of the seed, so nothing is claimed about SHA-256, about an adversary that grinds the seed, or about seed derivation. One seat and the unshuffled order only, which is each aggregator pick of drawAggregators but not the multi-seat payload timeliness committee draw and not a shuffled selection. The candidates must be distinct, as upstream's bound also requires. The law is stated for querySearch, not for processAggregationCommitteeWindow, so it does not by itself discharge the at-cap hypothesis of #610 and #624. Part (4) fixes M to the mainnet cap in gwei and two candidates; no run of the beacon chain reaching that state is constructed. The chances are of the search's outcome, not of a validator being an aggregator in a given slot, which also depends on committee assignment.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Accessors/SearchRandomOracle.lean#L93",
+      "relationship": "querySearch (L93-102) and searchOfVerdicts (L38-52): the subject, used unchanged. prEvent_querySearch_fails_le (L235-319) and prEvent_querySearch_fails_le_of_size_le (L376-393) already bound the failure of one search for arbitrary balances; this record says nothing about failure."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/AggregationCommitteeBias.lean#L142",
+      "relationship": "prEvent_querySearch_one_le_of_le (L142-275): the ratio bound for candidates that share one balance, and the file whose headline this record corrects for unequal balances. Its two private helpers (L24-93, L95-109) are restated in the bundle with their proofs; the per-draw-number step follows its shape."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Accessors/DrawProbability.lean#L131",
+      "relationship": "prEvent_drawAccepts_uniform_of_pectra (L131-163): the chance of one draw, (floor (e * (2^16 - 1) / M) + 1) / 2^16. Used unchanged and not claimed here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/PayloadTimeliness.lean#L62",
+      "relationship": "balanceWeightedSearch (L62-85) and computeBalanceWeightedSelection (L100-125): the engine querySearch models, and the entry point drawAggregators calls."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/AggregationCommittee.lean#L45",
+      "relationship": "drawAggregators (L45-58): each EIP-8530 aggregator is one unshuffled one-seat selection, which is why the one-seat law is the law of an aggregator pick."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/610",
+      "relationship": "Credited: the aggregator draw succeeds at the draw cap, so the aggregation window step succeeds from PQ. Its limitation names the arbitrary-balance regime, which this record enters. Not a dependency and not restated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/624",
+      "relationship": "Credited: at the cap each aggregation committee is the first four members of its beacon committee. Its limitation says the draw below the cap is not characterized. Not a dependency and not restated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/815",
+      "relationship": "Credited (proposer-selection-exact): the deterministic draw threshold, sharp to one unit of the draw value. This record takes the acceptance chance from upstream instead and adds no deterministic claim."
+    }
+  ],
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "contributions": "The statement, the four parts and their proofs, and the submission, written with Claude Opus 5. The single-draw chance, the oracle machinery and the two private helpers restated in the bundle are upstream's (EthLib contributors), and the per-draw-number step follows upstream's proof in AggregationCommitteeBias.lean.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "ethereum/EthLib, pq branch at 102cfcdc",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines balanceWeightedSearch, querySearch, drawAccepts and drawAggregators, and proves the single-draw chance and the shared-balance ratio bound used here.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the arbitrary-balance law and the witness are claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ],
+        "relationship": "Specifies the aggregation committees whose aggregators EthLib draws with this engine.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked law in EthLib is claimed."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/610",
+        "title": "Credited: the aggregator draw succeeds at the draw cap",
+        "authors": [
+          "DaveDave-infosec"
+        ],
+        "relationship": "Names the arbitrary-balance regime as its limitation.",
+        "priority_evidence": "Merged on the research branch before this work."
+      }
+    ],
+    "discovery_basis": "Upstream bounds the position bias of the draw only when every candidate shares one balance, and two credited records name the arbitrary-balance regime as what they do not cover. Writing the first accepting draw as a sum over its residue class showed the chance of each position in closed form, and an exact rational check of the mainnet ladder showed the position order reversing at two candidates."
+  },
+  "research_direction": "IV-G (EthLib#5566): the EIP-8530 aggregation committee draw below the balance cap, the regime #610 and #624 leave open",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-balance-weighted-draw-exact-law-arbitrary-balances.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-balance-weighted-draw-exact-law-arbitrary-balances.json --lean (Policy v7, EthLib@102cfcdc). The axioms of DrawLaw.result are propext, Classical.choice and Quot.sound."
+  }
+}

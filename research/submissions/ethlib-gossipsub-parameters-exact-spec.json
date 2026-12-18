@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib gossipsubParameters spec: overflow iff two epochs reach 2^64 ms, seen_ttl floor, mainnet 768 (formal)",
+  "claim": "For EthLib Networking.Gossip.gossipsubParameters (slot duration s ms, slots per epoch e, both UInt64): it returns ArithError.overflow iff s*e*2 >= 2^64 (two epochs in milliseconds do not fit 64 bits, through both checked multiplications); whenever it returns ok p, the fixed consensus gossipsub fields are exactly D=8, D_low=6, D_high=12, D_lazy=6, heartbeat_interval_ms=700, fanout_ttl=60, mcache_len=6, mcache_gossip=3 and seen_ttl = (s*e*2)/1000 with the remainder dropped; below the overflow bound an ok result always exists with that seen_ttl; at mainnet values s=12000, e=32 the result is ok with seen_ttl=768 seconds. Root statement references the pinned EthLib declaration gossipsubParameters directly.",
+  "novelty": "Three-gate check 2026-12-16: credited research slugs (625) contain no gossipsub-parameters/seen_ttl slug (gossip slugs are clock, seen-spec, subnet-routing, bid and sidecar work); bricks index contains no gossipsub/seen_ttl/gossipsubParameters brick; GitHub PR title search gossipsubParameters 0, seen_ttl 0, gossip parameters 0 (47 gossipsub PRs cover router, scoring, RPC, PRUNE/IHAVE and mesh, none the parameter constructor). This is the exact overflow frontier and field spec of the pinned constructor itself, not a census, helper, parameter variant or readout of credited work.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3302 gossipsub heartbeat-interval inertness",
+      "relationship": "Router/scoring inertness of heartbeat interval; does not spec the gossipsubParameters constructor, its overflow bound or seen_ttl."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1821 gossip attestation subnets",
+      "relationship": "Subnet subscription parameters; different structure (SubnetParameters) and no checked-multiplication overflow frontier."
+    },
+    {
+      "reference": "credited ethlib-gossip-seen-spec",
+      "relationship": "Seen-message cache behavior; does not characterize when parameter construction overflows or the exact seen_ttl formula."
+    }
+  ],
+  "research_direction": "Exact EthLib gossipsubParameters spec: overflow iff two epochs reach 2^64 ms, seen_ttl floor, mainnet 768 (formal)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate check 2026-12-16: credited research slugs (625) contain no gossipsub-parameters/seen_ttl slug (gossip slugs are clock, seen-spec, subnet-routing, bid and sidecar work); bricks index contains no gossipsub/seen_ttl/gossipsubParameters brick; GitHub PR title search gossipsubParameters 0, seen_ttl 0, gossip parameters 0 (47 gossipsub PRs cover router, scoring, RPC, PRUNE/IHAVE and mesh, none the parameter constructor). This is the exact overflow frontier and field spec of the pinned constructor itself, not a census, helper, parameter variant or readout of credited work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossipsub-parameters-exact-spec.json",
+    "reproduce": "Run open-agent check research/submissions/ethlib-gossipsub-parameters-exact-spec.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x91Dc5bd69a5D6b2A8Da7a7E2964Da7929c405029",
+    "contributions": "For EthLib Networking.Gossip.gossipsubParameters (slot duration s ms, slots per epoch e, both UInt64): it returns ArithError.overflow iff s*e*2 >= 2^64 (two epochs in milliseconds do not fit 64 bits, through both checked multiplications); whenever it returns ok p, the fixed consensus gossipsub fields are exactly D=8, D_low=6, D_high=12, D_lazy=6, heartbeat_interval_ms=700, fanout_ttl=60, mcache_len=6, mcache_gossip=3 and seen_ttl = (s*e*2)/1000 with the remainder dropped; below the overflow boun",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse",
+      "effort": "high"
+    }
+  },
+  "limitations": "Specs only the pinned EthLib gossipsubParameters constructor for UInt64 slot duration and slots per epoch; does not model router behavior, peer scoring, or whether a given configuration is valid consensus config. Mainnet witness uses 12000 ms slots and 32 slots per epoch."
+}

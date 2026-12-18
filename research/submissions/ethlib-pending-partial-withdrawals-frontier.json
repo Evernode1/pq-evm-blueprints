@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Pending partial withdrawals frontier: due prefix read, first not-yet-withdrawable masks later, budget exact or barrier",
+  "claim": "Contribution.getPendingPartialWithdrawals_frontier is stated over the pinned EthLib consensus-layer definitions (EthLib@7e6e4b91, Policy v7), imported from EthLib.Consensus.Transition.Withdrawals, for every preset, fork from Electra, beacon state, prior withdrawal list and successful getPendingPartialWithdrawals computation. It proves the exact read frontier of one payload sweep of the EIP-7002/EIP-7251 pending partial withdrawal queue: the processed count never exceeds the queue length; every entry read is already withdrawable at the current epoch, so the read entries are a due prefix of the queue; paid withdrawals never outnumber the entries read and never exceed MAX_PENDING_PARTIALS_PER_WITHDRAWALS_SWEEP, and prior plus paid stays below MAX_WITHDRAWALS_PER_PAYLOAD, reserving the last payload place; and if an entry remains unread, either that first unread entry is not yet withdrawable, masking every later entry however eligible, or the budget prior plus paid equals exactly min(prior + MAX_PENDING_PARTIALS_PER_WITHDRAWALS_SWEEP, MAX_WITHDRAWALS_PER_PAYLOAD - 1). Dropped ineligible entries are read without consuming budget, so the per-sweep cap bounds payments, not reads, at every preset and fork, with arbitrary prior withdrawals.",
+  "novelty": "New versus credited and open records is the general exact stop frontier: the due-prefix property of the read entries, the first-unread-entry barrier dichotomy (not yet withdrawable, or budget exactly full at the stated min cap), and the paid-at-most-read bound, for every preset, Electra-or-later fork and prior withdrawal list. Upstream EthLib proves only that the loop withdrawals stay within a limit, count up consecutively and advance the next index; it does not state which queue entries are read or why reading stops. A neighbouring open record treats the mainnet preset before Gloas and a queue of already-withdrawable dropped entries, showing the processed count can run past eight while paid partials stay at most eight; it does not state the due-prefix or barrier dichotomy, the exact budget equality, or the general-preset prior-withdrawal form. Credited neighbours drop queued partials of exited or unregistered validators at PQ; none states the sweep frontier. Collision searches on 2026-12-15 for getPendingPartialWithdrawals found only those neighbours in open, closed or merged PRs, and searches for the barrier and head-of-line concepts found none. The obstacle is induction over the sweep loop while eligibility and balances evolve with the withdrawals accumulated so far, keeping the budget, due-prefix and barrier invariants together.",
+  "prior_art": [
+    {
+      "reference": "EthLib Consensus.Transition.Withdrawals and its proofs at EthLib@7e6e4b91 (github.com/ethereum/EthLib)",
+      "relationship": "Defines getPendingPartialWithdrawals, its loop, appendWithdrawal and the eligibility check, and proves upstream that loop withdrawals stay within a limit with consecutive indices. This contribution imports the definitions and proves the exact read frontier, due prefix and barrier dichotomy, not stated upstream."
+    },
+    {
+      "reference": "EIP-7002 and EIP-7251, pending partial withdrawals in the payload withdrawals sweep",
+      "relationship": "The source specifications queue partial withdrawals and cap one sweep at MAX_PENDING_PARTIALS_PER_WITHDRAWALS_SWEEP inside MAX_WITHDRAWALS_PER_PAYLOAD; the pinned EthLib sweep fixes the exact stopping rule from which the frontier follows."
+    }
+  ],
+  "research_direction": "EthLib Electra pending partial withdrawal sweep: exact due-prefix read frontier and barrier dichotomy",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Policy v7 pin EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per the pq-evm-blueprints policy at the 2026-12-15 check; definitions and upstream proofs read at statement level.",
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Withdrawals.lean",
+        "relationship": "Pinned consensus-layer withdrawal definitions imported; the read frontier and barrier dichotomy are original to this contribution.",
+        "title": "EthLib consensus withdrawals (pinned 7e6e4b91)"
+      }
+    ],
+    "discovery_basis": "Read the pinned Withdrawals definitions and upstream proofs: the proofs cover limit, consecutive indices and size bounds, leaving the due-prefix read set, the first-unread barrier dichotomy and the exact budget equality unstated. Checked duplication against pq-evm-blueprints PR search and the credited and open corpus on 2026-12-15 (getPendingPartialWithdrawals only dropped-queue neighbours; barrier concepts zero hits)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pending-partial-withdrawals-frontier.json",
+    "reproduce": "Hosted verification: pnp preflight PR_NUMBER --wait (Open-Mathematics-Check, 6-checker Lean 4.36.0, Policy v7). Local: Lean 4.36.0 compile of the artifact source against EthLib@7e6e4b91 using the prebuilt EthLib cache via the compile throttle, plus pnp check on this submission. Artifact imports EthLib.Consensus.Transition.Withdrawals, no credited dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: live duplication search against pq-evm-blueprints credited, open and closed records; statement-level reading of the pinned EthLib consensus withdrawal definitions and upstream proofs; theorem design, Lean proof, compilation and size measurement, and submission packaging were performed by the agent; the pinned EthLib definitions are upstream work credited in prior_art."
+  },
+  "limitations": "Scope is the pinned getPendingPartialWithdrawals sweep at EthLib@7e6e4b91 on a successful computation, from Electra. The result is the read frontier, due prefix, budget bounds and barrier dichotomy; it does not classify eligibility of individual validators, payment amounts or addresses, error cases, or the other stages of the expected withdrawals."
+}

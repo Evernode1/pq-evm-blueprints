@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib EL transaction check export",
+  "claim": "For EthLib at the pinned revision, ElTxCheckExportExact.result classifies the top-level EL transaction-check entry eth_tx_check (checkExport/checkOf in EthLib/Execution/Exports/Transactions.lean), the standalone verifier entry that checks one wire transaction alone on a chain and returns its sender and intrinsic gas (frontier EL/EVM verifier entry, not a helper). The C-ABI entry is pyExport of checkOf, refusing non-tuple arguments at code 0. It resolves the fork capped at Hegota, so the EIP-8141 frame kind is reachable unlike the BPO5-capped settle/block/pool entries, and decodes the transaction there, propagating that error unchanged. A frame transaction passes the chain gate first (a wrong chain is wrongChainId with expected then actual) and then the static frame rules, returning its named sender, with no signature recovered, and the execution component of its frame intrinsic gas. Any other kind passes checkTransaction and returns its recovered sender and intrinsic gas. Success and failure are exactly these two routed stage chains in order, either gas fails at code 0 exactly from 2^64 on, and converted stage errors keep their code and message.",
+  "novelty": "Anti-duplicate search on 2026-12-15 (novelty_index.py query checkExport eth_tx_check ElTxCheckExportExact checkFrameTransaction gasToUInt64, and checkOf) across the six track research artifacts and submissions and local proofs found 0 hits for checkExport and ElTxCheckExportExact. Adjacent hits disclosed: eth_tx_check appears once, only mentioned in the novelty prose of pq-evm-blueprints submission ethlib-frame-pool-admission-invalid-signature (pool admission has no frame route; it does not classify this entry), checkOf once in local el-pow-header-export (the Pow namesake), checkFrameTransaction in 17 frame-validity/inclusion artifacts and submissions, and gasToUInt64 in local el-tx-check-settle-export and el-tx-identity-intrinsic-export. Adjacent local proofs classify settle/check-in-block/admit-to-pool and type/hash/sender/intrinsic-gas exports; none covers eth_tx_check, its Hegota cap, frame/ordinary routing or returned pair.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Exports/Transactions.lean",
+      "relationship": "Defines checkExport/checkOf at the pinned revision (with decodeAt and gasToUInt64 in the same module, checkFrameTransaction from Execution/Transactions/FrameValidity, checkTransaction from Execution/Transactions/Validity, forkUpTo/forkOfName, pyExport, toResult and rejectArgument from Base/Exports); the present result is their exact routed classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib EL transaction check export: Hegota-capped decode, EIP-8141 frame versus ordinary routing, sender and intrinsic-gas return",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Exports",
+        "title": "EthLib EL transaction export definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the EL transaction-check export entry at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/el-tx-check-export-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/el-tx-check-export-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact eth_tx_check export classification for EthLib, including the pyExport form and non-tuple refusal of the C-ABI entry, the Hegota fork cap and decode gate, the frame/ordinary routing with exact success and first-failure characterizations of both stage chains, the frame chain gate with wrongChainId argument order before the static rules, the named frame sender and execution intrinsic gas versus the recovered ordinary sender and intrinsic gas, and the exact UInt64 gas bound with its code-0 message.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned export entry and its routing only: it does not classify the internals of decodeTransaction, validateFrameTransaction, checkTransaction (chain, signature recovery, validation and contents stages), frame intrinsic-gas pricing, PyValue decoding of the three arguments beyond the non-tuple refusal, or block inclusion, pool admission and settlement, which adjacent results cover."
+}

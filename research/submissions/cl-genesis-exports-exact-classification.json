@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib CL genesis export entries",
+  "claim": "For EthLib at the pinned revision, ClGenesisExportsExact.result classifies the top-level CL genesis transition export entries exactly: initializeGenesisExport and isValidGenesisStateExport are pyExport of their typed cores initializeGenesisOf and isValidGenesisStateOf, and the deposit signature checks are SignatureChecks.bls exactly when verify holds and acceptAll otherwise. Initialization first resolves preset/fork, then configuration, then SSZ-decodes every deposit, propagating each error unchanged, and only then refuses a non-Phase-0 fork with code 0 and 'no genesis at <fork>', so a deposit decode error precedes that refusal; at Phase 0 an initializeBeaconStateFromEth1 error keeps its TransitionError code and text, an SSZ state-encoding error has code 0 with 'state rejected: <error>', and success is exactly the SSZ bytes of the initialized state. Validity likewise resolves preset/fork then configuration, SSZ-decodes the candidate state at any fork with no Phase-0 gate, propagating each error unchanged, and returns isValidGenesisState of the decoded state, which is true exactly when genesisTime reaches MIN_GENESIS_TIME and at least MIN_GENESIS_ACTIVE_VALIDATOR_COUNT validators are active at GENESIS_EPOCH.",
+  "novelty": "Anti-duplicate search with novelty_index.py query initializeGenesisOf initializeGenesisExport isValidGenesisStateOf isValidGenesisStateExport eth_consensus_initialize_genesis eth_consensus_is_valid_genesis_state across 4842 track research artifacts, submissions and local proofs on 2026-12-14 found zero hits for each. Adjacent cl-genesis-state-validity classifies the internal genesis transition and launch predicate, not this export gate order, error codes, Phase-0 refusal position, signature-check selection or SSZ state encoding; genesis-system-call is the EL surface. The preset/fork, configuration and SSZ decode steps are treated as opaque gates, so no Parameters/Version surface is claimed.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Exports/Genesis.lean",
+      "relationship": "Defines initializeGenesisOf, initializeGenesisExport, isValidGenesisStateOf and isValidGenesisStateExport at the pinned revision; the present result is their exact gate-order classification."
+    }
+  ],
+  "research_direction": "EthLib CL genesis transition: top-level export entry, gate order, Phase-0-only refusal, error codes, launch validity",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Exports/Genesis.lean",
+        "title": "EthLib CL genesis export definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the CL genesis initialization and validity export entries at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cl-genesis-exports-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/cl-genesis-exports-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact CL genesis export classification for EthLib, including pyExport delegation, BLS/accept-all selection, deposit decoding before the code-0 non-Phase-0 refusal, transition and state-encoding error codes, SSZ success bytes, and launch validity at any fork with its exact thresholds.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned export dispatch only: preset/fork resolution, configuration replacement and SSZ decoding are opaque gates whose internals are not classified, and it does not prove deposit signature validity, that a valid genesis state is reachable from real eth1 deposits, or live network launch behaviour."
+}

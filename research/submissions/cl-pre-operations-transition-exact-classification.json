@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib CL pre-operations block transition (stateBeforeOperations)",
+  "claim": "For EthLib at the pinned revision, ClPreOperationsTransitionExact.result classifies exactly stateBeforeOperations, the pre-operations stage of the top-level CL block transition processBlock/processBlockAltair in EthLib/Consensus/Transition/StateTransition.lean (frontier: CL block transition; adjacent process-block-altair and cl-block-execution-dispatch proofs explicitly exclude these internals). Four exhaustive fork regimes in fixed stage order: before Bellatrix exactly block header, then RANDAO reveal, then eth1-data deposit vote; Bellatrix before Gloas inserts the execution part after the header (header, execution, RANDAO, eth1-data); Gloas before Hegota runs parent execution payload first, then header, execution, RANDAO, eth1-data; from Hegota the eth1-data vote is dropped, leaving parent payload, header, execution, RANDAO. In the full five-stage Gloas-before-Hegota regime, success is exactly all five stages succeeding in order on successive states, and failure is exactly the first failing stage with its TransitionError propagated unchanged.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query stateBeforeOperations) across the six track research artifacts and submissions and local proofs found 4 hits, all adjacent and disjoint: local cl-block-execution-dispatch-exact-classification and process-block-altair-exact-classification, which treat stateBeforeOperations as an opaque stage and explicitly exclude its internals (parent payload, header, execution, RANDAO, eth1-data), and pq-evm-blueprints honest-block-parent-requests-pq and pq-state-transition-fork-choice-gossip-bls-free, which use it inside wider PQ constructions without classifying its fork regimes or stage order. That excluded pre-operations dispatch is exactly the present surface; no block-dispatch, execution-dispatch, operations or sync-aggregate claim is repeated here.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/StateTransition.lean",
+      "relationship": "Defines stateBeforeOperations (with processParentExecutionPayload, processBlockHeader, processBlockExecution, processRandao and processEth1Data) at the pinned revision; the present result is its exact fork-regime and stage-order classification, proved from the definition."
+    }
+  ],
+  "research_direction": "EthLib CL block transition: stateBeforeOperations pre-operations stage, Gloas parent payload, Bellatrix execution gate, Hegota eth1-data removal, first-failu...",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/StateTransition.lean",
+        "title": "EthLib CL pre-operations transition definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines stateBeforeOperations, the pre-operations stage of processBlock, at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cl-pre-operations-transition-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/cl-pre-operations-transition-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact stateBeforeOperations classification for EthLib: the four exhaustive fork regimes (pre-Bellatrix header/RANDAO/eth1-data; Bellatrix-before-Gloas with execution inserted after the header; Gloas-before-Hegota with parent execution payload first and all five stages; from Hegota with the eth1-data vote dropped), derived Bellatrix and pre-Hegota gate proofs where the regime implies them, and in the full five-stage regime the exact success characterization (all five stages succeed in order) and first-failure characterization with the failing stage's TransitionError propagated unchanged.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned stateBeforeOperations dispatch only: it does not classify the internals of processParentExecutionPayload, processBlockHeader, processBlockExecution, processRandao or processEth1Data beyond their gate positions, successive-state threading and error propagation, nor processOperations, processSyncAggregate, slot advancement or the validateResult gates."
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "kind": "lemma",
+  "problem": "pq-evm-blueprints",
+  "title": "Exact EthLib inactivity-leak ejection and restoration frontier: hysteresis trajectory, ejection epoch iff, two-thirds dichotomy",
+  "claim": "Over the pinned EthLib (ethereum/EthLib@102cfcdc, Lean 4.36.0), one absent validator in a sustained inactivity leak is characterized exactly. For a per-validator trace whose score step is EthLib nextInactivityScore (missed target, leaking), whose settled balance pays the missed source/target flag weights of its base reward plus the inactivity penalty floor(eb*s/(INACTIVITY_SCORE_BIAS*INACTIVITY_PENALTY_QUOTIENT)) of addInactivityScorePenalty, and whose effective balance is updated by EthLib updatedEffectiveBalance at a fixed largest balance, the selected theorem proves four exact clauses over the explicit epoch bound leakEpochs of EthLib's leak bound: (1) score closed form scr t = scr 0 + BIAS*t and the EthLib score step succeeds iff s + BIAS < 2^64 (checked-addition frontier); (2) hysteresis dichotomy at every epoch: the effective balance falls strictly iff the settled balance leaves the downward band (stl + downwardBand < eb), is unchanged otherwise, and when it falls equals min(stl - stl % EFFECTIVE_BALANCE_INCREMENT, largest); (3) ejection frontier: a least epoch ts <= ep with eb t <= EJECTION_BALANCE iff ts <= t for all t <= ep, and EJECTION_BALANCE < eb t for t < ts, so the registry ejection test of updateRegistryEntry first fires at ts; (4) restoration dichotomy for a homogeneous offline queue of n validators against participating stake P: the two-thirds test 2*(P + off t) <= 3*P of weighJustificationAndFinalization, with off t = n*eb t before ts and 0 from ts on, first holds at a least epoch tr <= ts, fails strictly before tr, and either tr = ts (restoration by ejection) or EJECTION_BALANCE < eb tr with 2*(n*eb tr) <= P (restoration by decay). Machine checked locally with Lean 4.36.0, exit code 0 under --trust=0, no sorry/native_decide/bv_decide, axioms only propext, Classical.choice and Quot.sound. Platform six-checker verification remains the admission gate.",
+  "novelty": "Function-level exact classifications on this track are saturated, and EthLib's own leak development (InactivityLeakBound, InactivityLeakRun, InactivityLeakStake) proves only sufficient conditions: an explicit epoch count after which the effective balance is at most a threshold and the voters hold two thirds. No credited result and no EthLib theorem states the least-epoch frontier: the ejection epoch as an iff over the whole trace (no ejection before ts, ejection from ts on), the strict-fall iff of the hysteresis band with the exact rounded-and-capped landing value, the checked-addition frontier of the score step, or the two-stage restoration dichotomy separating decay-restoration from ejection-restoration with sharpness before tr. The hysteresis band makes the ejection epoch differ from the naive quadratic penalty schedule: the effective balance is piecewise constant and falls only at band exits, which clause (2) characterizes exactly and clause (3) turns into the first-hitting epoch. Three-gate dedup (2026-12-15/16): credited slugs contain no ejection/restoration frontier (only beacon-inactivity-score-excursions nearby); bricks contain no hysteresis-trajectory plus ejection-first-hitting plus two-thirds-restoration statement; open PRs #2386 (abstract penalty schedule arithmetic, no EthLib state functions), #1915 (single-step participation/inactivity classification), #1293 (finality-delay trichotomy, closed unmerged) and #1535 (epoch rewards/penalties classification) state none of the four clauses. Wave 2 recheck (2026-12-18): open #3639 characterizes the top-level processInactivityUpdates transfer and error precedence, not the per-validator hysteresis trajectory, ejection first-hitting epoch or restoration dichotomy; credited #3051 (withdrawals FIFO) and #3401 (pending partial withdrawals frontier) concern withdrawal processing, a different mechanism from the inactivity-leak ejection frontier.",
+  "limitations": "Per-validator trace level: the theorem quantifies over balance/settled/effective/score traces satisfying the EthLib per-validator step equations (score step via nextInactivityScore, settled balance via the missed-flag weights plus the inactivity penalty formula, effective balance via updatedEffectiveBalance), in the same trace form as EthLib's own InactivityLeakBound; it does not re-derive the traces from a full BeaconState epoch transition, and assumes no reward, deposit or consolidation raises the balance during the leak, a fixed fork and fixed largest effective balance, and an active eligible validator for the registry ejection reading. The restoration clause models a homogeneous offline queue (n validators sharing the trace) with participating stake P held constant during the leak (flag rewards are zero in a leak) and removes the queue from the active stake at the ejection epoch ts; exit-queue delay after exit initiation is not modeled, and heterogeneous queues are covered validator-by-validator by clauses (1)-(3), which hold for arbitrary starting score, balance and effective balance satisfying the stated alignment and band hypotheses. The epoch bound ep is EthLib's explicit leakEpochs bound; the least epochs ts and tr are exact for the trace but are characterized by their iff properties rather than a closed-form formula.",
+  "research_direction": "Exact least-epoch ejection and finality-restoration frontier of the EthLib inactivity leak",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/InactivityLeakBound.lean",
+      "relationship": "EthLib's own leak bound: explicit sufficient epoch count (leakEpochs) after which an absent validator's effective balance is at most a threshold, over the same trace hypotheses. This submission reuses that bound for existence and proves the exact least-epoch frontier, hysteresis dichotomy and restoration dichotomy that the bound does not state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/EpochUpdates.lean",
+      "relationship": "Pinned EthLib definitions characterized here: updatedEffectiveBalance and leavesBand hysteresis, and the updateRegistryEntry ejection test effectiveBalance <= EJECTION_BALANCE whose first firing epoch clause (3) determines exactly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/EpochParticipation.lean",
+      "relationship": "Pinned EthLib nextInactivityScore whose missed-target leaking step clause (1) characterizes by closed form and checked-addition frontier."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/EpochJustification.lean",
+      "relationship": "Pinned EthLib weighJustificationAndFinalization two-thirds test 2*total <= 3*target whose first satisfaction epoch clause (4) determines exactly for the homogeneous offline queue."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2386",
+      "relationship": "Open PR on inactivity-penalty quadratic accumulation over an abstract schedule with no EthLib state functions, no hysteresis trajectory, no ejection first-hitting epoch and no restoration dichotomy; distinguished in novelty."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3639",
+      "relationship": "Open PR on the top-level processInactivityUpdates transfer and error precedence over a full state; it does not state the per-validator hysteresis trajectory, the ejection first-hitting epoch iff, or the two-thirds restoration dichotomy proved here."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7251#consensus-layer-1",
+      "relationship": "EIP-7251 consensus-layer rules for the largest effective balance by withdrawal credentials and the Electra registry pass that the fixed-largest trace hypothesis abstracts."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-inactivity-leak-ejection-restoration-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-inactivity-leak-ejection-restoration-frontier.json --lean for the pinned isolated six-checker verification; selected theorem PqEvmLeakFrontier.leak_ejection_restoration_frontier. Locally verified with Lean 4.36.0 (lake env lean --trust=0, exit code 0) against EthLib@102cfcdc modules EthLib.Consensus.Proofs.Transition.InactivityLeakBound and EthLib.Consensus.Proofs.Transition.EpochParticipation; #print axioms gives only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6Ec81A108BB9244F7e972d354502E70BD7d25EA2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The contributor directed the research objective (maximize credited ethpq results) and authorized autonomous target selection and execution. Muse (Meta AI) performed the frontier survey, target selection, Lean proof development and local verification. The proof is original; upstream EthLib definitions and lemmas are credited in provenance."
+  },
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Selected after a three-gate deduplication check (credited slugs, bricks index, all PR titles and theorem names) found EthLib leak content limited to sufficient epoch bounds: no credited result states the least ejection epoch as a trace-wide iff, the hysteresis strict-fall dichotomy with exact landing value, or the decay-versus-ejection restoration dichotomy. The frontier was derived by composing EthLib's own leak bound (existence) with a least-epoch (Nat.find) sharpening and the band-exit characterization of updatedEffectiveBalance, then restated for the Wave 2 EthLib pin 102cfcdc with the root theorem over baseline declarations only.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/InactivityLeakBound.lean",
+        "title": "EthLib inactivity leak bound (leakEpochs, effectiveBalance_le_of_leakEpochs)",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib leak bound reused for existence of the ejection epoch; the exact frontier proved here is not stated there.",
+        "priority_evidence": "Wave 2 pinned EthLib commit 102cfcdc predates this proof; inspected 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/EpochUpdates.lean",
+        "title": "EthLib effective-balance hysteresis lemmas (updatedEffectiveBalance_split and band lemmas)",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib hysteresis lemmas underlying the strict-fall dichotomy proved here.",
+        "priority_evidence": "Wave 2 pinned EthLib commit 102cfcdc predates this proof; inspected 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/EpochParticipation.lean",
+        "title": "EthLib inactivity score step characterization (nextInactivityScore_toNat)",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib score-step characterization underlying the closed form and checked-addition frontier proved here.",
+        "priority_evidence": "Wave 2 pinned EthLib commit 102cfcdc predates this proof; inspected 2026-12-18."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7251#consensus-layer-1",
+        "title": "EIP-7251 Increase the MAX_EFFECTIVE_BALANCE, consensus-layer specification",
+        "authors": [
+          "EIP-7251 authors"
+        ],
+        "relationship": "Normative consensus-layer rules for the largest effective balance abstracted by the fixed-largest trace hypothesis.",
+        "priority_evidence": "EIP-7251 published before this proof; inspected 2026-12-18."
+      }
+    ]
+  }
+}

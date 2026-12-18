@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact unconditional classification of EthLib KZG Lagrange interpolation: duplicate-node collapse frontier and product-too-long first failure (formal)",
+  "claim": "For all node and value arrays xs ys over EthLib Bls Fr (EthLib@7e6e4b9152, Policy v7), interpolatePolynomialcoeff is classified exactly with no hypotheses: it returns error inputLengthMismatch iff the lengths differ; it returns error polynomialProductTooLong 8191 2 iff the lengths are equal and at least 8192 (the first summand reaches size 8191 and the next linear factor crosses the 8192 product bound, and the mismatch error masks this failure); on success evaluatePolynomialcoeff out xs[k] equals ys[k] exactly when xs[k] occurs once among the nodes and equals 0 when the node value repeats; on success the lengths are equal, at most 8191, and out.size = max xs.size 1.",
+  "novelty": "The new step is the unconditional exact classification of coefficient-form Lagrange interpolation in EthLib KZG (PeerDAS cell recovery path). The upstream specification interpolatePolynomialcoeff_spec_of_distinct assumes pairwise distinct nodes and says nothing about repeated nodes or about which error fires. This result proves the sharp unique-node frontier: the interpolant value at xs[k] is ys[k] iff xs[k] is unique among the nodes, and collapses to exactly 0 at a repeated node value because every summand carries a zero weight there. It also pins the exact size failure: at 8192 or more equal-length nodes the error is polynomialProductTooLong 8191 2, with inputLengthMismatch taking precedence, completing the first-failure taxonomy of the function.",
+  "prior_art": [
+    {
+      "reference": "EthLib@7e6e4b9152 EthLib/Cryptography/Proofs/Kzg/Interpolation.lean: interpolatePolynomialcoeff_spec_of_distinct, interpolatePolynomialcoeff_eval_at_of_distinct, interpolatePolynomialcoeff_ok_iff, size_interpolatePolynomialcoeff",
+      "relationship": "Upstream proves success iff equal lengths below 8192, output size max xs.size 1, and evaluation ys[k] under a pairwise-distinct hypothesis. It does not classify repeated nodes (where the value collapses to 0, not ys[k]) and does not identify the exact error polynomialProductTooLong 8191 2 or the mismatch-masks-too-long precedence. This submission proves those two missing exact frontiers and packages the complete unconditional classification; the size conjunct restates the upstream size fact only to close the classification."
+    },
+    {
+      "reference": "EthLib@7e6e4b9152 EthLib/Cryptography/Proofs/Kzg/Polynomials.lean: interpolatePolynomialcoeff_size_mismatch, multiplyPolynomialcoeff_too_large, size_multiplyPolynomialcoeff",
+      "relationship": "Upstream gives the mismatch rejection one direction and the product bound for a single multiplication. It does not track the inner fold size growth to show the interpolation failure fires exactly at summand size 8191 with error polynomialProductTooLong 8191 2, nor the iff forms. This submission proves the fold-level size/error tracking."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints credited ledger (research branch, 562 submissions) and open PRs searched 2026-12-14",
+      "relationship": "No credited slug or open PR mentions interpolate, lagrange, or Polynomialcoeff (searches returned 0, 0, and one unrelated PR #170). Closest credited KZG cards cover versioned hashes, cells, FFT and bit reversal, not coefficient-form interpolation semantics."
+    }
+  ],
+  "research_direction": "KZG polynomial interpolation in coefficient form for PeerDAS cell recovery (EthLib.Cryptography.Kzg interpolatePolynomialcoeff semantics)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-14: credited research-branch ledger (562 submission slugs via git trees API) has no interpolat/lagrange/polynomialcoeff slug; track blueprints, baselines, README and BOUNTIES on main have no interpolation mention and the track trees carry no bricks index file; GitHub PR search interpolat total 0, Polynomialcoeff total 0, lagrange total 1 (unrelated PR #170); 1000 open PR titles contain no interpolation classification. Upstream EthLib@7e6e4b9152 Interpolation.lean read in full: it proves the distinct-node specification and ok-iff only, leaving the duplicate-node frontier and the exact product-too-long error unclassified."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kzg-interpolation-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/kzg-interpolation-exact-classification.json --lean. Locally: Lean 4.36.0, in EthLib@7e6e4b9152 after lake build EthLib.Cryptography.Proofs.Kzg.Interpolation, lake env lean --trust=0 on the bundle source, exit 0; #print axioms Contribution.interpolatePolynomialcoeff_exact_classification gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original formalization by the submitting agent: the Horner-to-monomial bridge, inner weight product analysis, unique-node summand frontier, outer sum classification, and inner fold size/error tracking giving the exact polynomialProductTooLong 8191 2 failure, proved against the pinned EthLib definitions with no credited dependencies."
+  },
+  "limitations": "The classification is about EthLib's coefficient-form interpolation function and its Horner evaluation; it does not prove KZG commitment binding, cell recovery correctness, or FFT evaluation-form interpolation. The duplicate-node frontier is stated per node value occurrence in xs, matching the function's inverse-of-zero weight convention."
+}

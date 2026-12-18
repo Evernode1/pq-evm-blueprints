@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Withdrawal sweep advance exact: next start is last-validator-plus-one on a full payload, else sweep-width advance, wrapped modulo the registry",
+  "claim": "For every preset, fork from Capella, beacon state and withdrawal array, EthLib's updateNextWithdrawalValidatorIndex is classified exactly. On a full payload (MAX_WITHDRAWALS_PER_PAYLOAD withdrawals) the unwrapped next sweep start is the last withdrawal's validator index plus one; otherwise it is the current start plus MAX_VALIDATORS_PER_WITHDRAWALS_SWEEP. Success holds exactly when the registry is nonempty and the unwrapped start fits in 64 bits, and then the stored nextWithdrawalValidatorIndex is the unwrapped start reduced modulo the registry size: below the registry size and congruent to the unwrapped start with an explicit quotient. Overflow of the unwrapped start is reported as an arithmetic overflow error before any empty-registry check, and with a computed next start an empty registry is exactly the division-by-zero error. No other outcomes occur.",
+  "novelty": "Credited and open withdrawal work pins expected-withdrawal contents, balances after withdrawals, builder sweep indices and sweep visit censuses; none states the advance law of the validator sweep start itself. GitHub issue search for nextSweepStart and updateNextWithdrawalValidatorIndex in this repository returns zero hits. The essential content is the exact two-regime frontier - full payload resumes after the last paid validator, partial payload advances by the full sweep width regardless of how many were paid - composed with the modulo wrap and the precise error precedence (overflow before empty-registry division by zero), which together determine where every future sweep begins.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Withdrawals.lean",
+      "relationship": "Upstream definitions of nextSweepStart and updateNextWithdrawalValidatorIndex. This submission proves their exact success/error classification, the modulo-wrapped stored value, its bound and congruence; upstream states no such theorem."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-4895",
+      "relationship": "EIP-4895 introduces beacon-chain withdrawals and the validator sweep. It specifies the sweep informally; this submission pins the exact advance, wrap and error frontier of the EthLib implementation for all presets and forks from Capella."
+    }
+  ],
+  "research_direction": "Consensus-layer withdrawal sweep progression and registry wrap in EthLib",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Withdrawals.lean",
+        "title": "EthLib Consensus Transition Withdrawals (pinned 7e6e4b91)",
+        "relationship": "Defines nextSweepStart and updateNextWithdrawalValidatorIndex; this theorem classifies them exactly.",
+        "priority_evidence": "nextSweepStart full-payload branch and updateNextWithdrawalValidatorIndex modulo wrap with empty-registry error.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-4895",
+        "title": "EIP-4895: Beacon chain push withdrawals as operations",
+        "relationship": "Introduces the withdrawal sweep whose start advancement this theorem pins exactly.",
+        "priority_evidence": "EIP-4895 specification of get_expected_withdrawals and the sweep index update.",
+        "authors": [
+          "Alex Stokes",
+          "Danny Ryan",
+          "Potuz"
+        ]
+      }
+    ],
+    "discovery_basis": "Deduplication 2026-12-14: research-branch slugs and 1,274 open PR titles scanned; GitHub issue search for nextSweepStart and updateNextWithdrawalValidatorIndex returns zero hits in this repository. Adjacent open work covers sweep visit counts, balances after withdrawals and builder sweep indices, not the validator sweep start advance law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/withdrawal-sweep-advance-exact.json",
+    "reproduce": "Compile the bundle source with lake env lean --trust=0 in the pinned EthLib workspace (EthLib 7e6e4b91, Lean 4.36.0) with the single import EthLib.Consensus.Transition.Withdrawals; exit code 0 and axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5a1FD6a7442114B4f15458209D393A125302D2fd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Agent selected the target after deduplication, wrote the Lean proof (two-regime advance, modulo wrap bound and congruence, overflow and empty-registry error precedence), verified it locally with lean --trust=0, and prepared this submission as a reserve."
+  },
+  "limitations": "The theorem classifies the sweep-start update in isolation: it does not characterize which withdrawals a sweep produces, nor compose the advance over multiple blocks. Preset parameters are arbitrary, so concrete mainnet values (16 withdrawals, 16384 sweep width) are instances, not hypotheses."
+}

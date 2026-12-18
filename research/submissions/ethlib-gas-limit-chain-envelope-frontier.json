@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib gas-limit chain envelope frontier: k checkGasLimit steps inside (1023/1024)^k..(1025/1024)^k, gasLimitToward extremal steps, London doubling iff",
+  "claim": "For every sequence g with pinned EthLib checkGasLimit (g (i+1)) (g i) = true at every step (EthLib@7e6e4b91), every step from the first is at least 5000, 1024^k * g k <= 1025^k * g 0 and 1023^(k+1) * g 0 < 1024^(k+1) * g (k+1) for all k, and one step neither doubles nor halves the limit. The pinned gasLimitToward extremal steps are exactly p + (p/1024 - 1) upward (valid whenever p >= 5000) and p - (p/1024 - 1) downward (valid iff the result is at least 5000 and 1024 <= p). checkGasLimitAcross checks against exactly twice the parent limit iff the parent is before London and the child is at or after London, and against the parent limit otherwise. Every value strictly inside the one-step interval and at least 5000 is reachable in one valid step.",
+  "novelty": "Pinned anchor: EthLib.Execution.Fees.GasLimit.checkGasLimit / checkGasLimitAcross and EthLib.Base.gasLimitToward at EthLib@7e6e4b91, EL gas-limit ladder (Yellow Paper 4.4.4, EIP-1559 London doubling). New: the k-step integer envelope 1023^(k+1)*g 0 < 1024^(k+1)*g (k+1) and 1024^k*g k <= 1025^k*g 0 for arbitrary valid chains, gasLimitToward extremal-step values with exact validity iff, and the London doubling equivalence in one bundle. Bricks rescan: checkGasLimit/gasLimitToward 0 credited hits; open PRs cover only the one-step interval (#1963/#2016), doubling time (#2521) and toward clamp identities (#1474), none states this k-step envelope bundle (rescanned 2026-12-15, slug 0 hits).",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1963/#2016 EthLib gas-limit check exact admissible interval",
+      "relationship": "One-step admissible interval endpoints/count and London doubling. This submission proves the arbitrary-length k-step integer envelope, gasLimitToward extremal-step validity iff, and London equivalence together; one-step interval completeness is only the final supporting part."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2521 EthLib gas limit exact doubling/halving time 710/709",
+      "relationship": "Doubling/halving time bounds derived from step growth. This submission gives the envelope itself in exact integer form plus toward extremal steps, and does not state a doubling-time claim."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #669 EthLib gasLimitToward time-optimal (closed, unmerged)",
+      "relationship": "Time-optimality of toward steps toward a target. This submission characterizes the toward extremal step values and their checkGasLimit validity iff, not optimality."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1474/#1466 gasLimitToward bounds/clamp/fixed-point",
+      "relationship": "One-step clamp identity and fixed-point classification. This submission binds toward steps to checkGasLimit validity and the multi-step chain envelope."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3154/#3156/#3158 EIP-1559 gas-limit reachable-interval frontier (closed, unmerged)",
+      "relationship": "Exactly-k reachable set as a full interval [lo k p, hi k p]. This submission states the closed-form (1023/1024)^k..(1025/1024)^k integer envelope for every valid chain plus toward extremal steps and London iff, not a reachable-set interval characterization."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1012 checkGasLimit dead-parent taxonomy (closed)",
+      "relationship": "Parent below 4997 has no valid child. This submission assumes a step-valid chain and proves envelope and 5000 floor, not dead-parent classification."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #954 maxGasLimitAfter overflow threshold (closed)",
+      "relationship": "UInt64 overflow threshold. This submission is a Nat-level chain envelope with no UInt64 overflow content."
+    }
+  ],
+  "research_direction": "EL gas-limit adjustment chain envelope over pinned EthLib (Yellow Paper 4.4.4, EIP-1559)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://ethereum.github.io/yellowpaper/paper.pdf",
+        "title": "Ethereum: A Secure Decentralised Generalised Transaction Ledger (Yellow Paper)",
+        "relationship": "Section 4.4.4 gas-limit adjustment rule: child limit within parent +/- parent/1024 and at least 5000, the rule pinned checkGasLimit implements.",
+        "priority_evidence": "Track objective covers EthLib EL theorems exclusively over EthLib@7e6e4b91; checkGasLimit is the pinned EL gas-limit check.",
+        "authors": [
+          "Gavin Wood"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+        "title": "EIP-1559: Fee market change for ETH 1.0 chains",
+        "relationship": "London elasticity multiplier 2 doubling the gas limit at the London transition, the checkGasLimitAcross doubling case.",
+        "priority_evidence": "Pinned EthLib checkGasLimitAcross encodes exactly this London doubling; disclosed in claim.",
+        "authors": [
+          "Vitalik Buterin",
+          "Eric Conner",
+          "Rick Dudley",
+          "Matthew Slipper",
+          "Ian Norden",
+          "Abdelhamid Bakhta"
+        ]
+      }
+    ],
+    "discovery_basis": "Bricks rescan 2026-12-15: checkGasLimit 0, gasLimitToward 0, gas limit chain 0, envelope frontier 0 credited hits; GitHub search API rescan 2026-12-15 for checkGasLimit/gasLimitToward/gas limit open PRs and slug (0 hits) found only one-step interval, doubling-time, toward clamp/fixed-point and closed unmerged reachable-interval work, all distinguished in prior_art. Title/search-level screen cannot rule out overlapping bodies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gas-limit-chain-envelope-frontier.json",
+    "reproduce": "Local: pinned EthLib@7e6e4b91 closure (Base.Fork, Execution.Fees.BaseFee, Execution.Fees.GasLimit, Base.Uint64, Base.GasLimit) compiled serially, then ELAN_HOME=~/workspace/ethpq/.elan LEAN_PATH=<closure> lean --trust=0 proofs/ethlib-gas-limit-chain-envelope-frontier.lean exits 0 (Lean 4.36.0), axioms propext, Classical.choice, Quot.sound only via #print axioms Contribution.result in a scratch copy; static bundle validation OK, estimated statement 8740 bytes. Hosted: static preflight plus signed claim queues Policy v7 Lean verification."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x065C68ad5d9265A53d6C6F41588B9571AAF8dE35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the pinned EthLib gas-limit chain envelope bundle, wrote the Lean proof over checkGasLimit/checkGasLimitAcross/gasLimitToward, verified it locally with Lean 4.36.0 --trust=0 and axiom audit, ran the novelty screen, and prepared this submission with AI assistance."
+  },
+  "limitations": "Nat-level chain envelope over the pinned checkGasLimit / gasLimitToward definitions; does not model header validation order, builder bid checks, UInt64 overflow of maxGasLimitAfter, or base-fee response to the moving gas target. The envelope constants are the exact integer forms of the 1/1024 adjustment rule, not a doubling-time or reachable-set claim."
+}

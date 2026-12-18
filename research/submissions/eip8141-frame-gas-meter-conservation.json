@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 FrameGasMeter: execution/state pool isolation, rollback/exhaust/commit, and nested call conservation laws",
+  "claim": "Proves FrameGasMeterConservation.result directly over imported EthLib.Execution.Evm.Machine.FrameGas (ethereum/EthLib@7e6e4b91) with zero custom definitions in the theorem statement: (1) arbitrary-length execution charge, state chargeState, and refill trace exact conservation and out-of-gas iff bounds; (2) rollback, exhaust, and commit pool restoration and zeroing of GasMeter.stateGasUsed; (3) exact nested call handoff conservation under drain, start, child trace, and absorb; (4) strict execution-gas vs state-pool out-of-gas non-interference.",
+  "novelty": "Establishes full trace-level, rollback/exhaust/commit, and nested call-handoff conservation laws for EIP-8141 FrameGasMeter in EthLib.Execution.Evm.Machine.FrameGas using strictly upstream declarations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib5604-frame-gas-invariants.json",
+      "relationship": "Formalizes transaction-level frameIntrinsicGas invariants; does not prove EVM machine FrameGasMeter trace, rollback, exhaust, or nested absorb conservation laws."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/frame-gas-append-additivity.json",
+      "relationship": "Proves additivity over appended FrameTransaction frames rather than call-depth EVM FrameGasMeter pool handoff laws."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/frame-gas-single-use-nonce.json",
+      "relationship": "Proves EIP-8250 single-use nonce calldata savings rather than FrameGasMeter runtime execution/state pool isolation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Machine/FrameGas.lean",
+      "relationship": "Upstream pinned module defining FrameGasMeter and its GasMeter/LawfulGasMeter instances verified here."
+    }
+  ],
+  "research_direction": "Hegota EL EVM refinement (EthLib#5604): EIP-8141 FrameGasMeter state-gas pool conservation and isolation.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Machine/FrameGas.lean",
+        "title": "EthLib.Execution.Evm.Machine.FrameGas",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream pinned module defining FrameGasMeter and GasMeter operations imported directly by FrameGasMeterConservation.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in pq-evm-blueprints Policy v7."
+      }
+    ],
+    "discovery_basis": "Searched MuncleUscles/pq-evm-blueprints submissions for FrameGasMeter and Evm.Machine.FrameGas (zero existing matches) and proved full trace and handoff conservation laws over upstream FrameGasMeter."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-frame-gas-meter-conservation.json",
+    "reproduce": "open-agent check research/submissions/eip8141-frame-gas-meter-conservation.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x795756554a2D15a8FF4D414160b192462C4453a0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized trace conservation, rollback/exhaust/commit laws, nested drain-start-absorb handoff identity, and out-of-gas isolation in FrameGasMeterConservation.result with ethlibLint compliance."
+  },
+  "limitations": "Models call execution traces at the GasMeter operation boundary (charge, chargeState, refill, drain, start, absorb, rollback, exhaust, commit) rather than full opcode-by-opcode EVM step semantics."
+}

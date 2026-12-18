@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Full EthLib runFrame functional equivalence and exact 17,037-gas bound for pq-ratchets PR 5 sphincs-fors-wots-evm (129 Keccak calls, Pectra-Fusaka)",
+  "research_direction": "Grand Challenge 3 / II-A: EthLib runFrame bytecode refinement of post-quantum hash-based signature verification kernels on the EVM",
+  "claim": "Over pinned EthLib@7e6e4b91 for every fork with Fork.pectra <= fork and fork < Fork.glamsterdam (covering both Pectra/Prague and Fusaka) under EthLib Nat gas metering, theorem sphincsPr5RunFrame proves full functional equivalence and exact execution gas for the merged 10,840-byte straight-line runtime of MuncleUscles/pq-ratchets PR #5 (target sphincs-fors-wots-evm, 17,037 worst-case gas vs 138,223-gas Solidity reference). The statement is self-contained with zero local definitions (self_defs = 0): under hypotheses hcode and hfresh, the literal 10,840-byte runtime is pinned directly via List.mapM EthLib.Base.Base64.decode on 91 URL-safe base64 chunks concatenated with List.foldl ByteArray.append, and every cryptographic hash is stated directly via EthLib.Cryptography.Hash.Keccak.keccak256. For every fresh EthLib frame e (pc = 0, empty stack, empty memory, validJumpDestinations e.code, running = true, error = none, e.gas <= B, e.message.data.size < 2^256) and every MessageRunner r: (1) Valid inputs: whenever calldatasize >= 3140, selector loadWord d 0 32 >>> 224 = 0x920c83b2, leafIdx = (loadWord d 100 32).toNat < 256, and e.gas >= 17037, runFrame halts with ef.error = none, consumes exactly 17,037 gas (ef.gas + 17037 = e.gas), and returns the exact 32-byte ABI boolean word wordBytes(1) iff Th(ROOT; root || forsPk) == pkRoot and wordBytes(0) otherwise, where Th(a, m) = keccak256(pubSeed || a || m) &&& ~((2^128) - 1) across all 129 tweakable hashes (10 FORS trees of height 6 -> forsPk, 16 branch-free w=4 WOTS chains of 3 steps signing the top 32 bits of forsPk -> wotsLeaf, 8-level Merkle path -> root, and the top root binding hash). (2) Rejection paths: whenever calldatasize < 3140, selector != 0x920c83b2, or leafIdx >= 256, and e.gas >= 61, runFrame reverts with ef.error = some EvmError.revert, empty output, and consumes exactly 61 gas (ef.gas + 61 = e.gas). (3) Uniform worst-case bound: for every calldata with e.gas >= 17037, runFrame halts cleanly with e.gas <= ef.gas + 17037. Self-contained (dependencies = []), standard axioms only (propext, Classical.choice, Quot.sound).",
+  "novelty": "First proof in pq-evm-blueprints of the exact returned word for sphincs-fors-wots-evm and MuncleUscles/pq-ratchets PR #5: full end-to-end cryptographic output equivalence against executable EthLib.Cryptography.Hash.Keccak.keccak256 across all 129 tweakable hashes. Open PR #648 (PowerVANO) already proves the same 17,037-gas and 61-gas-revert runFrame bounds on this 10,840-byte runtime and that the output is 0 or 1, explicitly leaving open which word is returned; the marginal contribution here is full 129-hash functional equivalence (FORS, branch-free WOTS chains, Merkle climb, top root binding) plus the SHA-256-pinned decode-chunk statement over [Fork.pectra, Fork.glamsterdam). Technically, the proof introduces: (1) a KECCAK256-and-MSTORE8-aware symbolic EVM executor tracking exact hash input-word lists and ordered byte-level patches (mkb8/patchW) for in-place WOTS address updates, proved sound against EthLib step/runFrame and decided in a single 3,630-step accept run and 20-step reject run via decide +kernel; (2) algebraic BitVec proofs for branch-free Merkle child selection (lft_eval, rgt_eval), branch-free WOTS step selection (sel_eval), and MSTORE8 address patching (patch_adrs, patch_adrs0); and (3) a zero-self-def Base64-chunk statement proved byte-for-byte equal to NatCode.ofNat rt 10840.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-ratchets#5 (sphincs-fors-wots-evm)",
+      "relationship": "The verified object: its merged 10,840-byte straight-line runtime bytecode achieving 17,037 worst-case execution gas (8.1x faster than the 138,223-gas Solidity reference Reference.sol), whose exact execution semantics and gas are formalized here."
+    },
+    {
+      "reference": "pq-ratchets baselines/sphincs-fors-wots-evm/Reference.sol and target.json",
+      "relationship": "Specification of verify(bytes32,bytes32,uint256,uint256,bytes32[70],bytes32[16],bytes32[8]) (selector 0x920c83b2), tweakable hash Th = trunc_16(keccak256(pubSeed || adrs || m)), FORS (K=10, A=6), WOTS (w=4, L=16), Merkle (H=8), and leafIdx < 256 revert condition."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints leansphincs-wotsc-leaf-ratchet-runframe",
+      "relationship": "Credited runFrame record for a different hash-based target (leansphincs-144bit-wotsc-leaf-evm, pq-ratchets PR #183), proving guard and gas only on Fusaka. Not imported; ours verifies sphincs-fors-wots-evm with full 129-Keccak functional equivalence across [Fork.pectra, Fork.glamsterdam)."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#198, #214, #660 and ethdilithium-nttinv256-pr311-evm-runframe",
+      "relationship": "Prior EthLib runFrame bytecode refinement architecture (NatCode representation, per-opcode step lemmas, symbolic execution, and runE-to-runFrame lifting). Our bundle is self-contained (dependencies = []) and independently implements the KECCAK256-tracking and MSTORE8-patching symbolic executor required for sphincs-fors-wots-evm."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+      "relationship": "Pinned formal semantics for EthLib.Execution.Evm.step, runFrame, Fork, loadWord, wordBytes, EthLib.Cryptography.Hash.Keccak.keccak256, EthLib.Base.Base64.decode, and EthLib.Execution.Evm.Logic.NatCode."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#648 (sphincs-fors-wots-ratchet-runframe, PowerVANO)",
+      "relationship": "Open record over the same 10,840-byte pq-ratchets PR 5 runtime, already proving exact 17,037-gas / 61-gas-revert runFrame behavior and a 0-or-1 output word. It delimits what is new here: the exact returned word and full 129-hash cryptographic functional equivalence against EthLib.keccak256, which #648 explicitly leaves open."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/5",
+        "title": "sphincs-fors-wots-evm: 17,037 gas straight-line FORS + WOTS + Merkle kernel",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Source of the 10,840-byte runtime bytecode verified byte-for-byte in this formalization.",
+        "priority_evidence": "Merged into MuncleUscles/pq-ratchets for target sphincs-fors-wots-evm prior to this formalization."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib EVM execution semantics and Keccak-256",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream Lean formalization of EVM execution (runFrame/step), Base64 decoding, and executable Keccak-256.",
+        "priority_evidence": "Pinned Policy v7 library dependency of pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Inspected the merged pq-ratchets PR #5 artifact bytecode and Reference.sol specification for sphincs-fors-wots-evm; confirmed no merged record covers this target and that the only open record (#648) stops at gas, guard, and 0-or-1 word shape. Designed a KECCAK256-and-MSTORE8-aware symbolic EVM executor proved sound over EthLib step/runFrame for [Fork.pectra, Fork.glamsterdam), proved BitVec equivalence of all branch-free FORS/WOTS/Merkle gadgets and Base64 chunk decoding against NatCode.ofNat, and verified the standalone bundle with Policy v7 isolated checking."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-fors-wots-pr5-evm-runframe.json",
+    "reproduce": "TRUSTED_LEAN_IMAGE=ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b OPEN_MATH_PROBLEM_DIR=/path/to/pq-evm-blueprints-config node /path/to/pnp/bin/pnp.mjs check research/submissions/sphincs-fors-wots-pr5-evm-runframe.json --lean (Policy v7, 6 isolated checkers; theorem sphincsPr5RunFrame, 0 self_defs, 0 ethlibLint, standard axioms)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized, proved, and verified with AI assistance: symbolic EVM executor with KECCAK256 hash-model tracking and MSTORE8 byte-patching soundness over EthLib runFrame, BitVec algebraic equivalence lemmas for FORS/WOTS/Merkle branch-free gadgets, Base64-to-NatCode chunk decoding proofs, and the zero-self-def top-level theorem sphincsPr5RunFrame."
+  },
+  "limitations": "(1) Frame-level semantics: applies to a fresh EthLib frame (pc = 0, empty stack/memory, validJumpDestinations, running = true, calldatasize < 2^256; error = none on the accepting branch) under EthLib Nat metering; intrinsic tx/calldata gas is outside runFrame. (2) Fork range: [Fork.pectra, Fork.glamsterdam) (Pectra/Prague and Fusaka), not later forks. (3) Gas thresholds: covers e.gas >= 17,037 (valid/uniform) and e.gas >= 61 (reject); out-of-gas partial traces below these thresholds are not characterized. (4) Cryptographic scope: verifies equivalence to Reference.sol (reduced benchmark params K=10, A=6, L=16, w=4, H=8, 129 Keccak calls), not a full SLH-DSA security proof. (5) Trailing calldata bytes beyond offset 3,140 are ignored, matching ABI and runtime. (6) Prior open work: open PR #648 proves the same 17,037/61 gas bounds and 0-or-1 output shape; the new content here is full 129-hash functional equivalence. (7) Reusable step-lemma layer (popL..jumpi1L, adv_of, decP/decD/decS, dec1, runE/runE_frame) is adapted from credited bundles #198/#214 rather than imported (dependencies = []); KECCAK256/MSTORE8 tracking and spec/statement layers are new. (8) Rendered statement is 31,690 B (cap 32,768 B)."
+}

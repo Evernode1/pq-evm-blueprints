@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact Phase-0 CL epoch transition classification for EthLib (processEpoch below Altair)",
+  "claim": "For EthLib at the pinned revision, ClPhase0EpochTransitionExact.result classifies exactly the Phase-0 branch of processEpoch, the top-level CL epoch transition in EthLib/Consensus/Transition/StateTransition.lean (frontier: CL epoch transition; the adjacent epoch-boundary slot-advance proof classifies when the epoch transition fires and the Altair dispatch and explicitly excludes this branch's step order). For every preset, fork below Altair, config, signature checks and state, processEpoch is exactly ten stages in fixed order on successive states: processJustificationAndFinalization, processRewardsAndPenalties, processRegistryUpdates, processSlashings, processEth1DataReset, processEffectiveBalanceUpdates, processSlashingsReset, processRandaoMixesReset, processHistoricalRootsUpdate, and processParticipationRecordUpdates last. No inactivity, pending-balance, builder-payment, sync-committee, proposer-lookahead, PTC, aggregation-committee or preregistration stage runs in this branch, and the outcome is independent of the signature checks, which are never consulted. Success holds exactly when all ten stages succeed in that order, and failure holds exactly when it is the error of the first failing stage, with its TransitionError propagated unchanged.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query processEpoch processParticipationRecordUpdates processEth1DataReset) across the six track research artifacts and submissions and local proofs found 15 hits for processEpoch, 3 for processParticipationRecordUpdates and 3 for processEth1DataReset, all adjacent-disclosed: local epoch-boundary-slot-advance classifies epochIfLast/advanceSlot and the Altair dispatch and explicitly excludes Phase-0 processEpoch step order, which is exactly this surface; epoch-historical-update and slashings-epoch-transition classify single epoch stages; cl-epoch-step-dispatch classifies the export handler table, not this branch; the external epoch-updates-exact-replay and PQ processEpoch records cover individual updates or PQ-fork invariants, not the Phase-0 ten-stage order, signature-check independence, or its success/first-failure classification.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/StateTransition.lean",
+      "relationship": "Defines processEpoch and its Phase-0 branch at the pinned revision; the present result is its exact ten-stage classification."
+    }
+  ],
+  "research_direction": "EthLib CL epoch transition: Phase-0 processEpoch stage order, signature-check independence, first failure",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/StateTransition.lean",
+        "title": "EthLib CL epoch transition definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines processEpoch, processEpochAltair and the epoch stages at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cl-phase0-epoch-transition-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/cl-phase0-epoch-transition-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact Phase-0 processEpoch classification for EthLib: the ten-stage order on successive states, absence of the Altair-and-later stages in this branch, independence from the signature checks, and exact success and first-failure characterizations, with anti-duplicate search across track credited records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned Phase-0 processEpoch branch only: it does not classify the internals of any of the ten stages, the Altair-and-later processEpochAltair stage order, when epochIfLast fires it, or validity under any external consensus specification."
+}

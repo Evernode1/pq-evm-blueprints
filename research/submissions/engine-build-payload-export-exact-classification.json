@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib Engine API build-payload export",
+  "claim": "For EthLib at the pinned revision, EngineBuildPayloadExportExact.result classifies the top-level Engine API C export eth_engine_build_payload (buildPayloadOf in EthLib/Engine/Exports/BuildPayload.lean), the entry that builds a payload on a chain holding the parent from forkchoice attributes, builder choices (fee recipient, extra data, target gas limit) and payload-form transactions. Gates in order: a chain decode error propagates unchanged; a method that is not a forkchoiceUpdated version is refused at code 0 naming it; attributes that do not decode at that version keep their Engine error code with message 'engine error: ' plus the error repr. A build failure keeps the held error's code: an attributes error as that Engine error shape, a transaction error with message '<code>: ' plus its reasonMessage, and a block error with its block-export message. A post-state accounts failure keeps its state error code and repr. Failure at any encoding step - body items of the built block, encoding that block, or encoding the accounts item - is refused at code 0 with 'result: ' plus the repr of the block error (the encoding constructor for the latter two); otherwise success is exactly the encoded block, the encoded accounts, the built requests and the block value. At the Python boundary buildPayloadExport is pyExport of buildPayloadOf, so non-tuple arguments are refused at code 0. This is the export layer only; the dispatched-to chain and attribute decoders, payload build and encoders are not restated.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query buildPayloadOf buildPayloadExport reasonMessage BuildError payloadAttributesOfVersion buildPayloadOnChain accountsItem bodyItems forkchoiceUpdatedVersion blockErrorMessage) across the six track research artifacts and submissions and local proofs found 0 hits for buildPayloadOf, buildPayloadExport and reasonMessage. Adjacent hits are only for dispatched-to internals: BuildError (engine-node), payloadAttributesOfVersion (engine-node, engine-payload-attributes), buildPayloadOnChain (engine-node, execution-payload-building), accountsItem (el-state-transition-export), bodyItems (five block/RPC results), forkchoiceUpdatedVersion (engine-error-object-params-rewrite, engine-node-call-export) and blockErrorMessage (el-state-transition-export, execution-error-exports); none classifies this export entry, its gate order, its error-code/message shapes or its success tuple.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Engine/Exports/BuildPayload.lean",
+      "relationship": "Defines the ExportError BuildError instance, buildPayloadOf and buildPayloadExport at the pinned revision; the present result is their exact export-layer classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib Engine API: top-level build-payload export, chain/method/attribute gates, build and accounts error shapes, encoding refusals, success tuple",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Engine/Exports/BuildPayload.lean",
+        "title": "EthLib Engine API build-payload export definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the Engine API build-payload C export entry at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/engine-build-payload-export-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/engine-build-payload-export-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact Engine API build-payload export classification for EthLib, including chain-error propagation, the code-0 unknown-method refusal, Engine-error shape for attribute decoding, the three build-failure code/message shapes (attributes, transaction, block), state-error shape for the post-state accounts, code-0 result refusals at each of the three encoding steps, the exact success tuple of encoded block, encoded accounts, requests and block value, and the pyExport non-tuple refusal.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned export layer only: it does not classify chain decoding, payload-attribute decoding at a version, the payload build on chain, the accounts item construction, body-items or RLP encoding internals, or which methods forkchoiceUpdatedVersion accepts, beyond their positions, error propagation and shapes in this entry."
+}

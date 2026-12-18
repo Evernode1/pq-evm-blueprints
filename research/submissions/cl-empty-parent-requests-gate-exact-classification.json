@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact empty-parent requests gate classification for EthLib (processParentExecutionPayload empty branch)",
+  "claim": "For EthLib at the pinned revision, ClEmptyParentRequestsGateExact.result classifies exactly the empty-parent branch of processParentExecutionPayload, the top-level CL parent-payload transition step of EIP-7732 in EthLib/Consensus/Transition/ParentPayload.lean (frontier: CL block transition from Gloas on, where a block whose bid does not build on the parent bid block hash has an empty parent and must carry no parent execution request). For every preset, fork from Glamsterdam on, config, signature checks, state and block body in that branch, the step is exactly: success with the state unchanged when the carried parent requests are empty, and otherwise failure with exactly the parentRequestsNotEmpty error carrying the exact total request count. The emptiness test and the count agree exactly: ExecutionRequests.isEmpty holds exactly when ExecutionRequests.count is zero, exactly when the deposit, withdrawal, consolidation, builder-deposit and builder-exit lists are all empty and the Heze PQ-registration count and the PQ preregistration/voluntary-exit count are both zero, so no request type can hide from the gate.",
+  "novelty": "Anti-duplicate search on 2026-12-15 (novelty_index.py query ExecutionRequests.count ExecutionRequests.isEmpty ExecutionRequests.pqCount ExecutionRequests.pqOnlyCount parentRequestsNotEmpty processParentExecutionPayload ClEmptyParentRequestsGateExact cl-empty-parent-requests-gate) across the six track research artifacts and submissions and local proofs found, before this proof, 0 hits for ExecutionRequests.count, ExecutionRequests.isEmpty, ExecutionRequests.pqCount, parentRequestsNotEmpty, the namespace and the slug, 1 hit for ExecutionRequests.pqOnlyCount (external pq-only-counts-normal-form, the checkPqOnlyCounts limit gate inside applyParentExecutionPayload, not the empty-parent gate or the isEmpty/count equivalence), and 15 hits for processParentExecutionPayload, all adjacent-disclosed: local cl-pre-operations uses the step as one stage of the pre-operations chain and local parent-requests classifies the full-parent request order and payment settlement, neither stating the empty-branch success/failure classification; external parent-payload records cover the pre-fork PQ root form, availability reads after a successful step, honest-block requests and boundary registrations, not the empty-parent gate with its exact count-carrying error or the isEmpty/count/all-lists-empty equivalence.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/ParentPayload.lean",
+      "relationship": "Defines processParentExecutionPayload, ExecutionRequests.isEmpty, ExecutionRequests.count, pqCount and pqOnlyCount at the pinned revision; the present result is the exact classification of its empty-parent branch and the emptiness/count equivalence."
+    }
+  ],
+  "research_direction": "EthLib CL parent-payload transition: EIP-7732 empty-parent gate, parentRequestsNotEmpty exact count, isEmpty/count equivalence over all request types",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/ParentPayload.lean",
+        "title": "EthLib CL parent-payload transition definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines processParentExecutionPayload and the execution-request emptiness and count functions at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cl-empty-parent-requests-gate-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/cl-empty-parent-requests-gate-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact empty-parent gate classification for EthLib: success with unchanged state exactly for empty carried parent requests, failure exactly parentRequestsNotEmpty of the exact total count, and the isEmpty/count/all-counted-lists-empty equivalence covering deposits, withdrawals, consolidations, builder deposits and exits, Heze PQ registrations and PQ preregistrations/voluntary exits, with anti-duplicate search across track credited records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned empty-parent branch only: it does not classify the full-parent branch (parent requests root check including the Heze/PQ pre-fork forms, builder payment settlement, or application of the requests), the internals of any request type, or validity under any external consensus specification. The PQ-registration and PQ-only counts enter as the pinned fork-gated counts; their per-list limit checks are not classified here."
+}

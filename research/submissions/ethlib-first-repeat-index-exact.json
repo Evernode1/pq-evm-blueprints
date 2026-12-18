@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib firstRepeatIndex first-repeat laws",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91, Contribution.result characterises EthLib.Base.firstRepeatIndex, with zero custom definitions in the statement and dependencies []. It is none exactly for duplicate-free lists, and some i exactly when i is inside the list, an earlier place holds the same element, and the prefix before i is duplicate free. Hence i is never zero, the scan of that prefix and of every shorter prefix finds no repeat, and a repeat exists exactly for lists with a duplicate. Empty and singleton lists have no repeat, a doubled head repeats at place one, and after a duplicate-free prefix disjoint from the rest, the first repeat of the append is the first repeat of the rest shifted by the prefix length.",
+  "novelty": "Duplicate check 2026-12-14: GitHub search in MuncleUscles/pq-evm-blueprints PRs returned 0 hits for firstRepeatIndex. The pinned EthLib proof module states a find? form and the none-iff-duplicate-free law; it does not state the some-i characterisation by an earlier equal element with duplicate-free prefix, the nonzero and prefix-scan laws, the repeat-exists characterisation, the doubled-head case, or the disjoint-append shift law proved here over the real EthLib definition.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Base/List.lean",
+      "relationship": "Pinned first-repeat place function firstRepeatIndex."
+    }
+  ],
+  "research_direction": "Upstream-ready EthLib base theorems: exact first-repeat detection laws.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/List.lean",
+        "title": "Exact EthLib firstRepeatIndex first-repeat laws",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned first-repeat place function firstRepeatIndex.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c on the EthLib pq branch, as recorded in the track Policy v7 stack."
+      }
+    ],
+    "discovery_basis": "Duplicate check 2026-12-14: GitHub search in MuncleUscles/pq-evm-blueprints PRs returned 0 hits for firstRepeatIndex. The pinned EthLib proof module states a find? form and the none-iff-duplicate-free law; it does not state the some-i characterisation by an earlier equal element with duplicate-free prefix, the nonzero and prefix-scan laws, the repeat-exists characterisation, the doubled-head case, or the disjoint-append shift law proved here over the real EthLib definition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-first-repeat-index-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-first-repeat-index-exact.json --lean with the pinned Policy v7 verifier (Lean 4.36.0)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3832bDFE36f6d87Aa03E2FeCe80F68a2B9F12d88",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the uncovered target from the duplicate search, stated it over the real EthLib definitions, and wrote the Lean proof and this record. AI-assisted (Muse Spark via Muse harness, directed by the wallet owner).",
+    "agent": {
+      "model": "claude-sonnet-5.5",
+      "harness": "muse"
+    }
+  },
+  "limitations": "First repeat only: later repeats and the repeated element itself are outside the statement."
+}

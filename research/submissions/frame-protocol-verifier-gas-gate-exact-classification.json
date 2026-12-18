@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EIP-8141 protocol verifier gas tariff and gas-gate classification for EthLib",
+  "claim": "For EthLib at the pinned revision, FrameProtocolVerifierGasExact.result classifies the gas tariff and gas gate of the three EIP-8141 protocol verifiers exactly (frontier: EVM verifier refinement and frame gas/fee conservation, because a proof frame proves its claim only when its gas covers the native verifier tariff, so the exact price of each scheme and the underfunded-false gate decide what a frame must pay to authenticate; not the signature-acceptance specs, scheme separation, hasClaim soundness or proof-frame execution covered elsewhere). The secp256k1, P-256 and leanSPHINCS tariffs are exactly 3000, 6900 and 13200 in strictly increasing order. protocolVerifierGas returns exactly those prices at the three verifier addresses, is none exactly at addresses distinct from all three, and is some exactly on protocolVerifierAddresses. With gas at or above the tariff, proveWithProtocolVerifier dispatches exactly to secp256k1Verifier, p256Verifier or leanSphincsVerifier respectively; with gas below the tariff it is false for every key, message and proof; at any non-verifier address it is false at every gas. Success is monotone in the gas supplied, and any success implies a tariff exists for that address at or below the gas supplied. A leanSPHINCS proof whose size differs from LEANSPHINCS_SIGNATURE_LENGTH is always rejected by leanSphincsVerifier.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py update, then query protocolVerifierGas proveWithProtocolVerifier isProtocolVerifier protocolVerifierAddresses SECP256K1_VERIFIER_GAS P256_VERIFIER_GAS LEANSPHINCS_VERIFIER_GAS leanSphincsVerifier secp256k1Verifier) across the six track research artifacts and submissions and local proofs: protocolVerifierGas has only 5 hits and each tariff constant 5-12, all inside larger hasClaim-soundness, scheme-separation, P-256/secp256k1 signature-spec, leanSPHINCS floor-capacity or protocol-proofs results; proveWithProtocolVerifier has 24 hits of the same adjacent kind. No local proof uses protocolVerifierGas or proveWithProtocolVerifier. None states the exact tariff/gate classification proved here (exact 3000/6900/13200 prices in order, none exactly off the three addresses and some exactly on protocolVerifierAddresses, funded dispatch equations, underfunded-false at each tariff, non-verifier false, gas monotonicity, success implying a tariff at or below the gas, and the leanSPHINCS proof-size rejection). Adjacent local frame-gas-meter-pool-separation and frame-receipt-unroll-gas classify the live meter and settled receipts, disjoint surfaces.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Evm/ProtocolVerifiers.lean",
+      "relationship": "Evm/ProtocolVerifiers.lean defines the three verifier tariffs, protocolVerifierAddresses, protocolVerifierGas, the three scheme checks and proveWithProtocolVerifier at the pinned revision (verifier addresses in Execution/FrameTransactions/Types.lean); proof frames evaluate this native check, and the present result is the exact classification of its tariff and gas gate, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib EIP-8141 protocol verifiers: exact gas tariff, funded dispatch and underfunded gas gate",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/ProtocolVerifiers.lean",
+        "title": "EthLib EIP-8141 protocol verifier definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the verifier tariffs, protocolVerifierGas and proveWithProtocolVerifier at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-protocol-verifier-gas-gate-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/frame-protocol-verifier-gas-gate-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact EIP-8141 protocol verifier gas tariff and gas-gate classification for EthLib: exact 3000/6900/13200 tariffs in increasing order, protocolVerifierGas exact at the three addresses with none exactly off them and some exactly on protocolVerifierAddresses, funded dispatch to each scheme check, underfunded and non-verifier falsity, monotonicity in gas supplied, success implying a tariff at or below that gas, and leanSPHINCS wrong-size proof rejection.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned tariff table and gas gate only: it does not classify which signatures secp256k1Verifier or p256Verifier accept, the leanSPHINCS check supplied by the block environment beyond its proof-size gate, fork gating in isProtocolVerifier, hasClaim, or how executeFrame charges a proof frame."
+}

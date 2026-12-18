@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib CL RANDAO reveal transition (processRandao)",
+  "claim": "For EthLib at the pinned revision, ProcessRandaoTransitionExact.result classifies exactly processRandao, the RANDAO stage of the top-level CL block transition (stateBeforeOperations inside processBlock/processBlockAltair; frontier: CL block transition, whose adjacent pre-operations proof treats this stage as opaque). In fixed order it runs: proposer index of the slot, that validator, randaoRevealValid for it, the current-epoch mix, and writing the revealed mix back at the current epoch of the circular mixes buffer. Success is exactly all five stages succeeding in order with a valid reveal, and the output state then differs from the input only in randaoMixes, set to the written buffer. Failure is exactly the first failing stage: a well-formed but invalid reveal fails with exactly invalidRandaoReveal carrying the proposer index and current epoch, and every other stage error is propagated unchanged.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query processRandao randaoRevealValid mixReveal) across the six track research artifacts and submissions and local proofs found processRandao 8 hits, all adjacent and disjoint: local cl-pre-operations-transition-exact-classification treats processRandao as an opaque stage and explicitly excludes its internals; pq-evm-blueprints ethlib-randao-replay-involution proves a replay involution, pq-vrf-reveal-binding binds randaoRevealValid, verified-ethereum eip8530-randao-vrf-unique proves VRF uniqueness, and honest-block-parent-requests-pq / pq-activation-exit-order-across-pq / pq-consolidation-queue-ordered-across-pq use it inside wider constructions. None classifies processRandao success, exact output state, or first failure with the invalidRandaoReveal error; that excluded stage internals surface is exactly the present result.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/Block.lean",
+      "relationship": "Defines processRandao (with randaoRevealValid and BeaconBlockBody.mixReveal) at the pinned revision; the present result is its exact success, output-state and first-failure classification, proved from the definition."
+    }
+  ],
+  "research_direction": "EthLib CL block transition: processRandao RANDAO stage, proposer/reveal/mix/write-back order, invalidRandaoReveal first failure",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Block.lean",
+        "title": "EthLib CL RANDAO transition definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines processRandao, the RANDAO stage of processBlock via stateBeforeOperations, at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/process-randao-transition-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/process-randao-transition-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact processRandao classification for EthLib: success exactly when proposer index, validator, reveal validity, current-epoch mix and circular write-back succeed in order, with output state equal to the input except randaoMixes replaced by the written buffer; and failure exactly at the first failing stage, with a well-formed invalid reveal yielding precisely invalidRandaoReveal of the proposer index and current epoch and all other stage TransitionErrors propagated unchanged.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned processRandao stage dispatch only: randaoRevealValid (BLS epoch signature before PQ, VRF slot reveal from PQ), the proposer/validator/mix accessors, mixReveal and the circular write-back are treated as stages, so their internals, replay behaviour and VRF uniqueness are not classified here, nor are the other pre-operations stages or processOperations."
+}

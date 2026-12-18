@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib unslashed participating indices: first-error order, first failing read and value of getUnslashedParticipatingIndices",
+  "claim": "Theorem `UnslashedParticipatingExact.result` (imports EthLib.Consensus.Proofs.Participation; no dependencies; no definitions of this bundle in its statement) over ethereum/EthLib@102cfcdc (pq), for every preset, fork from Altair on, state, flag index and epoch. Let part be the participation flags the state keeps for the epoch (current flags if the epoch is the current one, else previous) and active the validators active in the epoch, in registry order. (1) An epoch other than the previous and the current one fails first, with epochNotRecent(epoch, previous, current). (2) Otherwise, an active registry position of 2^64 or more fails with an arith overflow. (3) Otherwise the result fails with e exactly when active = pre ++ index :: post with every validator of pre having a flag entry (index below part.size) and flagIndex < 8, and either index has no entry (part.size <= index) and e = indexOutOfRange index, or index has an entry, flagIndex >= 8 and e = flagIndexOutOfRange flagIndex: the first failing read of the active validators, in registry order, decides the error, and no other error, in particular no registry read error, can arise. (4) In the same case, when every active validator has an entry and flagIndex < 8 or no validator is active, the result is exactly the active validators, in registry order, whose flag is set in their entry and who are not slashed. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The accessor feeds Altair justification, rewards and inactivity, but credited records use it only through its definition or under sufficient conditions: #802 (ethlib-signers-boundary-exit-defect) starts from its definition and assumes a successful read, #652 (pq-migration-quorum-intersection) assumes getUnslashedParticipatingIndices = ok voters, and #659 (beacon-inactivity-score-excursions) reads it through toOption.getD [], treating any error as no participants. EthLib@102cfcdc proves only that it succeeds when the registry is within its limit and every flag list has one entry per validator (getUnslashedParticipatingIndices_exists_ok), and a membership consequence of success (mem_getUnslashedParticipatingIndices). Its flag-index check (8 <= flagIndex fails with flagIndexOutOfRange after the flag read) comes with two sufficient-condition lemmas: getUnslashedParticipatingIndices_eq_error_of_eight_le (that error, given the registry limit, matched flag lists and a nonempty active set) and _eq_nil_of_eight_le (a success is then empty). It states no exact error condition, no error order and no value formula. The new content is the complete first-error order (recency, then active-position overflow, then the first active validator whose read fails, on a missing flag entry or on the flag index) with exact payloads, the proof that the registry read inside it never fails, and the exact filtered value. Open PRs searched ('getUnslashedParticipatingIndices', 'unslashed participating', 'participating indices', 'epochNotRecent', 'participation flags'): #1915 classifies participation flag rotation and inactivity updates, #1733 the justification surface, #1446 flag bits, #1098/#1631 flag earning; none characterizes this accessor.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Participation.lean",
+      "relationship": "Definition of getUnslashedParticipatingIndices and hasFlag, the function characterized here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Participation.lean",
+      "relationship": "mem_getUnslashedParticipatingIndices gives membership facts of a successful read, and getUnslashedParticipatingIndices_eq_nil_of_eight_le its emptiness at a flag index of 8 or more; no error or value law."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Totality/Justification.lean",
+      "relationship": "getUnslashedParticipatingIndices_exists_ok gives success under the registry limit and matched flag lists, and getUnslashedParticipatingIndices_eq_error_of_eight_le the flag-index error under the same bounds and a nonempty active set; sufficient conditions this result makes exact."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Accessors.lean",
+      "relationship": "getActiveValidatorIndicesChecked_eq_ok_iff, _eq_error and lt_size_of_mem_getActiveValidatorIndices are used for the overflow step and the registry read."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/802",
+      "relationship": "Credited signer-boundary result that starts from this accessor's definition and assumes it succeeds."
+    }
+  ],
+  "research_direction": "Exact success, error and regime taxonomies for EthLib consensus accessors",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "title": "EthLib participation accessors (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Participation.lean",
+        "relationship": "getUnslashedParticipatingIndices, the definition this result is stated over.",
+        "priority_evidence": "Track-pinned EthLib at 102cfcdc (CC0-1.0); definition file read for this submission."
+      },
+      {
+        "title": "EthLib justification totality proofs (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Totality/Justification.lean",
+        "relationship": "The sufficient success condition getUnslashedParticipatingIndices_exists_ok, which leaves errors and value unstated.",
+        "priority_evidence": "Track-pinned EthLib at 102cfcdc (CC0-1.0); proof file read for this submission."
+      }
+    ],
+    "discovery_basis": "Searched the 549 credited submissions and artifacts on research for getUnslashedParticipatingIndices (1 submission, 3 artifacts, all assuming success) and open PRs with five phrasings; read the definition and every lemma about it in the pinned EthLib. Search limited to the six track repositories and EthLib@102cfcdc."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/unslashed-participating-exact.json",
+    "reproduce": "pnp check research/submissions/unslashed-participating-exact.json --lean (Policy v7, Wave 2). Local: scripts/verify_full_lean.py at 49f86aba with the ad058a60 image (EthLib@102cfcdc) and the intake probe passes (production_verified, axioms propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent stated and proved the first-error order, the first-missing-entry law and the value, and machine-checked the bundle with the official verifier. EthLib definitions and lemmas come unchanged from ethereum/EthLib@102cfcdc (CC0-1.0)."
+  },
+  "limitations": "(1) From Altair only, where the accessor exists. Flag indices of 8 or more are characterized (they fail as soon as an active validator with an entry is read), not assumed away. (2) The conditions are stated for arbitrary states, including flag lists shorter than the registry and active positions of 2^64 or more that a valid chain does not reach; they are characterized rather than assumed away. (3) The value is stated with Array.getD and Option.any over the registry; no claim about which validators earn flags, or about rewards, justification or inactivity computed from the result. (4) No claim about later EthLib revisions."
+}

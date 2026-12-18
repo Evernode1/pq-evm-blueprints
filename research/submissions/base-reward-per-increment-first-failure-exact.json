@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact first-failure classification of EthLib getBaseRewardPerIncrement: overflow masks zero-total division",
+  "claim": "Over pinned EthLib@7e6e4b91, for every preset and every total active balance, with 0 hypotheses, getBaseRewardPerIncrement has an exact three-way first-failure classification: (1) it succeeds with reward r iff EFFECTIVE_BALANCE_INCREMENT * BASE_REWARD_FACTOR fits in 64 bits, the total is nonzero, and r is that product divided by the integer square root of the total, rounded down; (2) it fails with arith overflow iff the scaled factor reaches 2^64; (3) it fails with arith divisionByZero iff the scaled factor fits and the total is zero. The checked multiplication runs first, so overflow masks the zero-total division.",
+  "novelty": "New mechanism: the exact error-precedence taxonomy of the pinned EthLib getBaseRewardPerIncrement itself, for every preset and total with no hypotheses. The non-obvious content is precedence: a preset whose scaled factor overflows reports overflow even at zero total, never division by zero, and each outcome is a two-way iff, not a one-way value equation. Upstream EthLib proves only the one-way value equation from a successful call; no success iff, error taxonomy, or precedence is stated there. Not a census, parameter variant, or readout combination.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints pr-1086 (closed, mainnet-only per-increment isqrt interval)",
+      "relationship": "Mainnet preset only, died intake-trivial with a 20864B statement; states no general-preset first-failure taxonomy and no overflow-masks-division precedence. This submission is every preset and total, 0 hypotheses, three iff parts, small root."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints pr-2117 (open, mainnet per-epoch base reward census)",
+      "relationship": "Concrete census of amounts at mainnet parameters (2862 Gwei at 32M ETH). This submission is a general preset/total exact classification of getBaseRewardPerIncrement outcomes, not concrete amounts."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints pr-3082 (closed, zero-increment defect in getBaseReward)",
+      "relationship": "Altair increment-count defect in the different function getBaseReward. This submission classifies getBaseRewardPerIncrement success/overflow/divisionByZero exactly and asserts no defect."
+    },
+    {
+      "reference": "EthLib@7e6e4b91 upstream toNat_getBaseRewardPerIncrement (Proofs/Transition/RewardDeltas)",
+      "relationship": "One-way value equation assuming a successful call. The success iff, both error iffs, and overflow-before-division precedence here are not stated upstream."
+    }
+  ],
+  "research_direction": "EthLib consensus rewards refinement: exact first-failure frontier of the pinned getBaseRewardPerIncrement checked computation.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup 2026-12-16: research-branch ledger 625 slugs, no base-reward/per-increment slug; bricks index 585 blueprints bricks, base reward/getBaseRewardPerIncrement/per-increment 0 hits; GitHub PR title search over 3502 PRs hits only pr-1086 closed, pr-2117 open census, pr-3082 closed different function, all disclosed in prior_art; rechecked 2026-12-16 before signing, still only pr-1086 for getBaseRewardPerIncrement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/base-reward-per-increment-first-failure-exact.json",
+    "reproduce": "Run pnp check research/submissions/base-reward-per-increment-first-failure-exact.json for static diagnostics; hosted Lean verification runs after the signed claim is submitted. Locally verified Lean 4.36.0 against pinned EthLib@7e6e4b91: lean --trust=0 exit 0, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x75DF70d06e0709BFB501Ff7a6fCEB0eC91Ac4fc4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the pinned EthLib getBaseRewardPerIncrement small function, designed the three-iff first-failure classification with overflow precedence, checked novelty against pr-1086/pr-2117/pr-3082 and the upstream one-way lemma, and formalized in Lean with AI assistance. No third-party code beyond pinned declarations referenced.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Exact outcome classification of the pinned EthLib getBaseRewardPerIncrement only: it does not assert epoch reward-delta correctness, validator balance updates, or that any concrete preset is deployed. The Altair getBaseReward increment defect and mainnet concrete amounts are prior work disclosed in prior_art."
+}

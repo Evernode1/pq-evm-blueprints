@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of the EthLib forkchoice fast-confirmation restart confirmed root",
+  "claim": "For EthLib at the pinned revision, ForkchoiceRestartConfirmedRootExact.result classifies exactly the fast-confirmation restart recovery of the CL fork choice: Store.blockShouldBeFinalized and Store.getRestartResilientConfirmedRoot (frontier: which root a node may treat as confirmed/safe after a restart, not a helper). The finality-due test fails first on an unknown block, then in order on the checked slot-plus-SLOTS_PER_EPOCH, minus-one, next-checkpoint-epoch-plus-two and epoch-start-slot arithmetic (each as ForkChoiceError.arith), then on the current-slot lookup; on success, with s the block slot, it returns decide(u <= current slot) where u is the start slot of epoch computeEpochAtSlot(s + SLOTS_PER_EPOCH - 1) + 2, i.e. the block is due for finality exactly from two epochs after its next checkpoint epoch. The restart decision errors first on the unknown pre-restart block, then on the unknown current confirmed block. It keeps the current confirmed root when the pre-restart block's slot is at most the confirmed block's slot; otherwise a finality-due error propagates, a due pre-restart block keeps the current confirmed root, an ancestor-check error (pending nodes of head and pre-restart root) propagates next, a pre-restart block off the head chain keeps the current confirmed root, and only a newer, not-yet-due, on-head-chain pre-restart block is adopted. Hence any successful restart decision returns either the current confirmed root or the pre-restart root, never a third root. No claim is made that either root is in fact safe or finalized under the fast-confirmation assumptions; this pins the pinned decision procedure and its failure order.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py update, 4881 records, then query) found blockShouldBeFinalized 0 hits and getRestartResilientConfirmedRoot 0 hits across the six track research artifacts/submissions and local proofs. Adjacent local forkchoice-fast-confirmation-exact-classification covers the safety threshold, one-confirmed criterion and justification predictions, and forkchoice-fast-confirmation-store-exact-classification covers onFastConfirmation, getLatestConfirmed and the descendant walk; neither covers the finality-due test or the restart decision classified here.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/ForkChoice/FastConfirmation.lean",
+      "relationship": "Defines Store.blockShouldBeFinalized and Store.getRestartResilientConfirmedRoot at the pinned revision; the present result is their exact classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib CL forkchoice fast confirmation restart recovery: finality-due test and restart-resilient confirmed root",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/ForkChoice/FastConfirmation.lean",
+        "title": "EthLib forkchoice fast confirmation definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines blockShouldBeFinalized and getRestartResilientConfirmedRoot at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/forkchoice-restart-confirmed-root-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/forkchoice-restart-confirmed-root-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact fast-confirmation restart-recovery classification for EthLib: the finality-due first-failure chain and its two-epochs-after-next-checkpoint success test, the restart decision's unknown-block error order, slot/finality-due/head-ancestry keep-versus-adopt branches with error propagation, and the invariant that success returns only the current confirmed or pre-restart root, with anti-duplicate search across track records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned restart-recovery definitions only; it does not prove fast-confirmation safety or liveness, that the pre-restart or confirmed root is actually finalized, store well-formedness, or the internals of block lookup, checked arithmetic, current-slot and ancestor computations beyond their stated positions."
+}

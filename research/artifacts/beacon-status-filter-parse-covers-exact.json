@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Consensus.BeaconApi.Registries"
+  ],
+  "source": "namespace Contribution\n\nopen EthLib.Consensus.BeaconApi\n\n/-- Exact Beacon API validator-status filter frontier over EthLib@7e6e4b91.\nParsing a status name or a group name returns exactly that status or\ngroup, with status names taking precedence in the search; a name covers\na status exactly when it is that status or the group of that status; and\na filter passes a status exactly when it is empty or one of its names\ncovers the status. -/\ntheorem result :\n    (∀ s : ValidatorStatus, StatusName.parse s.name = .ok (.status s)) ∧\n    (∀ g : CoarseStatus, StatusName.parse g.name = .ok (.group g)) ∧\n    (∀ (n : StatusName) (a : ValidatorStatus), n.covers a = true ↔\n      n = .status a ∨ ∃ g, n = .group g ∧ a.coarse = g) ∧\n    (∀ (f : StatusFilter) (a : ValidatorStatus), f.passes a = true ↔\n      f = [] ∨ ∃ n ∈ f, n.covers a = true) := by\n  refine ⟨fun s => by cases s <;> rfl, fun g => by cases g <;> rfl, ?_, ?_⟩\n  · intro n a\n    cases n with\n    | status named => simp [StatusName.covers]\n    | group named => simp [StatusName.covers]\n  · intro f a\n    cases f with\n    | nil => simp [StatusFilter.passes]\n    | cons n f => simp [StatusFilter.passes]\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

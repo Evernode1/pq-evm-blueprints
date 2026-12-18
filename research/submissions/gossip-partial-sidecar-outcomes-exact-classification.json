@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of the EthLib gossip partial data-column sidecar check stages",
+  "claim": "For EthLib at the pinned revision, GossipPartialSidecarOutcomesExact.result classifies exactly, in fixed order, the three check stages inside the Fulu partial data-column sidecar gossip-validation entry validatePartialDataColumnSidecar (the counts stage also reused from Gloas): partialCountsOutcome, partialHeaderOutcome and partialCellsOutcome, the DA gossip admission surface for partial columns. Counts reject a semantically empty message (no header and no set bitmap bit), then a cell count and then a proof count differing from the set-bit count, with the exact reasons, and accept when all three conditions hold. The header stage first rejects a header differing from the one recorded for the group root, propagates a block-header hash error as ForkChoiceError.ssz, rejects a hash differing from the group root, empty kzg_commitments, and more commitments than the blob limit of the header slot's epoch; otherwise it is exactly validateSidecarHeader on the signed header with the commitments inclusion proof (rejectUnless verifyPartialDataColumnHeaderInclusionProof, reason \"invalid header inclusion proof\") as its data-proof callback. The cells stage ignores cells whose corresponding header has not been seen, propagates a future-slot error, ignores a future corresponding header, propagates a finalized-slot computation error as ForkChoiceError.arith, ignores a header not above the latest finalized slot, rejects a bitmap length differing from the recorded header's commitment count and failing cell KZG proofs, and accepts when the recorded header is neither future nor finalized, the lengths match and the KZG proofs verify. No claim is made about the internals of validateSidecarHeader, the KZG/inclusion verifiers, or recording a valid header, which the entry itself does.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py update, 4881 records; query partialHeaderOutcome partialCountsOutcome partialCellsOutcome) found 0 hits for each across the six track research artifacts/submissions and local proofs. Adjacent local gossip-partial-message-loop-exact-classification classifies the partial-message loop treating validatePartialDataColumnSidecar/validateGloasPartialDataColumnSidecar as opaque outcomes, partial-data-column-sidecar-exact-classification covers the container shapes and KZG/inclusion verifiers, and gossip-data-column-sidecar-validation-exact-classification covers full (non-partial) column sidecars; none expands the counts/header/cells stage order, exact ignore/reject reasons, error propagation, blob-limit gate or inclusion-proof callback classified here.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Gossip/Sidecar.lean",
+      "relationship": "Defines partialCountsOutcome, partialHeaderOutcome, partialCellsOutcome and validatePartialDataColumnSidecar at the pinned revision; the present result is their exact stage classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib gossip DA partial data-column sidecar validation stages: counts, recorded-header/blob-limit/inclusion delegation, cells future/finalized/bitmap/KZG ou...",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Gossip/Sidecar.lean",
+        "title": "EthLib gossip sidecar validation definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the partial data-column sidecar counts, header and cells check stages at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossip-partial-sidecar-outcomes-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/gossip-partial-sidecar-outcomes-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact gossip partial data-column sidecar stage classification for EthLib: semantically-empty/cell/proof count rejects and accept, recorded-header mismatch before hashing, ssz error propagation, group-root mismatch, empty and over-blob-limit commitments, delegation to validateSidecarHeader with the inclusion proof as data-proof callback, and cells unseen/future/finalized ignores with arith/future error propagation, bitmap-length and KZG rejects and accept, with anti-duplicate search across track records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned partialCountsOutcome/partialHeaderOutcome/partialCellsOutcome definitions only; it does not prove validateSidecarHeader internals, KZG or inclusion-proof soundness, header recording in validatePartialDataColumnSidecar, subnet/topic routing, or that any stage outcome is reachable for concrete inputs."
+}

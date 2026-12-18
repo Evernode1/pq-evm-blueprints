@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EIP-8141 frame receipt refill netting (applyRefunds) classification for EthLib",
+  "claim": "For EthLib at the pinned revision, FrameApplyRefundsNettingExact.result classifies applyRefunds exactly (frontier: EIP-8141 frame gas/fee conservation, because runFrames nets the state-gas refills recorded against earlier frames off those frames' receipts after each frame and processFrameTransaction then settles charging the sum of the netted receipts' state gas, so exactly what leaves each receipt decides what the payer pays; not the addRefund recording ledger, state-gas owner attribution, unrolled rollback receipts, or settleFrameGas refund-cap/floor arithmetic covered elsewhere). Netting keeps the receipt count and every status, log list and execution gas, and at each index subtracts exactly the refill recorded for that index from that receipt's state gas, truncated at zero. The netted state-gas total plus the total actually taken off, each refill capped at its receipt's state gas, equals the original state-gas total exactly, and the execution-gas total is preserved. Netting twice composes by adding the recorded refills index by index, netting with no recorded refills is the identity, and netting fixes the receipts exactly when every recorded refill is zero or its receipt already carries no state gas. The receipt appended after netting, as runFrames appends the frame that just ran, survives verbatim as the last receipt and adds its state gas to the netted total.",
+  "novelty": "Anti-duplicate search on 2026-12-15 (novelty_index.py update, then query applyRefunds addRefund settleFrameGas frameDisbursement) across the six track research artifacts and submissions and local proofs: applyRefunds has 15 hits, all inside larger frame-execution, receipt-discipline, batch-resumption, payer-safety or rollback results, and no local proof uses it; none states the exact netting equations proved here (per-index truncated state-gas subtraction with status/logs/execution preserved, the capped-refill total conservation, additive composition of successive nettings, the empty-ledger identity and exact fixed points, and the appended receipt surviving unnetted). Adjacent records cover disjoint surfaces: pq-evm-blueprints addrefund-exact-ledger classifies recording a refill, local frame-state-gas-owner-attribution which frame a refill is recorded against, local frame-receipt-unroll-gas rollback receipts, and eip8141-frame-refund-cross-subsidy / refund-saturation settleFrameGas cap and floor arithmetic, which were avoided.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Transactions/FrameProcess.lean defines applyRefunds at the pinned revision; runFrames applies it to the earlier receipts after each frame before appending that frame's receipt, and processFrameTransaction in the same file settles gas from the netted receipts; the present result is its exact classification, proved from the definition without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib EIP-8141 frame execution: receipt state-gas refill netting and settlement conservation",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib EIP-8141 frame process and receipt netting definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines applyRefunds, runFrames and processFrameTransaction at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-apply-refunds-receipt-netting-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/frame-apply-refunds-receipt-netting-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact EIP-8141 applyRefunds receipt-netting classification for EthLib: receipt count, status, logs and execution gas preserved, per-index state gas reduced by exactly the recorded refill truncated at zero, netted-plus-capped-refill state-gas total conservation, additive composition of successive nettings, empty-ledger identity, exact fixed points, and the appended post-netting receipt surviving verbatim with its state gas added to the netted total.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned applyRefunds netting only: it does not classify when refills are recorded (addRefund / refillSlotStateGas owner attribution), when executeFrame or runFrames produce each receipt, settleFrameGas refund-cap and calldata-floor arithmetic, frameDisbursement fee splitting, or receipt codec encoding."
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact U256 two's-complement rotation frontier: signed order is unsigned order rotated at 2^255, unique self-negating word (formal)",
+  "claim": "For EthLib U256 toSigned/fromSigned at the pinned revision: toSigned lands exactly in [-2^255, 2^255) and every value there is attained; nonnegativity holds iff the word is below 2^255; fromSigned identifies two integers iff their difference is divisible by 2^256; fromSigned of toSigned is the identity; signed order is exactly unsigned order of the words rotated by 2^255 modulo 2^256, and agrees with unsigned order inside each half; fromSigned of the negated signed value is word negation; a word equals its negation iff it is 0 or exactly 2^255; and the absolute signed value is at most 2^255 with equality iff the word is exactly 2^255.",
+  "novelty": "Prior work covers signed comparison opcode fibers and arithmetic opcode classifications; none states the joint rotation classification of the pinned toSigned/fromSigned pair: exact range with attainability, the fromSigned fiber as divisibility by 2^256, signed order as rotated unsigned order with half-wise agreement, and the unique nonzero self-negating word with the sharp absolute-value frontier. The new step is the closed form toSigned w = ((w + 2^255) mod 2^256) - 2^255 from which the order and frontier laws follow.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints open PR #3209 exact fibers of EthLib EVM comparison opcodes",
+      "relationship": "Closest signed-word result; opcode comparison fibers, not the toSigned/fromSigned rotation, fiber, or self-negation classification."
+    },
+    {
+      "reference": "pq-evm-blueprints open PR #2546 EthLib signextend exact frontier",
+      "relationship": "SIGNEXTEND opcode frontier; different function, no signed-order rotation or fromSigned fiber."
+    },
+    {
+      "reference": "pq-evm-blueprints open PR #2557 EthLib ADDMOD/MULMOD exact wrap frontier",
+      "relationship": "Modular arithmetic opcode wrap; not two's-complement signed interpretation."
+    }
+  ],
+  "research_direction": "EVM word signed interpretation over pinned EthLib base types",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Formalized over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c Base.U256 toSigned/fromSigned definitions. Searched credited research slugs (584), open and closed research PR titles (3211), GitHub issue search for toSigned/fromSigned, and blueprint milestone files; no rotation-frontier classification found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/u256-signed-rotation-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/u256-signed-rotation-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA2734255cA835Ab38Ae52894e915ACc118435236",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Rotation closed form for toSigned, fiber/order/negation/absolute-value frontier proofs, Lean proof and local verification by the contributor agent."
+  },
+  "limitations": "Statement is about the pinned EthLib toSigned/fromSigned definitions only; it does not classify SDIV/SMOD/SAR opcode semantics or sign extension. A different EthLib revision may change the definitions."
+}

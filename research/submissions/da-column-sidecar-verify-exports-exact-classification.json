@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib PeerDAS data-column sidecar verification export gate order",
+  "claim": "For EthLib at the pinned revision, DaColumnVerifyExportsExact.result classifies the PeerDAS data-column verification entry points in EthLib/Consensus/Exports/Column.lean: verifyDataColumnSidecarOf (shape), verifyDataColumnSidecarInclusionProofExport, and verifyDataColumnSidecarKzgProofsExport, over columnPresetAndFork, fuluPresetAndFork, readSidecar and bidCommitmentsOf (frontier: the top-level DA verification API a node calls on a received column sidecar, including the Fulu/Gloas fork gates and, from Gloas, binding the sidecar to the bid commitments of the signed block it names by root; not a helper, and disjoint from gossip sidecar validation, sidecar retrieval/production, and the partial-sidecar checks in the same file, which are not claimed). The column gate refuses a fork before Fulu as an unread argument and otherwise returns the preset and fork it read; the Fulu gate propagates its error, refuses Gloas and later for the pre-Gloas-only inclusion check, and otherwise returns the fork with its pre-Gloas bound. Reading a sidecar reports a decode error with its SSZ code under 'input rejected'. The bid-commitments step refuses a nonempty block before Gloas, returns the absent commitments for an empty one, and from Gloas propagates signed-block decode and block-root hash errors with their SSZ codes under 'block rejected', refuses a block whose root is not the root the sidecar names, and otherwise returns exactly that block's bid commitments. The shape check propagates column-gate, configuration, sidecar-read and bid-commitments errors in that order and otherwise returns the shape verdict on those commitments. The inclusion check propagates Fulu-gate and sidecar-read errors and returns the inclusion verdict. The KZG check propagates the column-gate error, remaps a sidecar decode error and a bid-commitments error to code 0 (keeping only the latter's message), and otherwise runs the cell KZG verdict under the embedded trusted setup.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query verifyDataColumnSidecarOf verifyDataColumnSidecarExport verifyDataColumnSidecarKzgProofsExport columnPresetAndFork fuluPresetAndFork bidCommitmentsOf readSidecar runKzgWithSetup verifyDataColumnSidecar verifyDataColumnSidecarKzgProofs) across the six track research artifacts and submissions and local proofs found 0 hits for every export-layer function (verifyDataColumnSidecarOf, verifyDataColumnSidecarExport, verifyDataColumnSidecarKzgProofsExport, columnPresetAndFork, fuluPresetAndFork, bidCommitmentsOf, readSidecar, runKzgWithSetup). The underlying verdict functions are adjacent only: verifyDataColumnSidecar had 3 local hits (blob-sidecar-peerdas, forkchoice-data-availability, gossip-data-column-sidecar-validation) and verifyDataColumnSidecarKzgProofs 2 (forkchoice-data-availability, gossip-data-column-sidecar-validation), which classify the verdicts/gossip path, not this export gate order, fork refusal, bid-commitments root binding, or code-0 error remapping.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Exports/Column.lean",
+      "relationship": "Defines columnPresetAndFork, fuluPresetAndFork, readSidecar, bidCommitmentsOf, verifyDataColumnSidecarOf and the inclusion/KZG verification exports at the pinned revision (with the verdict functions from Consensus/DataAvailability/Column, nameOf/presetOf/forkOf/configWithValue from Exports/Parameters, rejectArgument/toResult from Base/Exports/Result.lean and runKzgWithSetup from Cryptography/Exports/Kzg.lean); the present result is their exact gate-order classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib PeerDAS DA verification API: column sidecar shape/inclusion/KZG export entries, Fulu and Gloas fork gates, bid-commitments root binding, SSZ-coded ver...",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Exports/Column.lean",
+        "title": "EthLib data column sidecar verification export definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the PeerDAS column sidecar verification exports and their fork gates at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/da-column-sidecar-verify-exports-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/da-column-sidecar-verify-exports-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact PeerDAS column-sidecar verification export classification for EthLib, including the pre-Fulu column-gate refusal, the Gloas refusal of the pre-Gloas-only Fulu gate, SSZ-coded sidecar decode errors under 'input rejected', the pre-Gloas nonempty-block refusal and absent commitments for an empty block, SSZ-coded signed-block decode and block-root hash errors under 'block rejected', refusal of a block whose root differs from the root the sidecar names with exact bid-commitments return otherwise, shape-check error propagation in gate/configuration/read/bid order, inclusion-check error propagation, and the KZG check's code-0 remapping of sidecar decode and bid-commitments errors before running the cell verdict under the embedded trusted setup.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned verification exports only: it does not classify the internals of SSZ decoding, hashTreeRoot, name/preset/fork/configuration reading, the shape/inclusion/KZG verdict functions, or the embedded trusted setup beyond their gate positions and error propagation, nor gossip sidecar validation, sidecar retrieval or production, matrix computation/recovery, or the partial-sidecar checks in the same file. Name, preset and fork reading errors of the column gate are not separately classified; the gate is classified from successfully read names."
+}

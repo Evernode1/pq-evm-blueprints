@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "CL cross-fork chunked advance exact: chunked/direct replay equivalence, upgrade fixed point, intermediate-slot split and sharp slot frontier",
+  "claim": "For every preset, config, signature checks, forked beacon state, counts m n and slots slot1 slot2, the EthLib cross-fork slot advance satisfies one exact package with no extra hypotheses. (1) Chunked replay equivalence: advanceSlotsAcross (m+n) equals advanceSlotsAcross m bound into advanceSlotsAcross n, so a sync client advancing in chunks, restarting from a checkpoint, or resuming at an intermediate slot reaches byte-identical results to one direct advance, and an error in the first chunk masks the second chunk exactly. (2) Upgrade fixed point: after a successful processUpgrades no upgrade is due, running processUpgrades again is the identity, the fork never moves back and the slot is unchanged, even when several forks share one fork epoch. (3) Intermediate-slot split: for forked.state.slot < slot1 < slot2, processSlotsAcross to slot2 equals processSlotsAcross to slot1 bound into processSlotsAcross from the intermediate state to slot2. (4) Exact slot frontier: a successful advance of m slots ends at slot.toNat exactly m higher, with fork monotone. (5) Sharpness: advancing to the current slot itself fails with slotNotAfter, so strictness in (3) is exact. (6) A successful processSlotsAcross to slot2 proves the start slot was strictly before slot2, ends exactly at slot2, and never moves the fork back.",
+  "novelty": "This is the composition law of the CL state machine across fork boundaries, including the PQ boundary and several forks sharing one epoch: chunked catch-up, checkpoint restart and intermediate-slot resume are proved identical to direct advance, errors included. Upstream EthLib proves only single-pass facts (fork monotonicity, slot preservation of one upgrade pass, no upgrade due after one pass, before-window equivalence); it never states that two advances compose, that an intermediate slot splits an advance, or the exact slot count of a successful cross-fork advance. The nearest open work classifies the cross-fork entry gating and failure order and explicitly excludes replay equivalence; this submission is exactly that excluded replay face, packaged with the upgrade fixed point and the sharp strictness boundary. No definition is introduced: the statement uses only the pinned EthLib entry points, one import, zero self-definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1993",
+      "relationship": "Open PR classifying the EthLib CL cross-fork transition entry: gating and failure order. Its body states the classification is not by replay equivalence. This submission proves precisely the replay/chunking composition law it excludes, plus the intermediate-slot split; no entry-gating taxonomy is restated."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/ForkBoundary.lean",
+      "relationship": "Pinned definitions of ForkedBeaconState, upgradeDue, processUpgrades, advanceSlotAcross, advanceSlotsAcross and processSlotsAcross. Definitions are prior work; the composition, split, fixed-point and exact-frontier laws proved here are not stated upstream."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ForkBoundary.lean",
+      "relationship": "Upstream single-pass proofs used as tools: processUpgrades_fork_le, processUpgrades_slot, processUpgrades_upgradeDue, processUpgrades_of_not_due and before-window equivalences. None states chunked composition, intermediate-slot splitting, or the exact slot count of advanceSlotsAcross."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1987",
+      "relationship": "Open PR classifying upgradeNext dispatch and processExecutionPayload. Single-step dispatch classification; no advance composition or replay law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2327",
+      "relationship": "Open PR classifying the single-fork upgradeToAltair step. One fork step only; this result is about composing advances across arbitrary fork boundaries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2069",
+      "relationship": "Open PR on an EIP-8015 activation invariant mentioning processSlotsAcross. An invariant of one quantity, not the chunked/direct equivalence or exact slot frontier."
+    },
+    {
+      "reference": "research/submissions/cross-fork-authenticated-replay.json (credited, pq-evm-blueprints research branch)",
+      "relationship": "Credited statement is about state-root-linked signed beacon block streams: interior slot cuts preserve the stateTransitionAcross result and serial prefixes match iff local outputs equal supplied successors. It does not state the slot-count composition law advanceSlotsAcross (m+n) = advance m then n as a result, the processUpgrades fixed point (no upgrade due after, idempotent, fork/slot exact), the sharp slotNotAfter boundary, or the exact end slot/fork frontier of processSlotsAcross proved here; no block, engine, validation flag or state root appears in this statement."
+    }
+  ],
+  "research_direction": "CL cross-fork state advance over pinned EthLib: exact chunked replay composition law with upgrade fixed point and sharp slot frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/ForkBoundary.lean",
+        "title": "EthLib Consensus Transition ForkBoundary",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the pinned advanceSlotsAcross/processSlotsAcross/processUpgrades definitions whose composition law is characterized here; the law itself is original to this submission.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c"
+      }
+    ],
+    "discovery_basis": "Three-gate rescan 2026-12-15: credited research tree untruncated (586 submissions/546 artifacts; chunked/advance-slots/process-slots/process-upgrades slug hits zero, cross-fork hit cross-fork-authenticated-replay read in full and distinguished in prior_art), live bricks index for this track (532 bricks; no credited statement uses advanceSlotsAcross/processSlotsAcross/upgradeDue), GitHub PR search open+closed (chunked only closed diagnostic #421; advanceSlotsAcross only open #1993; processSlotsAcross only open #1993/#2069, both read and distinguished)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cl-cross-fork-chunked-advance-exact.json",
+    "reproduce": "Run pnp check on the submission record with --lean under the pq-evm-blueprints Policy v7, Lean 4.36.0; select Contribution.result. One import: EthLib.Consensus.Proofs.Transition.ForkBoundary."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD5FF8152f3B7A878007EDe74F71862338C233698",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact chunked/direct replay equivalence of EthLib cross-fork slot advance with exact error masking, the processUpgrades fixed point, the intermediate-slot split law, the exact slot-count and fork-monotonicity frontier, the sharp slotNotAfter boundary, and the exact end slot of a successful processSlotsAcross."
+  },
+  "limitations": "The result is about the pinned EthLib formalization of cross-fork advance, not about any client implementation. It characterizes composition, splitting, the upgrade fixed point and exact slot/fork movement; it does not classify entry gating or failure order inside one slot step, does not prove block application correctness, and says nothing about which forks a given config schedules. Slot arithmetic is exact in toNat; no claim is made about behaviour at UInt64 wraparound beyond what the pinned definitions compute."
+}

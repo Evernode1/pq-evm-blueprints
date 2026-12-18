@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Glamsterdam payCall exact: EIP-8037 state-gas spill shrinks the EIP-150 cap base, retained floor(r/64) iff cap binds",
+  "claim": "Proves CG.result directly over pinned ethereum/EthLib@7e6e4b91 with no bundle-defined helpers in the rendered statement (19,419 of 32,768 bytes). At fork >= Glamsterdam, for a CALL-kind payment on the EIP-8037 state-gas meter, write r = gasLeft - (extraGas + memoryCost) for the execution gas left after the extra price and memory growth are paid first, and spill = newAccount - min newAccount reservoir for the part of the new-account state gas the reservoir cannot cover. Three components. (1) Success iff: payCall returns ok exactly when extraGas + memoryCost <= gasLeft and newAccount <= reservoir + r; the capped grant charge itself never fails. (2) Exact success values: the callee grant is min requestedGas ((r - spill) - (r - spill)/64) plus the 2300 stipend exactly when value is nonzero; retained execution gas is (r - spill) minus that capped grant; the reservoir drops by exactly min newAccount reservoir; the spill accumulator grows by exactly spill; retained gas is at least floor((r - spill)/64), with equality exactly when the request reaches the cap (r - spill) - (r - spill)/64 <= requestedGas; and the cap base shrinks from r by exactly spill, so the retained floor floor((r - spill)/64) is at most the no-spill floor floor(r/64). (3) Error iff: payCall returns error e exactly when e is outOfGas and one of the two payment conditions in (1) fails; no other error is reachable. A numeric witness in the bundle: r = 6400 has retained floor 100 and cap 6300, while a spill of 640 shrinks the cap base to 5760, the retained floor to 90 and the cap to 5670.",
+  "novelty": "Pinned EthLib upstream proves only inequalities about this payment: payCall_facts bounds after.gasLeft + subCall + c <= gasLeft for some c on the frame meter without spill, payCall_gasHeld bounds gasHeld, a private payCall_subCall_le bounds subCall by a maximum plus stipend, payCall_message preserves the message, and chargeGas_eq_error_iff covers only the Nat meter. None gives the exact ok/error iff of payCall, the exact grant/retained/reservoir/spill values on the state-gas meter, the retained floor((r - spill)/64) equality-iff, or the exact spill amount by which state gas shrinks the EIP-150 cap base; inequalities do not imply these equalities. Repository searches on 2026-12-13 and again on 2026-12-15 found zero pull requests or issues for payCall, chargeStateGas or newAccount reservoir spill. Neighbouring work is distinct: the merged and open call-gas classifications cover the messageCallGas helper and pre-Glamsterdam call-family gas (Berlin to before Glamsterdam), and nested-call EIP-150 frontier results bound forwarding across depths; none characterizes the Glamsterdam CALL payment step where the EIP-8037 state-gas charge is paid before the EIP-150 cap and its spill lowers the gas passed on. That exact payment classification is original.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call/Instructions.lean",
+      "relationship": "Defines payCall/payCallUsing: from Glamsterdam, CALL pays extra price and memory first, then newAccount state gas, then the capped message gas from the execution gas left, so state gas that spills into execution gas lowers the gas passed on. The definition is prior work; the exact ok/error iff and exact grant/retained/reservoir/spill values proved here are original."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Call/StatePaidCalls.lean",
+      "relationship": "Upstream payCall_facts gives an inequality with an existential slack term on the frame meter, without spill. It does not give exact success/error conditions or exact retained gas on the state-gas meter, which are proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1436",
+      "relationship": "Open exact call-family gas classification from Berlin to before Glamsterdam. It excludes the Glamsterdam branch where state gas is charged before the cap, so it does not cover the spill, reservoir or retained-floor behaviour proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2371",
+      "relationship": "Open EIP-150 nested-call gas frontier: least starting gas for k nested caps with caller reserve bounds. It bounds forwarding across depths and does not characterize the single Glamsterdam payCall step, its state-gas spill, or its exact error condition."
+    }
+  ],
+  "research_direction": "Glamsterdam EIP-8037 state-gas CALL payment over EthLib: exact payCall success, spill, cap and retained gas.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call/Instructions.lean",
+        "title": "EthLib Execution Evm Call Instructions: payCall",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the pinned payCall definition whose Glamsterdam state-gas payment behaviour the theorem characterizes exactly.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c (pinned by the current Blueprints policy)."
+      }
+    ],
+    "discovery_basis": "Gap in pinned EthLib proofs: payCall_facts/payCall_gasHeld are inequalities, chargeGas_eq_error_iff is Nat-meter only, and no statement gives the exact ok/error iff, exact spill, or retained floor equality-iff for Glamsterdam CALL payment on the state-gas meter. Repository searches 2026-12-13 and 2026-12-15: zero hits for payCall, chargeStateGas, and newAccount reservoir spill; neighbouring call-gas work is pre-Glamsterdam or nested-depth frontier, a different branch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/glamsterdam-paycall-spill-exact.json",
+    "reproduce": "Run pnp check research/submissions/glamsterdam-paycall-spill-exact.json --lean under the current Blueprints policy dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04, protocol b74fe5c1454dfd63050b40d5a04358626f3e1f57, Lean 4.36.0. Select CG.result. Artifact SHA-256 b28cf26186d2bdaf11263eb7eb7d58419f6e59df223ceb029c5dab82aada55b4."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the complete exactness package for Glamsterdam CALL payment (payCall) on the EIP-8037 state-gas meter over pinned EthLib: success iff the extra/memory charge and the reservoir-plus-execution state-gas charge both fit, with the capped grant charge never failing on its own; exact callee grant, retained execution gas, reservoir and spill values on success; retained gas at least floor((r - spill)/64) with equality exactly when the EIP-150 cap binds; cap base shrunk from r by exactly the spill; and the exact out-of-gas error iff. Includes a numeric spill witness (r = 6400, spill 640: cap 6300 to 5670, retained floor 100 to 90)."
+  },
+  "limitations": "Scope is stated plainly: fork >= Glamsterdam, CALL kind only, state-gas meter only, and newAccount is an abstract Nat amount (in the full step it is the new-account state gas, 0 or the EIP-8037 charge), not tied here to callNewAccountStateGas. Other call kinds and pre-Glamsterdam forks take the other payCall branch and are not characterized here; neighbouring pre-Glamsterdam call-family classification is prior/parallel work. This is an exact characterization of the pinned payment step, not a defect report: the spill lowering the cap base is the documented Glamsterdam behaviour in the pinned code, proved here so integrators can rely on the precise grant, retained-gas and error boundary. Rendered statement is 19,419 of 32,768 bytes."
+}

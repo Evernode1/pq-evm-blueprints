@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of the EthLib Engine API capabilities and client-version exports",
+  "claim": "For EthLib at the pinned revision, EngineCapabilitiesClientVersionExportExact.result classifies the top-level Engine API C exports eth_engine_exchange_capabilities and eth_engine_get_client_version (exchangeCapabilitiesOf / getClientVersionOf, the entries a consensus client calls to learn which Engine API methods the execution node defines and which client it is) exactly, at the export/dispatch layer. A request whose JSON has no string method field is refused at code 0 with \"request: no method\"; a present method the entry does not accept is refused at code 0 with \"no method <m>\" naming it -- for capabilities any name but exactly engine_exchangeCapabilities, for client version any name whose methodVersion \"getClientVersion\" is not some 1; an accepted method passes exactly the request's params field, defaulted when absent, onward. For client version the node's own code is gated first: a code that is not two ASCII letters (not IsClientCode) is refused at code 0 with \"own: a code <code>, not two letters\" before the method or params are read, masking both. Past those gates, a method-gate refusal passes through unchanged, an EngineError from exchangeCapabilities specifiedMethods or from getClientVersion of the node's own version object keeps its own code with message \"engine error: <repr>\", and success crosses as the JSON answer (the method-name array, resp. the client-version array) converted to a Python value. Both Python-boundary exports are pyExport of the typed entries, so non-tuple arguments are refused at code 0 with \"the arguments are not a tuple\". No claim is made about the internal parameter decoding or answers of exchangeCapabilities / getClientVersion beyond their stated positions, which the adjacent payload-bodies-capabilities result classifies.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py, index of 4881 records updated) found paramsOfMethod, exchangeCapabilitiesOf, getClientVersionOf, exchangeCapabilitiesExport and getClientVersionExport each 0 hits across the six track research artifacts/submissions and local proofs. Adjacent local engine-payload-bodies-capabilities-exact-classification covers the disjoint internal exchangeCapabilities/getClientVersion parameter decoding, answers and method-version tables, not the C-export dispatch layer here: the code-0 no-method / wrong-method refusals, params-field passing, own-code gate ordering, engine-error code/message rewriting, Python-value envelope and non-tuple refusal. This is the top-level Engine API capabilities/client-version entry a consensus client actually calls.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Engine/Exports/Capabilities.lean",
+      "relationship": "Defines paramsOfMethod, exchangeCapabilitiesOf, getClientVersionOf and the two C exports at the pinned revision; the present result is their exact classification, proved from the definitions without importing any upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib Engine API capabilities/client-version C exports: method gate, own-code gate order, code-0 refusals, engine-error rewriting, Python-value answer",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Engine/Exports/Capabilities.lean",
+        "title": "EthLib Engine API capabilities and client-version export definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the exchangeCapabilities/getClientVersion export dispatch at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/engine-capabilities-client-version-export-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/engine-capabilities-client-version-export-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact Engine API capabilities/client-version export classification for EthLib: the no-method and wrong-method code-0 refusals with exact messages for both entries, accepted-method params passing, the own client-code gate masking method and params, method-gate pass-through, EngineError code preservation with the engine-error message prefix, success as the JSON answer converted to a Python value, and the pyExport non-tuple refusal, with anti-duplicate search across track records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned export/dispatch definitions only; it does not prove the internal exchangeCapabilities/getClientVersion parameter decoding or answers, PyValue JSON conversion internals beyond their stated positions, pyExport argument decoding for tuple arguments, or which methods specifiedMethods contains."
+}

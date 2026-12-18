@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732 builder payments: on any chain from before Gloas through the upgrade to PQ, the queued builder withdrawals match the bids of distinct earlier blocks",
+  "claim": "One Lean 4.36.0 theorem over ethereum/EthLib at the commit this track pins (102cfcdc), with no definition of its own in the statement. EthLib7732_DistinctBids.builderWithdrawals_matchDistinctBids: take any finite chain of steps, each a slot with the upgrades due at it (advanceSlotAcross, Transition/ForkBoundary.lean L94) or a signed block (applySignedBlock), with any signature checks and execution engines, from any state before Gloas to any fork, PQ included. Then the withdrawals that the steps add to the queue of builder withdrawals match the bids of distinct earlier blocks of that chain: each equals the withdrawal of its block's bid, and no block is matched twice. As upstream does, we call a payment paid when its withdrawal joins the queue.\n\nPrecisely, each step has a list of blocks, no block is twice in all the lists together, and the step appends one withdrawal per listed block. For a slot, the queue after it is the queue before it followed by these withdrawals. For a block from Gloas on, that holds of the state that processParentExecutionPayload returns for this block, and processBlockHeader keeps that queue. The queue after the block is then that queue without its first entries, as many as getExpectedWithdrawals counts after the block's header (none if the parent is empty). Each listed block comes earlier, its bid has a positive value, and the withdrawal is that bid's (bidPayment, Payload.lean L258: builder, value, fee recipient). Upstream's PaymentOpen (PaymentRelease.lean L48) holds for that block's slot before the step and fails after it.\n\nSo the queue never holds a builder to more payments of one value and recipient than it bid, over all four paths that queue a payment together: settlement by the child block, the late path after the payment left the window, the quorum release at the end of an epoch, and the settlement at the upgrade to PQ (EIP-8530). No condition is put on which builders registered a PQ key.\n\nOne hypothesis: the preset has a positive payment quorum (PaymentQuorumPositive, Proofs/Builders.lean L340), which mainnet and minimal meet.",
+  "novelty": "New:\n1. The at-most-once law across the upgrade to PQ. EIP-8530 makes unregistered builders withdrawable and settles or clears their pending payments. Upstream keeps its balance invariant and its facts on the payments across that upgrade for every builder (BuilderDebtCovered.upgradeToPq L282, PaymentFacts.upgradeToPq L355, PaymentFactsPq.lean), but its at-most-once chain crosses only the upgrade to Heze, not into PQ (PqUncrossed, PaymentReleaseRun.lean L305).\n2. An invariant without builder balances that every step keeps, that upgrade included, and the upgrade as a release: what it settles was open before, and stays closed on every path afterwards. Upstream's invariant, balances included, is also kept by every step; leaving the balances out is what removes the conditions of item 3.\n3. Withdrawals are matched to the blocks of the chain, with no assumption on the start beyond its fork. Upstream's chains start from a Gloas state with those facts and assume two slots per epoch and registries of at most 2^40 entries (paymentChain_of_chainSteps, PaymentFactsRun.lean L279); none of this is needed.\n\nAgainst the nearest credited records: #663 proves that no slot is released twice from the last Heze state on, under the condition that every unregistered builder owes nothing before the fork. #1326 bounds each builder's account inside one fork before PQ, from an assumed invariant. #506 covers the upgrade step alone.\n\nReused: upstream's release lemmas for a slot and for the parent payment and its description of the payments after the PQ upgrade, by name, and four private lemmas with the five private declarations they rest on, copied into the bundle. The proofs that the epoch step, the attestations and the operations keep the invariant adapt upstream's (BuilderDebtEpoch, BuilderDebtOperations), without balances.",
+  "limitations": "The theorem does not say that a bid is paid, or when. Queue entries carry no slot, so a withdrawal is matched to its block by value (builder, amount, fee recipient), together with that block's payment being open before the step and closed after it. A withdrawal is credited to any equal bid whose payment closes in that step, so a second payment of one bid could not be told from the payment of an equal bid that the step drops. The theorem is about the queue. It does not say that a builder's balance covers the entries that a block takes from it, or that they are paid in full. The chain starts before Gloas, so a chain that starts at a Gloas or later genesis or checkpoint state is not covered. Nothing is said for a preset whose payment quorum can be zero. The result is about EthLib's executable model and says nothing about the security of leanXMSS.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/PaymentReleaseRun.lean",
+      "relationship": "Upstream's at-most-once law: PaymentChain L282 runs from Gloas across the upgrade to Heze but not into PQ (L305), PaymentChain.nodup L354. PaymentFactsRun.lean builds such chains from chain steps (paymentChain_of_chainSteps L279)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/PaymentRelease.lean",
+      "relationship": "PaymentOpen, openWithdrawal and the release lemmas. With PaymentReleaseChain.lean (advanceSlot_release), used by name, and PaymentReleaseBlock.lean, whose private lemmas the bundle copies."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/BuilderDebt.lean",
+      "relationship": "The invariant BuilderDebtCovered L201, of which this proof keeps only the two parts that do not mention balances."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/UpgradePq/BuilderPayments.lean",
+      "relationship": "The queue and the payments after the upgrade to PQ (L177, L198), which the new upgrade step uses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/663",
+      "relationship": "Credited. No slot is released twice from a Heze state through PQ, if every builder without an eligible registration owes nothing before the fork. At 102cfcdc upstream's invariant also drops that condition (BuilderDebtCovered.upgradeToPq); here the at-most-once law needs it neither."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1326",
+      "relationship": "Credited. Inside one fork from Gloas up to but excluding PQ, no builder's account grows by more than its own bids, given an invariant at the start."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/506",
+      "relationship": "Credited. At the upgrade to PQ alone, balances still cover debts, and ParentPaymentFresh and LaterPaymentsEmpty hold. The last two are proved again here in a general form."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/383",
+      "relationship": "Credited. The upgrade to PQ clears the pending payment of an unregistered builder's last Heze bid. Its limitations note that the late path can still queue that bid, a path that this theorem covers."
+    }
+  ],
+  "dependencies": [],
+  "research_direction": "PQ consensus (EthLib#5566, EIP-8530): laws of the chain that hold across the upgrade to PQ",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "ethereum/EthLib at 102cfcdc, Consensus/Proofs/Transition",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The state transition, the definitions in the statement, and the lemmas on payment releases that the proof uses or adapts.",
+        "priority_evidence": "Committed upstream at 102cfcdc; read 2026-12-17."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/663",
+        "title": "Credited: which Heze builder books migrate losslessly through PQ",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "The nearest result; its condition on unregistered builders is removed here. Nothing is copied from it.",
+        "priority_evidence": "Merged on the research branch; read 2026-12-14."
+      }
+    ],
+    "discovery_basis": "Upstream's note that its runs of payments do not cross into PQ, and the stated limits of the credited records #506, #663 and #1326."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7732-builder-withdrawals-match-distinct-bids-through-pq.json",
+    "reproduce": "Run pnp check research/submissions/eip7732-builder-withdrawals-match-distinct-bids-through-pq.json --lean (Policy v7, EthLib@102cfcdc). The bundle has no dependencies. The axioms of EthLib7732_DistinctBids.builderWithdrawals_matchDistinctBids are propext, Classical.choice and Quot.sound."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "contributions": "The statement over blocks of a chain, the invariant without balances, the upgrade to PQ as a release, the composition across forks, and the submission. The release lemmas and the proofs adapted for the epoch step, attestations and operations are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "formal: processJustificationAndFinalization top-level transition exact (genesis guard, late ok iff, branch pipelines, frame)",
+  "claim": "For every preset, fork, config and beacon state, EthLib's processJustificationAndFinalization - the first stage of the epoch transition - is classified exactly. In the first two epochs it is the identity at every fork. Later it succeeds exactly when the target indices of the previous and current epochs, the total active balance and the two target balances are read successfully and weighing those balances succeeds, returning exactly the weighing state; the target indices are the unslashed timely-target participants from Altair and the unslashed attesters of the matching target attestations before Altair. The exact read pipeline of each fork branch is given, so the first failing read or the weighing gives the error unchanged and no later step runs. On success only the previous and current justified checkpoints, the justification bits and the finalized checkpoint can change; slot, balances exactly, slashings and validator registry size are kept.",
+  "novelty": "EthLib's own Proofs give one-directional facts only: processJustificationAndFinalization_reads (success decomposition), _eq/_slot (frame) and the early-epoch identities, with no converse, no error law and no branch pipeline. This submission joins them into the exact two-sided classification: genesis-guard identity, late success iff over targetIndices and weighJustificationAndFinalization in both directions, the exact Altair and pre-Altair read pipelines with first-failure precedence, and the frame with conservation. No credited record classifies this stage; the only credited neighbour is a weighing-defect note.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EpochJustification.lean",
+      "relationship": "processJustificationAndFinalization_reads, _eq, _slot and the early identities are one-directional; this submission proves the converse success direction, the exact branch pipelines and error precedence, and joins the frame with conservation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1733",
+      "relationship": "Open exact epoch-justification surface classification; for this stage it states only first-read error propagation and the early identity, with no success iff, no full branch pipeline and no frame/conservation package. Distinct statement."
+    },
+    {
+      "reference": "research/submissions/justification-finalization-weighing-defect.json",
+      "relationship": "Credited weighing-defect note on the balance comparison inside weighJustificationAndFinalization; it does not classify the top-level stage, its fork dispatch, read order or frame."
+    }
+  ],
+  "research_direction": "Top-level EthLib consensus-layer transition theorems over pinned EthLib@7e6e4b91, upstream-ready for ethereum/EthLib pq.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/EpochJustification.lean",
+        "title": "EthLib Consensus Transition: EpochJustification",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definition of processJustificationAndFinalization, its Altair variant and weighJustificationAndFinalization, imported directly; the exact iff, pipelines and frame are proved here.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://arxiv.org/abs/2003.03052v3",
+        "title": "Gasper: Combining GHOST and Casper",
+        "authors": [
+          "Buterin et al."
+        ],
+        "relationship": "Normative justification and finalization rule of which this stage is the epoch-transition implementation.",
+        "priority_evidence": "Gasper section 4.4 and section 8.5."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate 2026-12-16: gh PR search processJustificationAndFinalization in MuncleUscles/pq-evm-blueprints returns only processEpoch branch compositions and #1733 (first-read propagation plus early identity, no success iff or frame); research-branch submissions mentioning the function: exactly one, the credited weighing-defect note; no credited exact classification of this stage. Same-family epoch stages are separately classified; none states this stage's two-sided law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/justification-finalization-transition.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/justification-finalization-transition.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5E558BD7778d2A66EAAE8f13892D52Cf59EEC21C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Theorem statement and Lean proof authored this session; local Lean 4.36.0 typecheck clean with no warnings, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "limitations": "Classifies the justification/finalization stage itself; the weighing internals (supermajority tests, bit shift, four finalization cases) and the accessor internals are characterized through weighJustificationAndFinalization and the named reads, not re-derived. Later epoch stages are out of scope."
+}

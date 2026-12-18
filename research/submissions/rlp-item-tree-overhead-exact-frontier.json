@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "RLP item-tree overhead exact frontier: leaf bytes plus at most 9 per node, both coefficients sharp, zero overhead iff single low byte",
+  "claim": "For EthLib RLP encode over an item tree (Item), Contribution.result proves the exact overhead frontier. Writing L for the total leaf bytes and N for the node count of the tree, every successful encoding e satisfies L <= e.size <= L + 9*N, with N >= 1, and zero overhead e.size = L holds if and only if the item is a single byte below 0x80. Both coefficients are best possible over all item trees: no constant c < 9 bounds e.size <= L + c*N for all trees (a single leaf of 2^56 bytes has a 9-byte prefix and attains c = 9), and no constant c > 0 bounds L + c*N <= e.size for all trees (a single low byte attains c = 0). Encoding also succeeds whenever L + 9*N < 2^64, so the same leaf/node quantity that bounds the size also certifies acceptance below the 2^64 payload limit. This is the exact size overhead that EIP-7934 block RLP size accounting must budget per node. Verified locally with Lean 4.36.0 (lean --trust=0 exit 0); axioms exactly propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide.",
+  "novelty": "This is a new structural family for RLP in this track: a tree-composition size frontier, rather than a single-prefix taxonomy, an acceptance/error classification, a scalar codec law, or a fixed-shape encoding length. The essential content is the pair of best-possible coefficients: overhead per node is at most 9 and the constant 9 cannot be lowered for any tree family containing a long leaf, while the lower coefficient is exactly 0 because of the single-low-byte bypass, which is also classified as the unique zero-overhead case. The success condition L + 9*N < 2^64 ties acceptance to the same two tree quantities, giving a single exact leaf/node budget for both size and encodability of arbitrary nested RLP items, which is the quantity block-size limits such as EIP-7934 consume.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1798",
+      "relationship": "Open PR: RLP encode acceptance, error taxonomy and prefix forms for lengthPrefix, byte strings and list joins. No encoding-size bounds over the item tree and no overhead coefficients; this submission is the leaf-bytes plus per-node overhead frontier with both coefficients sharp."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1348",
+      "relationship": "Open PR: lengthPrefix exact taxonomy (forms, error iff, size, kind recovery) for a single prefix. This submission composes prefixes over the whole item tree and proves the exact per-node overhead frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2610",
+      "relationship": "Open PR: exact EthLib RLP encoder laws. Generic encoder laws; this submission states the tree overhead frontier, zero-overhead classification and success bound in leaf/node terms."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3018",
+      "relationship": "Open PR: exact EthLib typed RLP codec laws. Typed codec surface; this submission is about the untyped Item tree encoding size frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2966",
+      "relationship": "Open PR: RLP decoder prefix and item-splitting laws. Decoding side; this submission is the encoder size overhead frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/975",
+      "relationship": "Open PR: canonical RLP byte-string encoding is prefix-free and injective. Single byte strings; this submission bounds nested item-tree encoding size."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/51",
+      "relationship": "Credited PR: EIP-8479 BlobCells RLP encoder refinement and buffer bound. One fixed PeerDAS shape; this submission is the exact overhead frontier for arbitrary RLP item trees."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1938",
+      "relationship": "Open PR: EIP-7934 block RLP size cap threshold and check order. Block validation; this submission gives the exact per-node overhead that such a cap must budget."
+    }
+  ],
+  "research_direction": "Exact RLP encoding size overhead frontiers over item trees for block size accounting",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1798",
+        "title": "EthLib RLP encode exact: acceptance, error taxonomy and prefix forms (formal)",
+        "authors": [
+          "pq-evm-blueprints contributor"
+        ],
+        "relationship": "Nearest encoder result; disclosed as prior art. Acceptance/error/prefix forms, not tree overhead bounds.",
+        "priority_evidence": "Open PR #1798 found in the full open-PR title scan (1707 open PRs) on 2026-12-15; body read in full."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7934",
+        "title": "EIP-7934: RLP Execution Block Size Limit",
+        "authors": [
+          "EIP-7934 authors"
+        ],
+        "relationship": "Normative motivation: block RLP size cap that consumes per-node encoding overhead.",
+        "priority_evidence": "EIP-7934 is the normative block-size limit referenced in the claim."
+      }
+    ],
+    "discovery_basis": "Triple dedup on 2026-12-15: (1) credited ledger: research head b538df16f954, 590 submission slugs keyword-scanned (rlp only eip8479-blobcells-rlp-refinement; overhead/item-tree/encode-size/leaf-bytes/node-count zero slugs), Studio 61999 pnp list total 967 records with inherited titles null, 21 policy milestones none on RLP; (2) bricks index: live pnp bricks pq-evm-blueprints 532 indexed, queries RLP overhead and item tree zero matches, RLP encode size only fixed-shape BlobCells length; (3) GitHub: 1707 open and 1689 closed (671 merged) PR titles scanned (overhead only Snappy/RLPx/LeanDA, item-tree zero), nearest RLP PR bodies #2610/#1798/#1348/#3018 read in full, issue search rlp-item-tree-overhead zero, slug absent from research tree. Limits: inherited ledger titles are null in pnp list, so credited titles rely on research slugs plus bricks; a differently-worded credited bundle could in principle overlap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rlp-item-tree-overhead-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/rlp-item-tree-overhead-exact-frontier.json; locally verified with Lean 4.36.0 (lean --trust=0 exit 0) and #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9ea893741F162088fa122C665cFf68F1342a1815",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the RLP item-tree overhead frontier after the EIP-150 nested-call merit rejection, evaluated the scouted reserve candidate and reformulated it with a single pair-valued tree weight (no wrapper struct in the statement), proved by mutual induction over items and item lists that encoding size lies between leaf bytes and leaf bytes plus 9 per node, classified zero overhead as exactly the single low byte, proved both coefficients best possible (2^56-byte leaf and single low byte witnesses), proved the success frontier below 2^64, wrote the full Lean proof anchored to EthLib RLP encode/Item, verified it locally, and ran the triple dedup against the credited ledger, bricks index and GitHub PRs."
+  },
+  "limitations": "This is an exact frontier for the size overhead of EthLib RLP encoding of arbitrary item trees in terms of leaf bytes and node count; it does not give the exact encoding size of a specific tree (which depends on each payload length), does not classify which overhead values between the bounds are attained for fixed leaf/node counts, and does not address decoding, canonicality beyond the zero-overhead case, or typed codecs. Its relevance is the exact per-node overhead budget, with both coefficients sharp, for RLP block-size accounting such as EIP-7934."
+}

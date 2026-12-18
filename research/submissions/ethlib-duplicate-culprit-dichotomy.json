@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "title": "EthLib duplicate culprits exact: firstRepeated vs firstRepeatIndex agree at 1, split needs index 2 and length 4",
+  "research_direction": "Exact agreement frontier of EthLib duplicate-check culprit naming versus first-repeat place",
+  "kind": "lemma",
+  "claim": "Proves Contribution.result in Lean 4.36.0 (import EthLib.Base.Proofs.List; no dependencies) over EthLib@102cfcdc Consensus/Base duplicate checks. firstRepeated names the first element that occurs again later, the culprit duplicate checks report; firstRepeatIndex gives the place of the first element equal to an earlier one. Both are none exactly on duplicate-free lists. When they answer x and i, i is a genuine first repeat (inside the list, at least 1, an earlier place holds the same element, the prefix before i is duplicate free), x occurs at least twice, and x is the earliest duplicated element in first-occurrence order: the list splits as pre ++ x :: post with x again in post and every element of pre occurring at most once in the whole list. Agreement is forced at the earliest index: i = 1 implies the element at i is x. Disagreement is sharp-expensive: if the element at i is not x then i >= 2 and length >= 4, two distinct elements each occurring at least twice. Both bounds are attained for every a != b by [a, b, b, a], where firstRepeated names a and firstRepeatIndex reports place 2, whose element is b. So the named-culprit and repeat-place duplicate checks can blame different elements of the same list, first possible at exactly four elements with repeat place exactly 2.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-duplicate-culprit-dichotomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-duplicate-culprit-dichotomy.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact agreement/disagreement dichotomy between EthLib firstRepeated (named duplicate culprit) and firstRepeatIndex (first repeat place): none iff duplicate-free for both, first-repeat specification of the index, earliest-duplicated split characterization of the named element, forced agreement at index 1, and sharp disagreement bounds index at least 2 and length at least 4 attained by [a,b,b,a] for a != b. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The statement is about the two pinned EthLib entry points over one list under lawful Ord/BEq instances; it does not change either entry point, and a caller that deduplicates or sorts first, or that only tests none versus some, sees no difference. The disagreement bounds are about the reported culprit and place, not about acceptance: both entry points reject exactly the same lists.",
+  "novelty": "First cross-entry-point result for these two duplicate checks in the track: prior records classify firstRepeatIndex alone and distinctPlaces alone, and upstream proves each entry point separately (none iff duplicate-free, count at least two for the named element). The composition consequence is new: the named culprit is the earliest duplicated element by first occurrence while the reported place is the earliest second occurrence, they must agree at index 1, and they can first disagree at index 2 on a list of length exactly 4, with [a,b,b,a] attaining both bounds for every a != b.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2208",
+      "relationship": "Merged exact classification of firstRepeatIndex alone (none iff duplicate-free, first-repeat place specification, append shift). It does not mention firstRepeated or culprit agreement, and does not imply the split characterization, forced agreement at index 1, or the disagreement bounds."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Base/List.lean",
+      "relationship": "Pinned definitions of firstRepeated, firstRepeatIndex and distinctPlaces; the module header states duplicate checks name the culprit through firstRepeated."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Base/Proofs/List.lean",
+      "relationship": "Upstream separate laws used as background: firstRepeated_cons, firstRepeated_eq_none_iff, two_le_count_of_firstRepeated, firstRepeatIndex_eq_none_iff. No upstream theorem relates the two entry points."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing on 2026-12-18: anonymous GitHub search over open+closed+merged PRs for firstRepeated (1 incidental hit in an eth_simulateV1 reader classification), firstRepeatIndex (merged #2208, read at statement level), distinctPlaces (closed #2207), duplicate-check culprit naming, and title concepts around duplicate reporting; no prior merit rejection of this result and no neighbour stating culprit-versus-place agreement. Definitions and upstream separate laws read at EthLib@102cfcdc; the disagreement witness [a,b,b,a] and bounds i>=2, length>=4 derived from the two definitions.",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Base/List.lean",
+        "priority_evidence": "Pinned EthLib@102cfcdc definitions of firstRepeated and firstRepeatIndex, imported through EthLib.Base.Proofs.List.",
+        "title": "EthLib Base.List pinned definitions",
+        "relationship": "Pinned definitions of firstRepeated and firstRepeatIndex that the root theorem relates; the module header states duplicate checks name the culprit through firstRepeated."
+      },
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Base/Proofs/List.lean",
+        "priority_evidence": "Pinned upstream separate laws for the two entry points at the same commit.",
+        "title": "EthLib Base.Proofs.List pinned separate laws",
+        "relationship": "Pinned upstream separate laws for each entry point used as background; no upstream theorem relates the two entry points to each other."
+      },
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2208",
+        "priority_evidence": "Merged firstRepeatIndex-only classification in this track, the nearest neighbour, read at statement level before writing.",
+        "title": "Merged firstRepeatIndex classification #2208",
+        "relationship": "Nearest merged neighbour classifying firstRepeatIndex alone; it does not mention firstRepeated or culprit-versus-place agreement."
+      }
+    ]
+  }
+}

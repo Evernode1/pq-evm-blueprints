@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib attesting indices from Electra: per-committee EIP-7549 form with errors, and the first-failure law of getAttestingIndices",
+  "claim": "Theorem `AttestingIndicesPerCommittee.result` (imports EthLib.Consensus.Proofs.Accessors; no dependencies; no definitions of this bundle in its statement) over ethereum/EthLib@7e6e4b91 (pq), for every preset, fork from Electra on, config, state and attestation. (1) getAttestingIndices equals EIP-7549's per-committee loop for every outcome, errors included: fold over the committee indices of the committee bits, in order, reading each committee with getBeaconCommittee at the attestation's slot and its attesters with committeeAttesters from the aggregation bits at the running offset (the sum of the earlier committee sizes), then return the sorted set of the concatenation. EthLib instead reads the attester shuffle once before all committees and returns ok [] for an empty committee list; the identity shows that neither changes any result or error. (2) Exact first-failure law: getAttestingIndices fails with e if and only if the committee indices split as a prefix, an index i and a rest such that every prefix committee is read (getBeaconCommittee = ok) and fits the bits at its offset (nonempty committees need offset + size <= number of bits), and either reading committee i fails with e, or committee i is nonempty and ends past the bits and e = bitOutOfRange(max(offset of i, number of bits)). So the error is always the first failing committee's own error, in committee-bit order; a shuffle or seed failure surfaces as the first committee's error, and no error arises with no committee named. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Credited records use getAttestingIndices only as a hypothesis: #534 (pq-attestation-stark-statements-match-indexed-form) assumes getAttestingIndices = ok indices, #470 (gossip-aggregate-pq-accept-ignored) and #1279 (pq-bid-first-flag-settlement) reuse EthLib's shuffle-conditional lemmas. EthLib@7e6e4b91 proves the per-committee step only when the attester shuffle succeeds (committeesAttestersOf_cons_of_attesterShuffle, getAttestingIndices_of_attesterShuffle), a disjunctive success shape (getAttestingIndices_ok) and the pre-Electra form (getAttestingIndices_of_lt_electra); it states no error characterization from Electra and no unconditional equality with the per-committee loop. Its source comment claims that reading the shuffle first 'changes no error'; this bundle proves that claim, and gives the complete first-failure law with exact offsets and payloads. Open PRs searched ('getAttestingIndices', 'attesting indices', 'EIP-7549', 'committee bits', 'committeesAttestersOf', 'attester list'): #1621 relates PQ attester groups to the flat list for a given shuffle, #1698 characterizes getCommitteeIndices, #1382 the indexed-attestation builder, #1053 isValidIndexedAttestation; none states when getAttestingIndices fails.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Accessors.lean",
+      "relationship": "Definitions of getAttestingIndices, attestingIndicesOf, committeesAttestersOf, committeeAttesters, getBeaconCommittee and sortedSet, the functions characterized here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Accessors.lean",
+      "relationship": "committeesAttestersOf_cons_of_attesterShuffle and getBeaconCommittee_eq are used; getAttestingIndices_ok and _of_attesterShuffle hold only under a successful shuffle and state no error law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/534",
+      "relationship": "Credited PQ statement result that assumes getAttestingIndices succeeds; this result says exactly when it does."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1621",
+      "relationship": "Open PR relating PQ attester groups to the Electra attester list for a fixed shuffle; complementary, it does not characterize getAttestingIndices errors."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7549",
+      "relationship": "Per-committee get_attesting_indices loop over committee bits with running offset, the form shown equal to EthLib's shared-shuffle computation."
+    }
+  ],
+  "research_direction": "Exact success, error and regime taxonomies for EthLib consensus accessors",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "title": "EthLib consensus accessors (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Accessors.lean",
+        "relationship": "getAttestingIndices and the accessors it calls, the definitions this result is stated over.",
+        "priority_evidence": "Track-pinned EthLib at 7e6e4b91 (CC0-1.0); definition file read for this submission."
+      },
+      {
+        "title": "EthLib accessor proofs (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Accessors.lean",
+        "relationship": "Shuffle-conditional per-committee lemmas, which leave the error law and the unconditional per-committee form unstated.",
+        "priority_evidence": "Track-pinned EthLib at 7e6e4b91 (CC0-1.0); proof file read for this submission."
+      },
+      {
+        "title": "EIP-7549: Move committee index outside Attestation",
+        "authors": [
+          "dapplion"
+        ],
+        "reference": "https://eips.ethereum.org/EIPS/eip-7549",
+        "relationship": "The per-committee attesting-indices loop that the first conjunct matches, errors included.",
+        "priority_evidence": "Final EIP; the consensus-layer section defines the per-committee loop."
+      }
+    ],
+    "discovery_basis": "Searched the 549 credited submissions and artifacts on research for getAttestingIndices (3 records, all hypotheses) and open PRs with six phrasings; read the definitions and every getAttestingIndices lemma in the pinned EthLib. Search limited to the six track repositories and EthLib@7e6e4b91."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/attesting-indices-per-committee.json",
+    "reproduce": "pnp check research/submissions/attesting-indices-per-committee.json --lean (Policy v7). Local: scripts/verify_full_lean.py at a99d0004 with the ba418ed1 image passes (production_verified, axioms propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent stated and proved the per-committee identity and the first-failure law and machine-checked the bundle with the official verifier. EthLib definitions and lemmas come unchanged from ethereum/EthLib@7e6e4b91 (CC0-1.0)."
+  },
+  "limitations": "(1) From Electra only; before Electra EthLib already gives the single-committee form (getAttestingIndices_of_lt_electra). (2) Committee read failures are reported as getBeaconCommittee errors, not classified further; the bit failure is classified exactly. (3) The sorted set is EthLib's sortedSet; no claim about its order or duplicates beyond EthLib's own lemmas. (4) No claim about which validators sign, about signature or STARK checks downstream, or about later EthLib revisions."
+}

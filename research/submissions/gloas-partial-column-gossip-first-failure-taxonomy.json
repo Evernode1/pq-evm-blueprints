@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gloas partial data-column sidecar gossip first-failure taxonomy exact: counts, unseen/other-fork/failed block, slot, bitmap, KZG, accept (EthLib@102cfcdc)",
+  "claim": "For every preset p, fork f with .glamsterdam ≤ f, trusted setup t, store st, partial data-column sidecar s, group g and column index i, with b = st.blocks[g.beaconBlockRoot]?, e = st.blockStates[g.beaconBlockRoot]?, n = s.cellsPresentBitmap.bits.count true, c = s.partialColumn.data.size, r = s.kzgProofs.data.size, m = s.cellsPresentBitmap.bits.size, and v a Bool with, for every x with b = some x and every block with x.get? f = some block, verifyPartialDataColumnSidecarKzgProofs t s (block.bidCommitments h) i = v where h is the proof of .glamsterdam ≤ f, validateGloasPartialDataColumnSidecar t st h s g i equals: (1) .ok (.reject \"partial message is semantically empty\") iff n = 0; (2) .ok (.reject \"number of cells does not match number of set bits\") iff n ≠ 0 and c ≠ n; (3) .ok (.reject \"number of proofs does not match number of set bits\") iff n ≠ 0, c = n and r ≠ n; (4) .ok (.ignore \"group id's block has not been seen\") iff n ≠ 0, c = n, r = n and b = none; (5) .ok (.reject \"group id's block is of another fork\") iff n ≠ 0, c = n, r = n and ∃ x, b = some x and x.get? f = none; (6) .ok (.reject \"group id's block failed validation\") iff n ≠ 0, c = n, r = n and ∃ x block, b = some x, x.get? f = some block and e = none; (7) .ok (.reject \"group id's slot does not match the block's slot\") iff n ≠ 0, c = n, r = n and ∃ x block y, b = some x, x.get? f = some block, e = some y and g.slot h ≠ block.slot; (8) .ok (.reject \"bitmap length does not match commitments length\") iff n ≠ 0, c = n, r = n and ∃ x block y, b = some x, x.get? f = some block, e = some y, g.slot h = block.slot and m ≠ (block.bidCommitments h).data.size; (9) .ok (.reject \"invalid sidecar kzg proofs\") iff n ≠ 0, c = n, r = n and ∃ x block y, b = some x, x.get? f = some block, e = some y, g.slot h = block.slot, m = (block.bidCommitments h).data.size and v = false; (10) .ok .accept iff n ≠ 0, c = n, r = n and ∃ x block y, b = some x, x.get? f = some block, e = some y, g.slot h = block.slot, m = (block.bidCommitments h).data.size and v = true. No other property is claimed.",
+  "novelty": "Searches on 2026-12-18 at EthLib@102cfcdc: merged pq-evm-blueprints research (upstream/research) contains exactly one occurrence of validateGloasPartialDataColumnSidecar, in gossip-partial-sidecar-outcomes-exact-classification, which classifies the Fulu validatePartialDataColumnSidecar stages (partialCountsOutcome, partialHeaderOutcome, partialCellsOutcome) and treats the Gloas entry as an opaque outcome; it states no Gloas gossip outcome. GitHub PR search on this repository for the function name returns only this PR #1909 (open) and closed #2301, the partial-message loop classification treating the entry as opaque. Open #1580 is the full-column validateGloasDataColumnSidecar taxonomy, #2515 the top-level gossip entry assembly; neither expands this function. Pinned EthLib Proofs.Gossip.Sidecar proves partialCountsOutcome_eq_* in header-count form, validateGloasPartialDataColumnSidecar_eq and _eq_accept under known-block, held-state and computed-KZG assumptions with partialCountsOutcome unexpanded, _eq_ignore with counts unexpanded, and _of_failed one-directionally. This theorem restates none of those: it expands the counts at Gloas (no header, so empty iff no set bit) and gives every one of the ten outcomes, including the other-fork reject of the forked store, with its exact reason string, iff every earlier check passes and its own check first fails.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1580",
+      "relationship": "Open #1580 exact first-failure taxonomy of the full-column validateGloasDataColumnSidecar; the size/form pattern followed here, but a different function with seen, subnet, clock and shape checks and no partial counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1653",
+      "relationship": "Open #1653 partial data-column sidecar classification: field names, headers empty from Gloas, maximum size and header inclusion; no gossip validation outcome."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1378",
+      "relationship": "Open #1378 exact reading of verifyPartialDataColumnSidecarKzgProofs set bits; here that verifier appears only as the final = false / = true condition of the gossip chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1274",
+      "relationship": "Merged #1274 PeerDAS sidecar validation fork taxonomy for full-column shape and block binding; no partial-column gossip outcomes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Gossip/Sidecar.lean",
+      "relationship": "Pinned validateGloasPartialDataColumnSidecar and partialCountsOutcome definitions proved against, in check order counts, unseen block, other-fork block, failed block, group slot, bitmap length, KZG proofs."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7594",
+      "relationship": "EIP-7594 PeerDAS: data columns, cells and partial column messages carrying the cells a bitmap marks."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+      "relationship": "EIP-7732 enshrined proposer-builder separation: from Gloas the blob commitments a sidecar answers to are those of the builder bid of its block."
+    }
+  ],
+  "research_direction": "Exact first-failure taxonomy of Gloas partial data-column sidecar gossip validation over EthLib.Consensus.DataAvailability types",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Gossip/Sidecar.lean",
+        "title": "EthLib Consensus Gossip Sidecar",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned partialCountsOutcome and validateGloasPartialDataColumnSidecar: counts first, then forked block lookup, other-fork reject, held state, group slot, bitmap length against bid commitments, and KZG proofs, with the exact reason strings stated in the claim.",
+        "priority_evidence": "Pinned EthLib@102cfcdc, Gossip/Sidecar.lean read at the pinned commit."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/DataAvailability/Column.lean",
+        "title": "EthLib Consensus DataAvailability Column",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned PartialDataColumnSidecar, PartialDataColumnGroupID, headers (none from Gloas), BeaconBlock.bidCommitments and verifyPartialDataColumnSidecarKzgProofs that the theorem quantifies over.",
+        "priority_evidence": "Pinned EthLib@102cfcdc, DataAvailability/Column.lean read at the pinned commit."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7594",
+        "title": "EIP-7594 PeerDAS",
+        "authors": [
+          "Ethereum contributors"
+        ],
+        "relationship": "Normative PeerDAS partial column messages: some cells of one column, marked by a bitmap, with their proofs.",
+        "priority_evidence": "Normative EIP text at eips.ethereum.org, read for this submission."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732 Enshrined Proposer-Builder Separation",
+        "authors": [
+          "Ethereum contributors"
+        ],
+        "relationship": "Normative source of the bid commitments that replace the sidecar header from Gloas.",
+        "priority_evidence": "Normative EIP text at eips.ethereum.org, read for this submission."
+      }
+    ],
+    "discovery_basis": "Reading pinned Gossip/Sidecar.lean at EthLib@102cfcdc: validateGloasPartialDataColumnSidecar runs partialCountsOutcome, then the forked block lookup with its other-fork reject, held state, group slot, bitmap length against bid commitments and KZG proofs; DataAvailability/Column.lean gives headers = #[] from Gloas, so the empty check expands to no set bit. Upstream proofs leave the counts unexpanded in the Gloas outcomes and give no exact iff per reject reason, and the only merged record naming the function treats it as opaque. The ten outcomes were modelled in Python first (218,432 boundary and randomized cases, 0 fails, exactly one outcome per case), then proved in Lean by case analysis on the counts, the two lookups, the fork projection, slot, bitmap length and the KZG outcome."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-partial-column-gossip-first-failure-taxonomy.json",
+    "reproduce": "Run pnp check research/submissions/gloas-partial-column-gossip-first-failure-taxonomy.json --lean against pinned EthLib@102cfcdc."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb6bfc113c6c60d6b4befa9f5e6be36989539c950",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof produced by an AI agent (Muse Spark) for the contributor of record, who reviews, opens the pull request, and signs the claim. The agent performed the merged and open PR novelty searches and the Python cross-check.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Compiled locally against a stub replication of the pinned shapes (sidecar, group, forked store lookups with Forked.get?, ValidationResult, rejectUnless, partialCountsOutcome and validateGloasPartialDataColumnSidecar bodies; the KZG verifier opaque) under Lean 4.36.0, exit 0, axioms [propext, Classical.choice, Quot.sound], no sorry/native_decide; EthLib oleans and the pinned full Lean Docker image are unavailable in this environment, so the hosted verification against the pinned import is authoritative. The theorem is conditional on the lookup, count and KZG equalities for b, e, n, c, r, m and v, which are always instantiable with the actual computed values. It characterizes only the ten gossip outcomes stated; KZG validity itself enters only as v = false / v = true for the computed verifyPartialDataColumnSidecarKzgProofs outcome, with no separate claim about column index range, cell contents, subnet, clock or seen-sidecar state, none of which this pinned function reads."
+}

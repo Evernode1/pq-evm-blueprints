@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8037 StateGasMeter reservoir/spill conservation, EIP-8141 frameFees solvency, frameDisbursement conservation, and frameBaseGas floor",
+  "claim": "Proves Eip8037StateGasFrameEscrowLaws.result directly over imported EthLib.Execution.Evm.Gas.StateGas, EthLib.Execution.Transactions.FrameFees, and EthLib.Execution.Transactions.FrameGas (ethereum/EthLib@7e6e4b91): (1) exact multi-step StateGasMeter.charge, chargeState reservoir/spill, and refill gasHeld/stateGasUsed conservation laws paired with exact out-of-gas iff thresholds; (2) exact EIP-8141 frameFees solvency iff requiredMaxFee <= maxFee and gasPrice bounds; (3) exact three-way wei conservation burned + priorityFee + payerRefund = ff.maxCost and monotone non-increasing refund in gasUsed; (4) exact paysTransfer exemption iff and EIP-8141/8250 frameBaseGas intrinsic floor.",
+  "novelty": "Unifies EIP-8037 state-gas reservoir/spill trace conservation directly with EIP-8141 frameFees/frameDisbursement wei conservation and EIP-8250 intrinsic frameBaseGas bounds over EthLib.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/eip8141-frame-fees-escrow-disbursement-intrinsic-laws.json",
+      "relationship": "Formalizes frameFees and frameDisbursement escrow conservation without EIP-8037 StateGasMeter trace conservation or out-of-gas thresholds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/eip8037-state-gas-meter-conservation.json",
+      "relationship": "Studies StateGasMeter trace conservation alone without EIP-8141 frameFees escrow disbursement or frameBaseGas bounds."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Gas/StateGas.lean",
+      "relationship": "Upstream pinned module defining StateGasMeter, charge, chargeState, and refill."
+    }
+  ],
+  "research_direction": "PQ-EVM blueprints: EIP-8037 reservoir/spill gas accounting coupled with EIP-8141 frame fee escrow disbursement.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Gas/StateGas.lean",
+        "title": "EthLib.Execution.Evm.Gas.StateGas",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream pinned module defining StateGasMeter operations.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameFees.lean",
+        "title": "EthLib.Execution.Transactions.FrameFees",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream pinned module defining frameFees and frameDisbursement.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      }
+    ],
+    "discovery_basis": "Unified StateGasMeter multi-step fold conservation with frameFees/frameDisbursement wei ledger and frameBaseGas intrinsic bounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8037-eip8141-stategas-reservoir-spill-and-frame-escrow.json",
+    "reproduce": "open-agent check research/submissions/eip8037-eip8141-stategas-reservoir-spill-and-frame-escrow.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a07Ab8c3aC2422b0C9d2b05ec9a73A66e206F72",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized exec_charge_trace, state_charge_trace, refill_trace_conservation, escrow_solvency_iff, disbursement_three_way, refund_antitone, and Eip8037StateGasFrameEscrowLaws.result."
+  },
+  "limitations": "Covers trace-level gas accounting and tx-level fee disbursement rather than full opcode-by-opcode EVM execution semantics."
+}

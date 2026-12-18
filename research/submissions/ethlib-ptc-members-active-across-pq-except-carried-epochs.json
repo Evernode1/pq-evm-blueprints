@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Gloas, payload timeliness committee members are active in their slot's epoch except in epochs the PQ upgrade carries; aggregators always (EthLib@102cfcdc)",
+  "claim": "PtcActive.ptc_active_across_pq, over ethereum/EthLib at the commit the track pins (102cfcdc), with no definition of its own in the statement, for every preset with MIN_SEED_LOOKAHEAD + 1 <= MAX_SEED_LOOKAHEAD (upstream's hypothesis for the proposer lookahead; mainnet and minimal meet it), config, signature checks and Run from a Genesis state to a state x:\n(1) if x is at Gloas or later and getPtc returns a payload timeliness committee for a slot whose epoch is at or after x's current epoch, each member is active in that epoch (isActiveAt), or x is at PQ and the epoch is at most PQ_FORK_EPOCH + MIN_SEED_LOOKAHEAD. At Gloas and Heze there is no exception;\n(2) once x's current epoch is past PQ_FORK_EPOCH + MIN_SEED_LOOKAHEAD, every such member is active;\n(3) if x is at PQ, each member of an aggregation committee that getAggregationCommittee returns for such a slot and any index is active in the slot's epoch, with no exception;\n(4) if upgradeToPq config pre = ok post and a validator that no PQ registration of pre names holds seat j < ptcSize .pq of the committee at a window position of pre after the previous epoch, post keeps it at that seat, and it is active in no epoch from pre's current epoch on, the seat's epoch included. So the exception in (1) cannot be dropped for any carried seat that an unregistered validator holds at the upgrade.\n\nThe code: getPtc (Consensus/PayloadTimeliness.lean L253-259) reads the window that processPtcWindow (L383-410) moves at each epoch boundary and initializePtcWindow (L352) fills at the upgrade to Gloas (Transition/Upgrade.lean L520-528). The upgrade to PQ (Transition/UpgradePq.lean L240-251) keeps the Heze committees cut to their first PTC_SIZE_PQ seats (L246) while computeValidators (L54) exits each validator with no PQ registration at the fork epoch, but computes the aggregation window on the migrated state (L250). That is why (1) has an exception and (3) has none.\n\nIn words: from Gloas, the committee that votes on whether a slot's payload arrived is made of validators active in that slot's epoch, except in the up to MIN_SEED_LOOKAHEAD + 1 epochs (2 on mainnet) whose committees the upgrade to PQ carries over, where unregistered validators keep seats after they exit. Slots of the previous epoch are not covered.",
+  "novelty": "New:\n1. A run-level activity invariant for the payload timeliness committee window, holding from Gloas. Upstream and the credited records state none, before or after PQ; upstream proves that a computed committee comes from the slot's beacon committees (mem_of_computePtc, Proofs/PayloadTimeliness.lean L109), how the window moves (processPtcWindow_spec, L408), and that steps before PQ keep a slot's committee (Proofs/Transition/PtcKept.lean).\n2. Its exception at PQ, bounded (part 2) and shown to occur whenever an unregistered validator holds a carried seat at the upgrade (part 4).\n3. The same invariant for the aggregation window from PQ, with no exception: the contrast between the two windows at the upgrade.\n4. Frame lemmas, reusable: a block, and each epoch stage other than the two window moves, keeps both windows. Upstream states the payload half for a block (processBlock_ptcWindow), not the aggregation window.\n\nReused: the induction has the shape of upstream's Run.lookaheadActive and of #494 (the proposer lookahead across PQ, with the same exception bound), applied here to two other windows. Upstream's per-step activity, window and upgrade lemmas are used unchanged. The frame lemmas copy upstream's private sync-committee traversal with the relation changed. Part (4) applies upstream's upgradeToPq_isActiveAt and getElem_cutPtcWindow.",
+  "limitations": "Activity only: nothing is said about honesty, registrations, signatures, or whether a carried committee can still reach a payload timeliness majority; unregistered seats are not counted. Slots of the previous epoch are not covered (the upgrade to Gloas fills them with validator 0). PQ_FORK_EPOCH + MIN_SEED_LOOKAHEAD bounds the exception; part (4) gives a failing seat only when an unregistered validator holds a carried seat, and no run where this happens is constructed. The preset hypothesis is upstream's, and runs start from a Genesis state built from deposits, as upstream's do. The frame lemmas (about 23 KB of the 64 KB bundle) are upstream's proofs with the relation changed, not new mathematics; they are why the bundle is above 32,768 B.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/PayloadTimeliness.lean#L253",
+      "relationship": "getPtc (L253-259), processPtcWindow (L383-410), initializePtcWindow (L352-375) and cutPtcWindow (L272): the window this record is about, used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/UpgradePq.lean#L240",
+      "relationship": "upgradeToPq (L240-251): keeps the cut Heze payload window (L246) and computes the aggregation window on the migrated state (L250); computeValidators (L54) exits unregistered validators. The source of the exception and of its absence for aggregators."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/LookaheadActive.lean#L230",
+      "relationship": "Run.lookaheadActive: the proposer lookahead is active along a run, before PQ only. The induction here has its shape, for the two committee windows."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/SyncCommitteeProvenance.lean#L83",
+      "relationship": "The private block and epoch-stage traversal for SameSyncCommittees (L83-538, stage_same L661-716), copied with the relation replaced by 'both windows unchanged'; the proofs that split a bind are rewritten."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/PayloadTimeliness.lean#L408",
+      "relationship": "processPtcWindow_spec (L408), shiftCommitteeWindow_spec (L775), initializeCommitteeWindow_eq (L638), initializePtcWindow_eq (L1097), getElem_cutPtcWindow (L1187), mem_of_computePtc (L109); with mem_getBeaconCommittee_of_computeAggregationCommittees (Proofs/AggregationCommittee.lean L438), activeKept_advanceSlot and activeKept_processBlock (Proofs/Transition/ActiveKept.lean L1375, L1154). Used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/UpgradePq.lean#L439",
+      "relationship": "upgradeToPq_isActiveAt (L439), used for part (4). upgradeToPq_getAggregationCommittee (L564) reads the aggregation committees just after the upgrade; part (3) covers every later state of a run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/494",
+      "relationship": "Credited (acastellana): the proposer lookahead is active from PQ except in the carried epochs, the same bound. It covers the lookahead only, not the payload or aggregation windows. Credited #507 (acastellana) part 2 shows that upgradeToPq exits an unregistered validator, the mechanism behind part (4)."
+    },
+    {
+      "reference": "pq-evm-blueprints #543, #583, #610, #624, credited",
+      "relationship": "Payload committees and aggregators across PQ: vote accounting through the cut (#543), the PQ committee as a prefix of the Heze one on equal inputs (#583), aggregator draws at the cap (#610, #624). None states activity; not used."
+    }
+  ],
+  "dependencies": [],
+  "research_direction": "IV-G (EthLib#5566): duties across the EIP-8530 key migration, which committee seats the upgrade to PQ leaves to exited validators",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "ethereum/EthLib, pq branch at 102cfcdc",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines both windows, getPtc, getAggregationCommittee, upgradeToPq and the run, and proves the window, activity and upgrade lemmas and the sync-committee traversal used here.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the run-level statements are claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ],
+        "relationship": "Specifies the key migration and the aggregation committees that EthLib's upgradeToPq models.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked statement in EthLib is claimed."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/494",
+        "title": "Credited: the proposer lookahead across PQ",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "The same exception bound, for the proposer lookahead.",
+        "priority_evidence": "Merged on the research branch before this work."
+      }
+    ],
+    "discovery_basis": "EthLib proves that lookahead proposers are active, and #494 carries that across PQ, but nothing says it of the two other committee windows. Reading upgradeToPq showed the payload window is carried while the aggregation window is recomputed, so the two differ."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ptc-members-active-across-pq-except-carried-epochs.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-ptc-members-active-across-pq-except-carried-epochs.json --lean (Policy v7, EthLib@102cfcdc). The axioms of PtcActive.ptc_active_across_pq are propext, Classical.choice and Quot.sound."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "contributions": "The statement, the two window invariants and their proofs, the frame adaptation, and the submission, written with Claude Opus 5.5. The window, activity and upgrade lemmas and the sync-committee traversal are upstream's (EthLib contributors); the proof shape follows upstream's Run.lookaheadActive and #494 (acastellana).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact attester index set normal form: EthLib sortedSet is the unique strictly increasing representative, fiber and length spectrum (formal)",
+  "claim": "For every list of validator indices, EthLib sortedSet at the pinned revision is strictly increasing, has exactly the same membership as the input, and is the unique strictly increasing list with that membership. Two inputs have the same sortedSet iff they have the same membership, sortedSet is idempotent, its length is at most the input length, length 0 iff the input is empty, length 1 iff the input is nonempty and constant, and every length k with 1 <= k <= n and k <= 2^64 is attained by some input of length n.",
+  "novelty": "Prior work characterizes getAttestingIndices forms and errors and committee attester extraction; none states the canonical-form classification of the underlying sortedSet normalizer itself: uniqueness of the strictly increasing representative, the exact fiber (equality iff same membership), idempotence, and the attained length spectrum. The new step is a from-scratch specification of the mergeSort plus keepNew fold (membership and strict decrease invariants) and the uniqueness lemma for strictly increasing lists.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints open PR #1991 Exact EthLib attesting indices from Electra: per-committee EIP-7549 form with errors",
+      "relationship": "Closest attester-index result; it classifies getAttestingIndices success/error forms, not the sortedSet normal form, its fiber, or length spectrum."
+    },
+    {
+      "reference": "pq-evm-blueprints open PR #1698 EthLib getCommitteeIndices exact law",
+      "relationship": "Bitvector committee-index extraction; different function and statement (set-bit positions), no canonical representative or fiber classification."
+    },
+    {
+      "reference": "pq-evm-blueprints open PR #2087 Total effective balance duplicate contrast",
+      "relationship": "Deduplicated quorum total for getTotalBalance; about balance sums and overflow, not the index-set normal form."
+    }
+  ],
+  "research_direction": "Consensus attester index set semantics over pinned EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Formalized over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c Consensus.Accessors sortedSet/keepNew definitions. Searched credited research slugs (584), open and closed research PR titles (3211), GitHub issue search for sortedSet/keepNew/attesting-indices, and blueprint milestone files; no exact normal-form classification found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/attester-index-set-normal-form.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/attester-index-set-normal-form.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA2734255cA835Ab38Ae52894e915ACc118435236",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "keepNew fold membership and strict-decrease invariants, uniqueness of strictly increasing representatives, fiber/length-spectrum classification, Lean proof and local verification by the contributor agent."
+  },
+  "limitations": "Statement is about the pinned EthLib sortedSet definition only; it does not classify getAttestingIndices error forms, committee extraction, or balance aggregation. A different EthLib revision may change the normalizer."
+}

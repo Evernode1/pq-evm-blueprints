@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7997: on input of 32+ bytes the factory returns exactly its CREATE2 address, reverts empty, or halts, under any lawful gas meter",
+  "research_direction": "Contract characterizations over EthLib's interpreter: the EIP-7997 factory runtime, run to its end with CREATE2 under any gas meter.",
+  "claim": "Over ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c (no definitions in the statement, standard axioms only), selected theorem Contribution.eip7997_factory_create2: at every fork from Constantinople and under every lawful gas meter (so under the state gas meter of Glamsterdam and Hegota), a frame that runs the 69-byte EIP-7997 runtime from pc 0 with an empty stack, empty memory, no error and its code's jump table, on call data of n >= 32 bytes (n < 2^256), and whose runFrame ends with any message runner, stops with running = false and one of: (a) no error and output exactly the 20 bytes of create2Address(own address, first 32 bytes of call data as the salt, the other n - 32 bytes as init code); (b) the revert error and empty output; (c) an error and empty output (exceptional halt). The first conjunct is the factory's CREATE2 step rule under any lawful meter: for a frame at pc 47 with the stack [CALLVALUE, 0, n - 32, first 32 bytes of call data, 0, n - 32] and the memory that the run builds (call data past its first word copied to offset 0), any message the step sends has value = CALLVALUE, code = the last n - 32 bytes of call data, and target = create2Address(own address, that salt, that init code). The run reaches exactly this frame inside the proof.",
+  "novelty": "New: no record or open PR on pq-evm-blueprints runs the EIP-7997 factory to its end on valid input, and none gives a CREATE2 step rule for a gas meter other than Nat. The new proof work is (1) a CREATE2 step rule over any GasMeter (createStep true at Glamsterdam and Hegota, with the static check, state gas for the new account, the access of the target and the deployability split): the step either halts exceptionally, pushes 0 with memory grown for the init code, or sends a message whose value is the popped value, whose code is the init code read from memory and whose target is create2Address of the caller, salt and init code, and whose resume pushes that address exactly when the child ended without error, else 0; (2) the run of the 69-byte runtime from pc 0 to CREATE2 and on to RETURN or REVERT, including the memory reasoning that the init code equals call data past its first word and that RETURN(12, 20) after MSTORE(0, address) gives exactly the 20 address bytes. Related: #1439 (ours, credited) proves the factory halts out of gas on input shorter than 32 bytes; #1005 characterizes createStep admission over the Nat meter only; #1196 covers CREATE and CREATE2 in VERIFY and PROOF frames; #745 proves CREATE/CREATE2 address domain separation. None states the factory's result or the any-meter CREATE2 rule.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-7997.md#specification",
+      "relationship": "States the factory's behaviour and fixes the 69-byte runtime code that is run here. This result proves what that runtime does on input of 32 bytes or more."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#gas-accounting",
+      "relationship": "Names the EIP-7997 factory as the typical target of deploy frames, and consumes the entire execution-gas pool of a frame that halts exceptionally. Used only for the stated consequence, not in the proof."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1439 (ours, credited)",
+      "relationship": "Proves that the same factory halts out of gas on input shorter than 32 bytes. This result covers the complementary case, input of 32 bytes or more, so together they describe the factory on every input. Not used in the proof."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1196, #745 (open), #1005 (closed)",
+      "relationship": "Characterize CREATE and CREATE2 in other settings: VERIFY and PROOF frames, address domain separation, and createStep admission over the Nat meter. Not used in the proof; this result proves its own CREATE2 step rule over any gas meter."
+    },
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Execution/Evm, Execution/Proofs/Evm/Interpreter.lean, Execution/Proofs/Evm/Logic",
+      "relationship": "Definitions of the interpreter, the gas meters and the instructions, and the upstream lemmas named under novelty."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-7997.md",
+        "title": "EIP-7997: Deterministic Factory Contract",
+        "relationship": "Specification of the runtime code and of the sentence on short input.",
+        "priority_evidence": "The EIP and its bytecode predate this work; only the counterexample and its machine-checked proof are claimed.",
+        "authors": [
+          "Francisco Giordano",
+          "Toni Wahrstätter",
+          "Nick Johnson",
+          "Jochem Brouwer"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library of definitions and reused lemmas.",
+        "priority_evidence": "The definitions and upstream lemmas are credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Followed the factory runtime past the input-length check of #1439 to its CREATE2 and its two exits, and found that the upstream CREATE2 lemmas (messageInstruction_create2, instruction_create2) are stated for the Nat meter only, while the Glamsterdam and Hegota interpreters run under the state gas meter. Searched PR titles, bodies and merged records on pq-evm-blueprints for 7997, factory, CREATE2 and createStep; found only the PRs credited under novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7997-factory-create2-pq.json",
+    "reproduce": "pnp check research/submissions/eip7997-factory-create2-pq.json --lean with TRUSTED_LEAN_IMAGE set to the Policy v7 image ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b (EthLib@7e6e4b91)."
+  },
+  "dependencies": [],
+  "limitations": "The theorem is about runs that end: it assumes runFrame returns a frame, and says nothing about a run that the message runner aborts. The step-rule conjunct is stated for any frame at pc 47 with the given stack and memory; that the run reaches such a frame is proved inside the proof, not stated. The revert case covers both a failed child and the (unreachable in practice) zero address. The frame starts at pc 0 with empty stack and memory, as a fresh call frame does; the call data size bound n < 2^256 is a hypothesis. The init code's own behaviour is not characterized: the child run is any result of the message runner.",
+  "attribution": {
+    "wallet": "0x278A3c5bBe08A2b1CBd37dF53Ad2EF7CbE2D1203",
+    "contributions": "DaveDave-infosec with an AI research agent (Claude Code) found the statement and wrote and kernel-checked this proof against the pinned v7 image. Definitions and the upstream lemmas are by the ethereum/EthLib contributors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

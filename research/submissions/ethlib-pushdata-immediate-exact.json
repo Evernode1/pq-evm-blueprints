@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib pushData: PUSH immediate bound, split law and zero padding",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91, Contribution.result gives the exact decoding of EthLib.Execution.Evm.pushData, the word every PUSH0..PUSH32 instruction pushes, with zero custom definitions in the statement and dependencies []. For any code and pc: pushData code pc 0 = 0; for m at most 32 the word is below 256^m; for m+n at most 32 the (m+n)-byte immediate splits exactly as high part times 256^n plus the following n-byte immediate; an immediate window starting at or past the end of the code reads as 0; the one-byte immediate is exactly that code byte, or 0 past the end; and the word is determined by the m immediate bytes alone, for any code and pc sharing that window. This is the immediate-decoding law bytecode refinement of PUSH-heavy verifier contracts relies on when it reads embedded constants and tables out of deployed code.",
+  "novelty": "Duplicate check 2026-12-14: GitHub search in MuncleUscles/pq-evm-blueprints PRs returned 0 hits for pushData in any state, and no credited slug on the research branch mentions pushData or PUSH immediate decoding; the pinned EthLib tree has no proof about pushData. Neighbouring credited and open work covers opcode tables, jump destinations, exponentBytes and EXP gas, and MLOAD/MSTORE round-trips, none of which states the bound, split, zero-padding or window-determination laws of the PUSH immediate itself. This is a function-level exact characterisation over the real EthLib definition, not a parameter census and not a transcribed redefinition.",
+  "prior_art": [
+    {
+      "reference": "Yellow Paper Appendix H.2 (Shanghai version), PUSHn: https://github.com/ethereum/yellowpaper/blob/efc5f9a1f356cba376c978eedb63cb0363c2aa85/Paper.tex",
+      "relationship": "Normative source of the PUSH immediate semantics, including reading code bytes as zero past the end; the theorem characterises EthLib's pushData, not the paper text."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Evm/Instructions/StackOnly.lean (pushData, pushN) and EthLib/Execution/Evm/Machine/Memory.lean (bufferRead)",
+      "relationship": "Pinned definitions the theorem characterises; no upstream proof states these laws."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1358 (exponentBytes and EXP gas law)",
+      "relationship": "Neighbouring stack-instruction exact law for EXP pricing; disjoint function and statement, no overlap with pushData decoding."
+    }
+  ],
+  "research_direction": "Upstream-ready EthLib EVM bytecode refinement: exact PUSH immediate decoding laws.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/yellowpaper/blob/efc5f9a1f356cba376c978eedb63cb0363c2aa85/Paper.tex",
+        "title": "Ethereum Yellow Paper, Appendix H.2",
+        "authors": [
+          "Gavin Wood"
+        ],
+        "relationship": "Normative PUSHn immediate semantics that EthLib formalises as pushData.",
+        "priority_evidence": "Appendix H.2 defines the pushed word from the code bytes after the opcode, with code read as zero past its end."
+      }
+    ],
+    "discovery_basis": "Searched credited research-branch slugs (561) and GitHub PRs in all states for pushData on 2026-12-14: 0 hits. Read the pinned StackOnly.lean and Machine/Memory.lean definitions and proved the specification directly against a local build of the pinned EthLib import closure."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pushdata-immediate-exact.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against EthLib.Execution.Evm.Instructions.StackOnly (EthLib@7e6e4b91); exit code 0 and axioms of Contribution.result are only propext, Classical.choice, Quot.sound. Or run pnp check on this submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclaimed pushData target, stated the exact immediate-decoding specification, and wrote and locally verified the Lean proof against the pinned EthLib closure."
+  },
+  "limitations": "Characterises only the immediate word pushData computes, not pushN gas charging, stack limits, or pc advance. The bound and split clauses are stated for immediates of at most 32 bytes, the PUSHn range; wider readings wrap modulo 2^256 and are not characterised. Window determination compares optional code bytes, so windows that differ only past both code ends agree."
+}

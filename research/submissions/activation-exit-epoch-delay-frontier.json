@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib activation-exit epoch delay frontier: iterated delay, overflow threshold and slot delay (computeActivationExitEpoch)",
+  "claim": "For EthLib at the pinned revision 7e6e4b91, Contribution.result classifies computeActivationExitEpoch (EthLib/Consensus/Time.lean), the epoch in which an activation or exit starting in a given epoch takes effect, exactly and with zero bundle-defined helpers in the statement. For every preset and epoch there are only two outcomes: success landing exactly 1 + MAX_SEED_LOOKAHEAD epochs later (strictly later, with that exact difference), or the overflow error, and the second holds exactly when epoch + 1 + MAX_SEED_LOOKAHEAD reaches 2^64. The step is injective and strictly monotone where it succeeds, and success is downward closed in the starting epoch. Iterating the step n times lands exactly n delays later when epoch + n * (1 + MAX_SEED_LOOKAHEAD) is below 2^64, and otherwise returns the overflow error, with no other outcome. Jointly with computeStartSlotAtEpoch and computeEpochAtSlot, the first slot of the delayed epoch is exactly (1 + MAX_SEED_LOOKAHEAD) * SLOTS_PER_EPOCH slots after the first slot of the epoch, and each start slot maps back to its epoch. On the mainnet preset the delay is exactly 5 epochs, success holds exactly below the 2^64 - 5 threshold, and the slot delay is exactly 160 slots.",
+  "novelty": "Three-gate search on 2026-12-15: research-branch credited artifact slugs (546) contain no activation-exit delay result (the only activation-exit slug, pq-activation-exit-order-across-pq, is the activation-before-exit ordering across the PQ upgrade); open plus merged PR titles (3253 PRs, 1831 open, 666 merged) contain no activation-exit, exit-epoch-delay, seed-lookahead-delay or delay-frontier title (the nearest, PR2902, is the Electra upgrade earliest-exit frontier over upgrade state, not the delay function); and GitHub issue body search for computeActivationExitEpoch returns one hit, PR3028, which uses the function as the first subcomputation of the registry-updates stage and does not classify its delay, iteration, injectivity, monotonicity or slot delay. EthLib's own Proofs/Time gives only the one-step success iff; the overflow dichotomy, fiber and monotonicity laws, the exact iterated closed form with its sharp overflow threshold, the joint slot delay and the mainnet 5-epoch/160-slot values are new.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Time.lean",
+      "relationship": "Defines computeActivationExitEpoch, computeStartSlotAtEpoch and computeEpochAtSlot at the pinned revision; the present result is their exact delay classification."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Proofs/Time.lean",
+      "relationship": "Upstream one-step success iff for computeActivationExitEpoch and start-slot laws, composed here into the dichotomy, iteration and slot-delay frontier; upstream states none of those."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3028",
+      "relationship": "Registry-updates epoch-transition stage classification; calls computeActivationExitEpoch as a subcomputation, does not classify the delay function itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2902",
+      "relationship": "Electra upgrade earliest-exit frontier over upgrade state; not the activation-exit delay, its iteration or its slot delay."
+    }
+  ],
+  "research_direction": "EthLib consensus time: exact activation/exit delay, seed lookahead and slot-epoch conversion frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Time.lean",
+        "title": "EthLib consensus time definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines computeActivationExitEpoch and the slot-epoch conversions at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-15: 546 credited research artifact slugs, 3253 open/closed PR titles (1831 open, 666 merged), and GitHub body search for computeActivationExitEpoch (1 hit, PR3028, a consumer). No equivalent delay frontier found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/activation-exit-epoch-delay-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and imports EthLib.Consensus.Proofs.Time, EthLib.Consensus.Preset (pinned EthLib@7e6e4b91); audit axioms propext, Classical.choice, Quot.sound. A signature-identical stub of the pinned declarations and upstream iff lemmas was verified locally 2026-12-15, lean --trust=0 exit 0; pinned-library compile pending."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa13e98aE163DD431F603C9Ef973b2c85f69ed4Ec",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact EthLib activation-exit epoch delay frontier: overflow dichotomy, injectivity, strict monotonicity, downward-closed success, exact iterated delay with sharp 2^64 threshold, joint first-slot delay, and mainnet 5-epoch/160-slot values, over the pinned computeActivationExitEpoch."
+  },
+  "limitations": "This classifies the delay function and its iteration and slot conversion only: it does not classify the activation or exit queues, churn limits, registry updates or any consumer that schedules a validator at the delayed epoch, and the mainnet values read the pinned Preset.mainnet fields. Pinned-library compilation not yet run locally; the signature-identical stub instantiation is kernel-verified."
+}

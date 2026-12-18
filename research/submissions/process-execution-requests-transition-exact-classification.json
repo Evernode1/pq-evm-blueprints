@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib CL execution-requests transition (processExecutionRequests)",
+  "claim": "For EthLib at the pinned revision, ProcessExecutionRequestsExact.result classifies exactly processExecutionRequests, the Electra-to-Fulu execution-layer requests stage run last by processOperations in the CL block transition (frontier: CL/EL transition; from Gloas the requests instead run with the parent payload, so this stage exists only for .pectra <= fork < .glamsterdam). In fixed order the deposit requests, then the withdrawal requests, then the consolidation requests of the block body each fold over the beacon state in block order, the withdrawal fold starting from the deposit fold's output state and the consolidation fold from the withdrawal fold's. Success is exactly the three folds succeeding in that order through the two intermediate states. Failure is exactly the first failing fold: a deposit-fold error, or a withdrawal-fold error after the deposit fold succeeds, or a consolidation-fold error after both earlier folds succeed, with the TransitionError propagated unchanged. Empty execution requests leave the state unchanged.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query processExecutionRequests processDepositRequest processWithdrawalRequest processConsolidationRequest) across the six track research artifacts and submissions and local proofs: processExecutionRequests has 5 hits, all wider pq-evm-blueprints records (deposit-budget-law and pq-* across-pq artifacts) that mention it inside larger constructions, and no local proof mentions it at all; none classifies this stage's success, intermediate states, first failure, or empty-requests identity. Adjacent records are disjoint: local process-operations-gloas-exact-classification covers the Gloas operations stage where requests run with the parent payload, parent-requests-transition-exact-classification covers the Gloas parent-requests stage and the per-request stages, and eip6110-deposit-request-intake, process-withdrawal-request-normal-form and process-consolidation-request-normal-form classify single per-request stages, not the Electra-to-Fulu three-fold sequencing stage proved here.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/Operations.lean",
+      "relationship": "Defines processExecutionRequests and its caller processOperations at the pinned revision; the present result is its exact success, intermediate-state, first-failure and empty-requests classification, proved from the definition."
+    }
+  ],
+  "research_direction": "EthLib CL/EL transition: processExecutionRequests Electra-to-Fulu stage, deposit/withdrawal/consolidation fold order, first-failure propagation, empty identity",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition",
+        "title": "EthLib CL block operations transition definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines processExecutionRequests, run last by processOperations from Electra to Fulu, at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/process-execution-requests-transition-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/process-execution-requests-transition-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact processExecutionRequests classification for EthLib: success exactly when the deposit, withdrawal and consolidation request folds succeed in that order through the two intermediate states; failure exactly at the first failing fold with its TransitionError propagated unchanged; and empty execution requests leave the beacon state unchanged.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned processExecutionRequests stage sequencing only: the per-request internals of processDepositRequest, processWithdrawalRequest and processConsolidationRequest are treated as fold stages, so their individual checks and state updates are not classified here, nor are the Gloas parent-requests stage or the other processOperations stages."
+}
