@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib engine_newPayload terminal check exact frontier: Paris bypass, acceptance interval, sharp endpoints",
+  "claim": "Over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib.Engine.NewPayload (passesTerminalCheck, with isTerminalPowBlock), for every transition configuration c, total difficulty t and parent block p, with T the configured terminal total difficulty and d the parent header difficulty, with no hypotheses and no new definitions: (1) acceptance iff: passesTerminalCheck c t p = true iff Paris is at or before p.fork, or d <= t and T <= t and t < T + d; (2) pre-Paris interval: before Paris it passes iff max T d <= t and t < T + d, the exact acceptance interval for the total difficulty; (3) sharp lower endpoint: before Paris the least candidate total max T d passes iff 0 < T and 0 < d; (4) sharp upper endpoint: before Paris the total T + d never passes; (5) attainability: some total passes iff Paris is at or before p.fork, or 0 < T and 0 < d. This is step 2 of the Paris payload validation of engine_newPayload, the EIP-3675 transition-block gate a payload parent must pass at the Merge boundary: from Paris on every parent passes, before Paris exactly the terminal proof-of-work parent whose total crosses T within its own difficulty.",
+  "novelty": "Three-gate search on 2026-12-16. Credited ledger (562 research-branch submissions plus artifacts, full text): zero hits for passesTerminalCheck. Bricks index: zero hits for passesTerminalCheck and for isTerminalPowBlock. GitHub open+closed keyword search in pq-evm-blueprints: passesTerminalCheck 0 hits. Nearest neighbours are distinguished in prior_art: open PR 3557 characterises the inner isTerminalPowBlock crossing over two totals, not the engine_newPayload parent gate with its Paris fork bypass, difficulty guard and acceptance interval in the total; open PR 2956 classifies the consensus validateMergeBlock gate over the fork-choice store, a different entry; the closed transition-configuration census 1783 does not state this check. Upstream EthLib defines passesTerminalCheck in four lines and states no acceptance interval, endpoint or attainability law for it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Engine/NewPayload.lean",
+      "relationship": "Pinned upstream definition passesTerminalCheck, imported unchanged; the exact object specified by this theorem. Upstream states no acceptance interval, endpoint or attainability law for it."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-3675",
+      "relationship": "EIP-3675 transition block validity: a terminal proof-of-work block has total difficulty at least TERMINAL_TOTAL_DIFFICULTY while its parent total is below it. The normative clause this gate implements at the engine_newPayload entry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3557",
+      "relationship": "Open PR on the inner isTerminalPowBlock crossing over a block total and a parent total: threshold iff, sharp boundary, at most one crossing. It does not state the engine_newPayload parent gate: no Paris fork bypass, no difficulty guard relating the two totals, no acceptance interval or attainability in the total difficulty."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2956",
+      "relationship": "Open PR on the consensus validateMergeBlock gate over the fork-choice store, in configured-hash and difficulty modes. A different entry from the execution-layer engine_newPayload parent check classified here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1783",
+      "relationship": "Closed PR on the EthLib engine transition configuration. It does not state the passesTerminalCheck acceptance interval, endpoints or attainability."
+    }
+  ],
+  "research_direction": "Exact frontier of the EthLib engine_newPayload terminal parent check at the Merge boundary (EIP-3675).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Engine/NewPayload.lean",
+        "title": "EthLib Engine/NewPayload.lean (passesTerminalCheck)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines passesTerminalCheck, step 2 of the Paris payload validation of engine_newPayload: a parent from Paris on passes, before Paris the parent must be the terminal proof-of-work block. This bundle imports the definition unchanged and introduces no wrapper types.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in the Policy v7 stack; the upstream file defines the check in four lines with no accompanying acceptance-interval, endpoint or attainability theorem."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-3675",
+        "title": "EIP-3675: Upgrade consensus to Proof-of-Stake",
+        "authors": [
+          "Mikhail Kalinin"
+        ],
+        "relationship": "Normative transition block validity clause: total difficulty at least TERMINAL_TOTAL_DIFFICULTY and parent total difficulty below it, which the EthLib gate implements for the payload parent.",
+        "priority_evidence": "EIP-3675 is the normative specification of the Merge transition; its transition-block-validity section is cited by the pinned EthLib source itself."
+      }
+    ],
+    "discovery_basis": "Three-gate search on 2026-12-16: credited ledger full text (passesTerminalCheck 0), bricks index (passesTerminalCheck 0, isTerminalPowBlock 0), GitHub open+closed keyword search in pq-evm-blueprints (passesTerminalCheck 0); nearest open PRs 3557 (inner crossing) and 2956 (consensus merge gate) and closed 1783 distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/engine-newpayload-terminal-check-frontier-exact.json",
+    "reproduce": "pnp check research/submissions/engine-newpayload-terminal-check-frontier-exact.json --lean with the pinned Policy v7 eight-library trusted image (EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c). No dependencies; the only import is EthLib.Engine.NewPayload, theorem TerminalCheckFrontier.result, no sorry/native_decide/bv_decide, no new definitions. Locally verified 2026-12-16 in verifier-assembled form (import Init, the imports field, a wrapping namespace, then the source) with lean --trust=0 (Lean 4.36.0, exit 0, axioms propext and Quot.sound only); estimated statement about 2930 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x020b7adDD03cB13Fee5EE2C8Fe900D2963b02701",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark (Meta AI) ran the three-gate collision search over the credited ledger, bricks index and GitHub PRs, selected the EthLib engine_newPayload terminal parent check, and wrote the Lean proof against the pinned upstream definitions."
+  },
+  "limitations": "This specifies the terminal parent check in isolation: it proves no payload validation, fork-choice, state transition or total-difficulty accounting statement, and no claim about which totals or difficulties a real chain reaches. The Paris bypass and the degenerate threshold and difficulty cases are stated for every configuration, total and parent, reachable or not."
+}

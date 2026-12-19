@@ -1,0 +1,54 @@
+{
+  "attribution": {
+    "contributions": "Formulated and proved the exact unaligned MSTORE step law over imported EthLib mstoreStep: exact word-rounded memory growth, whole-word readback at the unaligned offset, and byte frame outside the window.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352"
+  },
+  "claim": "SELECTED THEOREM `UnalignedMstore.mstoreStep_unaligned_exact`. Directly over imported EthLib `EthLib.Execution.Proofs.Evm.Instructions.MemoryData` and `EthLib.Execution.Proofs.Evm.Gas.Memory` (ethereum/EthLib@7e6e4b91), for any fork and gas meter, any frame whose stack top two words are an offset `off` with `off.toNat % 32 ≠ 0` and a value `v`, whose memory size is a multiple of 32, and any successful `mstoreStep` result: the resulting memory size is exactly `max evm.memory.size (ceil32 (off.toNat + 32))`; the 32 bytes at the unaligned offset load back as exactly `v` (`loadWord (memoryReadBytes after.memory off.toNat 32) 0 32 = v`); and every byte below the window or at or above `off.toNat + 32` is unchanged. This is the step-level law for the non-word-aligned case: the written window straddles two memory words, growth rounds the window end up to a whole word, and no byte outside the straddled window moves.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-unaligned-mstore-exact-growth-readback.json",
+    "kind": "formal",
+    "reproduce": "Run `pnp check research/submissions/ethlib-unaligned-mstore-exact-growth-readback.json` and `pnp preflight PR_NUMBER --wait` on the pinned verifier; selected theorem is `UnalignedMstore.mstoreStep_unaligned_exact`."
+  },
+  "kind": "lemma",
+  "limitations": "States the successful-step law only: stack underflow and out-of-gas failure classification of mstoreStep, the exact gas charged (base plus memory-growth difference), MSTORE8/MCOPY/KECCAK256/RETURN unaligned windows, and MLOAD as a step (as opposed to the loadWord readback of the written window) are not addressed. Memory size is assumed a multiple of 32, as every frame keeps it.",
+  "novelty": "The credited EthLib memory word-list model covers word-aligned accesses only (offsets and sizes multiples of 32) and states that limitation explicitly; an unaligned MSTORE window straddles two words, where the aligned set-a-word form does not apply. This result is at the step level over the real EthLib mstoreStep: exact final memory size as the max of the old size and the word-rounded window end, exact readback of the written word at the unaligned offset, and the byte frame outside the window, in one statement anchored on mstoreStep itself. Checked against credited research submissions and open pull requests: no credited or open item states the unaligned mstoreStep growth/readback/frame law; open memory items concern buffer-level window/write algebra, extendMemory composition, MCOPY and RETURN classification, and memory-gas monotonicity, none of which gives the unaligned MSTORE step size, readback and frame together.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/198",
+      "relationship": "Credited EthLib memory word-list model; covers word-aligned accesses only and states that limitation, leaving unaligned offsets such as this straddling MSTORE window outside its model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3787",
+      "relationship": "Open buffer-level memory window and write algebra over bufferBytes/memoryWrite/memoryReadBytes; function-level laws, not the mstoreStep step law with exact growth size and readback at an unaligned offset."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2048",
+      "relationship": "Open extendMemory composition law (ceil32 invariance, alignment, additivity, idempotence); growth-function algebra, not the MSTORE step readback and byte frame."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Instructions/MemoryData.lean",
+      "relationship": "Pinned upstream EthLib module defining mstoreStep, loadWord and wordBytes, directly imported and extended here."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "The credited EthLib memory model limitations state word-aligned accesses only. Audited mstoreStep, chargeGasAndMemory and extendMemory at the pinned EthLib commit: a single unaligned range grows memory to the word-rounded window end, and the written word reads back whole with the outside bytes framed. Collision-checked against credited research submissions and open pull requests on 2026-12-18.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib.",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Instructions/MemoryData.lean",
+        "relationship": "Directly imported upstream definitions (mstoreStep, loadWord, wordBytes) extended with the unaligned step law.",
+        "title": "EthLib Execution Evm Instructions: MemoryData"
+      }
+    ]
+  },
+  "research_direction": "EVM memory step semantics in EthLib: exact growth, readback and frame for unaligned MSTORE windows straddling two words.",
+  "schema_version": 3,
+  "title": "Exact unaligned EthLib MSTORE step: word-rounded memory growth, whole-word readback and byte frame"
+}

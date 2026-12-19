@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Execution.Blocks.Rewards"
+  ],
+  "source": "namespace EthLibBlocksRewardsExactV2\n\nopen EthLib.Base\nopen EthLib.Execution.Blocks\n\ntheorem minerReward_add (fork : Fork) (m n : Nat) :\n    minerReward fork (m + n) = minerReward fork m + n * (blockReward fork / 32) := by\n  unfold minerReward\n  rw [Nat.add_mul]\n  omega\n\ntheorem minerReward_mono (fork : Fork) {m n : Nat} (h : m ≤ n) :\n    minerReward fork m ≤ minerReward fork n := by\n  unfold minerReward\n  have hm : m * (blockReward fork / 32) ≤ n * (blockReward fork / 32) :=\n    Nat.mul_le_mul_right _ h\n  omega\n\ntheorem ommerReward_anti (fork : Fork) {a b : Nat} (h : a ≤ b) :\n    ommerReward fork b ≤ ommerReward fork a := by\n  unfold ommerReward\n  apply Nat.div_le_div_right\n  apply Nat.mul_le_mul_right\n  omega\n\ntheorem ommerReward_le_blockReward (fork : Fork) (age : Nat) :\n    ommerReward fork age ≤ blockReward fork := by\n  unfold ommerReward\n  have hmul : (8 - age) * blockReward fork ≤ 8 * blockReward fork := by\n    apply Nat.mul_le_mul_right\n    omega\n  have hdiv : (8 - age) * blockReward fork / 8 ≤ (8 * blockReward fork) / 8 :=\n    Nat.div_le_div_right hmul\n  have heq : (8 * blockReward fork) / 8 = blockReward fork := by omega\n  omega\n\ntheorem result :\n    (∀ fork m n, minerReward fork (m + n) = minerReward fork m + n * (blockReward fork / 32)) ∧\n    (∀ fork m n, m ≤ n → minerReward fork m ≤ minerReward fork n) ∧\n    (∀ fork a b, a ≤ b → ommerReward fork b ≤ ommerReward fork a) ∧\n    (∀ fork age, ommerReward fork age ≤ blockReward fork) :=\n  ⟨minerReward_add, fun fork _ _ h => minerReward_mono fork h,\n   fun fork _ _ h => ommerReward_anti fork h, ommerReward_le_blockReward⟩\n\nend EthLibBlocksRewardsExactV2\n",
+  "theorem": "EthLibBlocksRewardsExactV2.result",
+  "dependencies": []
+}

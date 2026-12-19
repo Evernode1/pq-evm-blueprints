@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "title": "EthLib swapRemoveFirst iteration exact: n removals clear min(n,c) matches, match-free iff n>=c, duplicates survive one exit",
+  "research_direction": "Exact iteration frontier of EthLib swapRemoveFirst PQ-registration swap-removal: min(n,c) removals, duplicate survival",
+  "kind": "lemma",
+  "claim": "Proves Contribution.result in Lean 4.36.0 (import EthLib.Consensus.Mutators; no dependencies) over EthLib@102cfcdc swapRemoveFirst, the swap-removal by which a validator or builder exit removes its PQ registration from the registry list. Iterating the removal n times (a fold over List.range n) removes exactly min(n,c) elements, where c is the number of elements passing the test: the size and the remaining match count both drop by exactly min(n,c), every element failing the test is present after n removals exactly when it was present before, and the list is match-free exactly when c <= n. So clearing c duplicate registrations of one key takes exactly c removals and never fewer: #[1,2,1] still holds one match after one removal, none after two, and has size 1 after three.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-swap-remove-first-iteration-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-swap-remove-first-iteration-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact iteration frontier of EthLib swapRemoveFirst, the swap-removal used when a validator or builder exit removes its PQ registration: n iterated removals drop the size and the remaining match count by exactly min(n,c) for c initial matches, never remove a non-matching element, and leave the list match-free exactly when c <= n, so c duplicate registrations need exactly c removals (#[1,2,1] keeps one match after one removal, none after two, size 1 after three). Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The statement is about the pinned EthLib swapRemoveFirst entry point for an arbitrary array and test, iterated as a fold over List.range n; it does not model the BeaconState wrappers removeValidatorPqRegistration/removeBuilderPqRegistration beyond their shared removal operation, and it says nothing about which registration an exit should remove when duplicates exist beyond the exact count frontier.",
+  "novelty": "First result on swapRemoveFirst in the track (anonymous search: swapRemoveFirst, removeBuilderPqRegistration, duplicate registration removal, first match removal and eraseP swap concepts 0 relevant hits; earlier PQ-registration records cover queues, types, provenance and install, not exit removal). Upstream EthLib proves only single-step permutation/no-match/push lemmas; the iterated exact frontier min(n,c), the match-free threshold c <= n and duplicate survival are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Mutators.lean",
+      "relationship": "Pinned definition of swapRemoveFirst and removeValidatorPqRegistration; the docstring states the last element takes the found place, but no upstream theorem states the iterated removal frontier."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Builders.lean",
+      "relationship": "Pinned removeBuilderPqRegistration, the builder-side exit removal using the same swapRemoveFirst operation."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing on 2026-12-18: anonymous GitHub search over open+closed+merged PRs for swapRemoveFirst (0), removeBuilderPqRegistration (0), removeValidatorPqRegistration (1 consolidation record, not removal laws), duplicate registration removal (0), first match removal (0 relevant), eraseP swap (0); no prior merit rejection of this result and no neighbour stating iterated swap-removal counts. Definitions read at EthLib@102cfcdc; the frontier derived from the single-step permutation with List.eraseP by induction on the number of removals.",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Mutators.lean",
+        "priority_evidence": "Pinned EthLib@102cfcdc swapRemoveFirst definition imported by the artifact.",
+        "title": "EthLib Consensus Mutators pinned swapRemoveFirst definition",
+        "relationship": "Pinned swapRemoveFirst definition whose iterated removal count frontier the root theorem states; no upstream theorem states the iteration law."
+      },
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Builders.lean",
+        "priority_evidence": "Pinned builder PQ-registration removal using swapRemoveFirst.",
+        "title": "EthLib Consensus Builders pinned PQ-registration removal",
+        "relationship": "Pinned builder PQ-registration removal call site that uses swapRemoveFirst, giving the exit-removal context for the iteration frontier."
+      },
+      {
+        "authors": [
+          "EIP-8483 authors"
+        ],
+        "reference": "https://github.com/ethereum/EIPs/blob/03b1c726e1f3c8a2a3ad3a9793e7253c110bb811/EIPS/eip-8483.md",
+        "priority_evidence": "EIP-8483 PQ registration contracts whose registrations exit removal clears.",
+        "title": "EIP-8483 PQ registration contracts specification",
+        "relationship": "Specification of the PQ registration contracts whose registrations the pinned removal clears."
+      }
+    ]
+  }
+}

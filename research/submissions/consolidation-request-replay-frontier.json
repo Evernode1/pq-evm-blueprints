@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A replayed consolidation request is an exact no-op at every fork from Electra",
+  "claim": "Over ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96, ConsolidationRequestReplayFrontier.result proves exact replay protection for consolidation requests at the top-level consensus request transition. For every preset, fork from Electra, config with positive MIN_VALIDATOR_WITHDRAWABILITY_DELAY, beacon state, successor state and consolidation request, if processConsolidationRequest succeeds on the state and leaves the successor, then replaying the same request on the successor succeeds and returns the successor unchanged. This covers both branches: a same-key switch to compounding credentials and a distinct-key consolidation queueing, as well as requests the first run ignores.",
+  "novelty": "Upstream EthLib classifies a single consolidation request: with distinct keys a successful request either returns its state or queues its source when every acceptance condition holds, and a same-key request switches the validator to compounding credentials exactly when the switch check passes. Neither statement says what a second run on the successor does. The new step replays every guard on the successor. After a switch the validator carries compounding credentials, so the eth1-credential condition of the switch check fails. After a queueing the source exit epoch is the churn epoch, which is below FAR_FUTURE_EPOCH because adding the positive withdrawability delay to it succeeded in checked arithmetic, so the exit-epoch freshness condition fails, unless an earlier queue-full or churn gate already returns the successor. An ignored request leaves the state unchanged, so its replay is the same run. Hence no consolidation is queued twice, no switch is applied twice, and the pending-consolidation queue and churn are untouched by a replay.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Consensus/Transition/Requests.lean (processConsolidationRequest, queueConsolidation, isValidSwitchToCompoundingRequest), EthLib/Consensus/Proofs/Transition/Requests.lean (eq_or_queueConsolidation_of_processConsolidationRequest, ConsolidationAccepted, queueConsolidation_steps), EthLib/Consensus/Proofs/Mutators.lean (switchToCompoundingValidator_compounding)",
+      "relationship": "Pinned upstream definitions and theorems proved about: a successful distinct-key request returns its state or queues its source under the acceptance conditions, queueing writes the churn epoch as the source exit epoch with the withdrawability delay added in checked arithmetic, and a successful switch leaves compounding credentials."
+    },
+    {
+      "reference": "EIP-7251 consolidation requests and switch to compounding credentials",
+      "relationship": "Normative source of the two request branches, the pending-consolidation queue and the exit-epoch freshness condition whose failure stops a replay."
+    }
+  ],
+  "research_direction": "IV-G EthLib consensus layer: consolidation request replay protection at processConsolidationRequest",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "EthLib consolidation request transition and acceptance lemmas",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions proved about: processConsolidationRequest switches a same-key validator to compounding credentials or queues a distinct source to consolidate into its target, ignoring a request that fails a condition.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 named in the claim and prior art; duplicate search over credited and open pq-evm-blueprints records for processConsolidationRequest and consolidation request replay found a single-step normal form and queue-order results, but no replay of a successful consolidation request on its own successor."
+      }
+    ],
+    "discovery_basis": "Duplicate search over credited and open pq-evm-blueprints records for processConsolidationRequest and consolidation request replay; closest records give a single-step normal form or queue-order results, without replaying a successful consolidation request on its own successor."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/consolidation-request-replay-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/consolidation-request-replay-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof that a consolidation request replayed on its own successor is an exact no-op, in both the switch and queueing branches, over pinned EthLib."
+  },
+  "limitations": "This is about replaying the same consolidation request immediately on the successor state its own run leaves, with the same config, and it assumes a positive MIN_VALIDATOR_WITHDRAWABILITY_DELAY, as on mainnet. It does not cover a different request, replay after intervening transitions that change the registry, the epoch or the queues, or a zero-delay config in which a churn epoch of FAR_FUTURE_EPOCH could pass the freshness check again. It says nothing about commits after the pinned revision."
+}

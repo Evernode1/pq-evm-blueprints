@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib SDIV/SMOD exact: truncated division on all words, single overflow pair, exact 2^256 defect, uniqueness",
+  "claim": "For EthLib at the pinned revision 102cfcdc, the EVM signed division instructions EthLib.Execution.Evm.sdiv and smod, read in two's complement through U256.toSigned, are truncated integer division on the whole word domain with one named exception. For a nonzero divisor, quotient times divisor plus remainder reconstructs the dividend over the integers if and only if the pair is not the single overflow pair (dividend -2^255, divisor -1), and at that pair the reconstruction is off by exactly 2^256. A zero divisor gives zero from both instructions; otherwise the remainder is strictly smaller in absolute value than the divisor and is either zero or carries the dividend's sign, the overflow pair included. Away from the overflow pair those conditions are also sufficient: any integers q and r reconstructing the dividend, with r below the divisor in absolute value and zero or of the dividend's sign, are exactly the signed readings of sdiv and smod. Three quantified conjuncts, no self-definitions, only pinned EthLib and core integer notions in the statement.",
+  "novelty": "Rechecked live 2026-12-18 across open, closed and merged track pull requests and the research slugs: no credited or open result states the signed reconstruction, the uniqueness of the overflow pair, or quotient-remainder uniqueness for sdiv/smod. Upstream EthLib at this pin proves only sdiv_eq and smod_eq, agreement with the BitVec operations, in Execution/Proofs/Evm/Instructions/Arithmetic.lean; it does not state what the pair computes over the integers. The nearest open work, #3324, is the unsigned family (DIV, MOD, ADDMOD, MULMOD values in toNat, at the earlier pin). An earlier combined DIV/MOD/SDIV/SMOD attempt, #1468, stopped proof-invalid before merit review and was never credited; this is a new, independently proved statement at the current pin, focused on the signed pair and its uniqueness rather than dispatch and gas.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Execution/Evm/Instructions/Arithmetic.lean, EthLib/Base/U256.lean, EthLib/Execution/Proofs/Evm/Instructions/Arithmetic.lean",
+      "relationship": "Defines sdiv, smod and U256.toSigned, and proves sdiv_eq/smod_eq (agreement with BitVec sdiv/srem). This result adds the integer-level law those equalities do not state: exact reconstruction iff not the overflow pair, the exact defect there, remainder bound and sign, and uniqueness of the quotient-remainder pair. Two small sign-times-magnitude steps in the proof follow the same route as the upstream private helpers."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #3324, exact fibers of EthLib unsigned division-family opcodes",
+      "relationship": "Unsigned DIV, MOD, ADDMOD and MULMOD toNat values at the earlier pin. Disjoint instructions and a different question: signed readings, joint reconstruction and overflow uniqueness here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #1468, exact DIV, MOD, SDIV and SMOD classification",
+      "relationship": "Earlier attempt in this area, built around dispatch, gas and stack effects for all four instructions; it stopped proof-invalid before merit review and received no credit. This submission is independently stated and proved at the current pin, and its content is the signed integer law and uniqueness, not dispatch or gas."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #3209, exact fibers of EthLib EVM comparison opcodes",
+      "relationship": "Comparison opcodes through toSigned. Same signed reading, disjoint instructions and claims."
+    }
+  ],
+  "research_direction": "EthLib.Execution.Evm bytecode refinement: exact integer semantics of the arithmetic instructions",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Evm/Instructions/Arithmetic.lean",
+        "title": "EthLib EVM arithmetic instructions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines sdiv and smod, including the zero divisor and the -2^255 by -1 case, formalized here.",
+        "priority_evidence": "Pinned EthLib revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96 named in the current track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Base/U256.lean",
+        "title": "EthLib U256 word",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines U256.toSigned, the two's complement reading used in the statement.",
+        "priority_evidence": "Same pinned EthLib revision."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search 2026-12-18 across open, closed and merged track pull requests, research slugs, and the pinned EthLib Proofs tree (sdiv_eq/smod_eq only)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/evm-sdiv-smod-truncated-division-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/evm-sdiv-smod-truncated-division-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x90890e09266e8BCC51542A94237B67826C16b5C5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof over the pinned EthLib definitions, checked locally against the full pinned module closure exactly as assembled by the worker (--trust=0, no warnings, axioms propext/Classical.choice/Quot.sound, six kernel checkers, semantic audit with no self-definitions and baseline-only statement, intake automation probe 0 of 3 parts), plus the anti-duplicate search."
+  },
+  "limitations": "This is the arithmetic of the two instruction functions themselves. It does not cover dispatch, gas, stack effects or program-counter behaviour, and it says nothing about the unsigned family. The overflow pair is characterized, not removed: signed division of -2^255 by -1 still wraps, by design, and the theorem pins down exactly how far the reconstruction then sits from the dividend."
+}

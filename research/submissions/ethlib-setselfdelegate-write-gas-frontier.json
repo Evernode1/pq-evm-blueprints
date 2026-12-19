@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "title": "EthLib SETSELFDELEGATE write-gas exact: pending hash or code decides, same-delegate 7702 marker flip pays 9000",
+  "research_direction": "Exact write-gas frontier of EthLib EIP-7851 SETSELFDELEGATE: pending-hash and current-code regimes, same-delegate marker flip",
+  "kind": "lemma",
+  "claim": "Proves Contribution.result in Lean 4.36.0 (import EthLib.Execution.Evm.Instructions.SetSelfDelegate; no dependencies) over EthLib@102cfcdc selfDelegateWriteGas, selfDelegateChanges and selfDelegateState, the EIP-7851 SETSELFDELEGATE pending-indicator write. The 9000 write gas is charged exactly when the recorded EIP-7851 indicator changes. With an indicator already pending, the pending hash alone decides: repeating the same delegate is free whatever the current code, any other pending hash pays in full. With nothing pending, the current code alone decides: free exactly when the code already is the EIP-7851 indicator of the same delegate, and an EIP-7702 indicator naming the same delegate still pays in full because retiring the ECDSA key flips the marker. Recording installs the indicator hash as pending code, so a second identical SETSELFDELEGATE is always free of write gas. The recorded indicator is an EIP-7851 delegation, not an EIP-7702 one, and counts as a delegation exactly from Hegota.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-setselfdelegate-write-gas-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-setselfdelegate-write-gas-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact write-gas frontier of EthLib SETSELFDELEGATE: the 9000 write price is charged exactly when the recorded EIP-7851 indicator changes; a pending indicator decides by its hash alone (same delegate free, any other pending hash pays), no pending indicator decides by the current code alone (free exactly for the same EIP-7851 indicator, an EIP-7702 indicator of the same delegate still pays for the marker flip); recording installs the pending hash so an identical repeat is free; the indicator is EIP-7851 not EIP-7702 and counts as delegation exactly from Hegota. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The statement is about the pinned EthLib write-gas and pending-state functions selfDelegateWriteGas, selfDelegateChanges and selfDelegateState; it does not cover the frame-level halts of setselfdelegateStep (static frame, non-delegation code, zero delegate) or the end-of-frame writePendingCode adoption.",
+  "novelty": "First result on SETSELFDELEGATE in the track (anonymous search: setselfdelegateStep, selfDelegateWriteGas, SETSELFDELEGATE pending indicator gas all 0 hits). Upstream EthLib defines the write price by the change predicate with no frontier theorem; the two-regime exact frontier, the same-delegate EIP-7702 marker-flip charge, free identical repeat, and Hegota-exact delegation status are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Evm/Instructions/SetSelfDelegate.lean",
+      "relationship": "Pinned definitions of selfDelegateState, selfDelegateChanges and selfDelegateWriteGas; docstrings state the write price applies when the indicator changes, with no exact frontier."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/3e077bf4a72708a04cf0afeb98eabf66eeabe190/EIPS/eip-7851.md#setselfdelegate",
+      "relationship": "EIP-7851 SETSELFDELEGATE specification that the pinned EthLib module implements."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing on 2026-12-18: anonymous GitHub search over open+closed+merged PRs for setselfdelegateStep (0), selfDelegateWriteGas (0), SETSELFDELEGATE pending indicator gas (0); no prior merit rejection and no neighbour on SETSELFDELEGATE. Definitions read at EthLib@102cfcdc; frontier derived by unfolding the change predicate case split on pending code.",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Evm/Instructions/SetSelfDelegate.lean",
+        "priority_evidence": "Pinned EthLib@102cfcdc SETSELFDELEGATE module imported by the artifact.",
+        "title": "EthLib SetSelfDelegate pinned write-gas module",
+        "relationship": "Pinned SETSELFDELEGATE step and write-gas definitions whose exact gas frontier the root theorem states; no upstream theorem states this frontier."
+      },
+      {
+        "authors": [
+          "Ethereum EIP editors"
+        ],
+        "reference": "https://github.com/ethereum/EIPs/blob/3e077bf4a72708a04cf0afeb98eabf66eeabe190/EIPS/eip-7851.md#setselfdelegate",
+        "priority_evidence": "EIP-7851 specification cited by the pinned module docstring.",
+        "title": "EIP-7851 SETSELFDELEGATE specification",
+        "relationship": "Specification of SETSELFDELEGATE cited by the pinned module, whose write-gas behaviour the root theorem characterises."
+      }
+    ]
+  }
+}

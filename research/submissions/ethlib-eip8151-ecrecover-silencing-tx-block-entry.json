@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Hegota EIP-8151 ECRECOVER silencing joined to transaction, EIP-8141 frame-transaction, and block entry",
+  "research_direction": "IV-H EthLib execution: closing SOUNDNESS.md:2494 by joining EIP-8151 ECRECOVER silencing to transaction, EIP-8141 frame-tx, and block entry.",
+  "claim": "Proves Contribution.result in Lean 4.36.0 over EthLib@102cfcdc (zero custom definitions in the statement, dependencies []), closing the open gap noted in SOUNDNESS.md L2494. Upstream EcdsaDisabled.lean (L328-388) proves EIP-8151 ECRECOVER silencing from an abstract BurnStart assuming unvouched (start.state.getTransientStorage signer (vouchSlot ...) = 0), building on TransientStorageAway.lean (getTransientStorage_entered L93-106, getTransientStorage_step_child L181-186, RunBurns.getTransientStorage_eq_of_away L194-239, and RunReaches.getTransientStorage_eq_of_away / getTransientStorage_processMessage_of_away / getTransientStorage_processCreateMessage_of_away L244-301, which prove general transient-storage equality along RunsAway runs without assuming unvouched). Contribution.result bridges those theorems to fresh empty transient storage at real execution entry (TransactionState.getTransientStorage_ofBlock, Tracker.lean L222) across all three top-level entry points from Hegota (.hegota <= fork): (1) Standard transactions via processTransactionWith (any StateT state-modifying observer): proves txEntrySilenced, exposing target, bought, and message (via messageTarget, buyGas, transactionMessage) and proving for every FirstFrame produced by prepareFirstFrame (including EIP-7702 authorizations) that (FirstFrame.start first).state has zero transient storage (tsZero), child precompile 0x01 calls under RunsAway signer (FirstFrame.start first) return .empty for any non-empty non-EIP-7702 signer code, and top-level precompile 0x01 invocation yields out.messageOutput = .empty; (2) EIP-8141 frame inclusion (checkFrameInclusion from TransactionState.ofBlock): proves tsZero included.state; (3) EIP-8141 frame-loop execution (FramesVisit): proves framesSilenced, giving tsZero r.state for every visited frame plus tsZero and RunsAway child precompile 0x01 silencing (.empty output for non-empty non-7702 signer code) both for FirstFrame.start from framePrepare and for BurnStart.call from proofMessage; (4) Block state transition (stateTransition): proves existence of recentHashes, daoTransfer from initial chain.state, startSystemCalls, and applyTransactions such that for every (tx, index) in block.transactions.zipIdx, FoldVisits reaches before with tsZero (TransactionState.ofBlock before.block), directly yielding checkInclusion + processTransaction + txEntrySilenced when tx.isFrame = false and checkFrameInclusion + processFrameTransaction + tsZero included.state + framesSilenced when tx = .frame ftx. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Closes the explicit gap documented in SOUNDNESS.md L2494 of ethereum/EthLib@102cfcdc ('These theorems start from a run: no theorem here joins them to the empty transient storage at the start of a transaction (getTransientStorage_ofBlock)'). Upstream EcdsaDisabled.lean (L328-388) assumes an abstract unvouched hypothesis on BurnStart.state; TransientStorageAway.lean (L93-106, L181-186, L194-239, L244-301) proves general transient-storage equality along RunsAway runs without unvouched; Tracker.lean (L222) proves getTransientStorage_ofBlock only for TransactionState.ofBlock; FrameTransientStorage.lean proves clearTransient noninterference across frame loops; and merged research submissions on EIP-8151 (#424, #426, #448, #493, #525, #601, and checkSignerCode isolation) analyze single-call isolation, accountReads BAL coverage, gas budgets, or ECDSA key-retirement permanence without bridging BurnStart/RunsAway ECRECOVER silencing through buyGas, prepareFirstFrame (with EIP-7702 authorizations), checkFrameInclusion, FramesVisit/framePrepare/proofMessage, and stateTransition/FoldVisits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/SOUNDNESS.md#L2488-L2494",
+      "relationship": "Explicitly documents the open gap at line 2494 that EcdsaDisabled / TransientStorageAway theorems start from an abstract run and are not joined to getTransientStorage_ofBlock."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Proofs/Transactions/EcdsaDisabled.lean#L328-L388",
+      "relationship": "Upstream ECRECOVER silencing theorems from an abstract BurnStart assuming unvouched and RunsAway; bridged here to real transaction, frame-transaction, and block entry."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Proofs/Evm/Call/TransientStorageAway.lean#L93-L301",
+      "relationship": "Upstream general transient-storage preservation along RunsAway runs without assuming unvouched (getTransientStorage_entered L93-106, getTransientStorage_step_child L181-186, RunBurns.getTransientStorage_eq_of_away L194-239, RunReaches.getTransientStorage_eq_of_away / getTransientStorage_processMessage_of_away / getTransientStorage_processCreateMessage_of_away L244-301)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Proofs/State/Tracker.lean#L222",
+      "relationship": "Upstream getTransientStorage_ofBlock lemma giving zero transient storage on TransactionState.ofBlock."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/493",
+      "relationship": "Merged EIP-8151 opt-in isolation over processMessage (EthLib@7e6e4b91); treats a single 0x01 message without TransientStorageAway/BurnStart or transaction/block entry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/601",
+      "relationship": "Merged EIP-8151 signer read in block access list across processMessageWith/processTransactionWith; complementary observable (accountReads rather than transient storage / ECRECOVER output silencing)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/448",
+      "relationship": "Merged Hegota ECDSA retirement permanence across blocks; preserves retired account code rather than bridging TransientStorageAway/BurnStart ECRECOVER silencing to transaction and block entry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/525, https://github.com/MuncleUscles/pq-evm-blueprints/pull/424, and https://github.com/MuncleUscles/pq-evm-blueprints/pull/426",
+      "relationship": "Merged single-call EIP-8151 gas budget, ERC-2612 permit, and paymaster divergence results; none covers TransientStorageAway or transaction/frame-tx/block entry."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Inspected SOUNDNESS.md L2488-2494, EcdsaDisabled.lean L328-388, TransientStorageAway.lean L93-301, Tracker.lean L222, Transactions/Process.lean, Transactions/FrameProcess.lean, and Blocks/Transition.lean at EthLib@102cfcdc, and searched research/submissions/ for all prior EIP-8151/EcdsaDisabled/TransientStorageAway/BurnStart/ecrecover records.",
+    "sources": [
+      {
+        "title": "EIP-8151: Account Code Restricted ecRecover",
+        "reference": "https://github.com/ethereum/EIPs/blob/78597b809ff30dec636687e60885710b3d227972/EIPS/eip-8151.md#modified-ecrecover-behavior",
+        "authors": [
+          "Liyi Guo",
+          "Nicolas Consigny"
+        ],
+        "relationship": "Normative EIP defining the signer-code and transient-storage vouch check in ECRECOVER.",
+        "priority_evidence": "Normative EIP specification referenced by EthLib@102cfcdc."
+      },
+      {
+        "title": "EIP-8141: Frame Transaction",
+        "reference": "https://github.com/ethereum/EIPs/blob/4ac9c0fd0002975c199cfdecc49f9c025d036bd6/EIPS/eip-8141.md#cross-frame-interactions",
+        "authors": [
+          "Vitalik Buterin",
+          "lightclient",
+          "Felix Lange",
+          "Yoav Weiss",
+          "Alex Forshtat",
+          "Dror Tirosh",
+          "Shahaf Nacson",
+          "Derek Chiang et al."
+        ],
+        "relationship": "Normative EIP specifying frame transactions and cross-frame transient storage isolation.",
+        "priority_evidence": "Normative EIP specification referenced by EthLib@102cfcdc."
+      },
+      {
+        "title": "ethereum/EthLib at 102cfcdc",
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned formal execution semantics and proof libraries imported unchanged.",
+        "priority_evidence": "Track Policy v7 pinned baseline."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip8151-ecrecover-silencing-tx-block-entry.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-eip8151-ecrecover-silencing-tx-block-entry.json --lean with the pinned pq-evm-blueprints Wave 2 Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "effort": "high",
+      "harness": "antigravity",
+      "model": "antigravity"
+    },
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and proved the transaction, EIP-8141 frame-transaction, and block entry bridge joining EthLib's EcdsaDisabled and TransientStorageAway silencing theorems to getTransientStorage_ofBlock."
+  },
+  "limitations": "Covers EthLib@102cfcdc at forks Hegota and later (.hegota <= fork). For nested ECRECOVER calls inside a message or frame, silencing holds under the upstream RunsAway hypothesis (no reached frame executes at signer, so signer cannot write a vouch via TSTORE during that run); if a frame does execute at signer and writes a nonzero vouch via TSTORE, ECRECOVER intentionally keeps the recovered address by EIP-8151. On real .proof frames at Hegota (precompiles = some), callStep also rejects 0x01 at pureCallee, while Conjunct 3's proofMessage branch proves zero transient storage and runsAwaySilenced uniformly for arbitrary precompiles. Covers successful transaction, frame-transaction, and block transitions; transactions that revert or abort during pre-frame inclusion/preparation do not enter EVM execution."
+}

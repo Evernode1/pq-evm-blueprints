@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib epoch rewards before Altair: exact success conditions of sumDeltas and getEligibleValidatorIndices",
+  "claim": "Over pinned ethereum/EthLib@102cfcdc, two touched but uncharacterized consensus rules of the epoch rewards before Altair get their main contract as an iff. (1) sumDeltas size a b c d = .ok r holds exactly when size is at most the size of each of the four lists, r has size entries, and at every position below size the sum of the four entries is below 2^64 and is the entry of r. (2) getEligibleValidatorIndices state = .ok eligible holds exactly when the eligibility check of every validator cannot overflow (it is active in the previous epoch p, not slashed, or p + 1 < 2^64), every eligible position is below 2^64, and eligible is the list of positions of the validators that are active in p or slashed with p + 1 below their withdrawable epoch, in registry order. Both are stated over EthLib's own definitions with no bundle-defined helper in the statement, and are proved with no sorry or extra axioms (propext, Classical.choice, Quot.sound).",
+  "novelty": "EthLib@102cfcdc proves only one direction for each rule: sumDeltas_size and sumDeltas_getD (consequences of success) and getEligibleValidatorIndices_eq / _fits / _sorted (shape of a successful result). Neither rule has an iff, and coverage/characterizes.txt claims neither, so lake exe proof-coverage counts both as touched only. The new step is the converse: exactly when each computation succeeds. For sumDeltas this rebuilds the Array.mapM run position by position from the per-position bounds (a new array mapM success lemma). For getEligibleValidatorIndices it rebuilds the List.filterMapM run from the per-validator decision of isEligibleValidator_eq_ok_iff and the 64-bit fit of each eligible position, and restates the result without a match on Except. The two are grouped because they are the remaining uncharacterized list-producing steps feeding getAttestationDeltas before Altair.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/RewardDeltas.lean",
+      "relationship": "sumDeltas_size and sumDeltas_getD: the forward direction for sumDeltas, reused here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/EpochRewards.lean",
+      "relationship": "getEligibleValidatorIndices_eq, _fits and isEligibleValidator_eq_ok_iff: the forward direction and the per-validator decision, reused here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/2364",
+      "relationship": "Upstream PR that stated which validators are eligible (the one-way _eq lemma); this result adds the success condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1546",
+      "relationship": "Credited per-validator isEligibleValidator trichotomy on this track; this result lifts eligibility to the whole registry fold."
+    }
+  ],
+  "research_direction": "Parallel SOUNDNESS.md rule characterization (Priority #2): main-contract iff theorems for touched-only consensus rules of EthLib@pq.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/coverage/characterizes.txt",
+        "title": "EthLib proof-coverage characterization claims",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Neither rule is claimed; both are touched in scripts/proof_coverage_baseline.txt.",
+        "priority_evidence": "Pinned commit 102cfcdc of ethereum/EthLib (pq branch)."
+      }
+    ],
+    "discovery_basis": "Listed rules touched but not characterized at pq in scripts/proof_coverage_baseline.txt, kept those with an Except result and no *_iff theorem anywhere in EthLib@102cfcdc, and searched every pq-evm-blueprints PR title and body (about 3,700) plus ethereum/EthLib PRs for the rule names and topic words. No PR names sumDeltas or getEligibleValidatorIndices. addDelta from the same file was dropped because open PR #3641 covers it. Search limited to GitHub titles and bodies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/epoch-rewards-sumdeltas-eligible-iff.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/epoch-rewards-sumdeltas-eligible-iff.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcD6c31246d9BFa8f21C2e213e7A4c3B563A0AeB6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Selected the rules, stated both iff theorems, and wrote the proofs, including the array mapM success lemma and the filterMap congruence helper. Checked locally against the pinned EthLib@102cfcdc in the track's v7 Lean image. Prepared with Claude Code (claude-opus-5-5) for the account owner."
+  },
+  "limitations": "Characterizes success only. Which error each failing call returns is not stated. The results cover the epoch before Altair (sumDeltas is used by getAttestationDeltas). They add no claim line to coverage/characterizes.txt, which an upstream PR would do. The overflow conditions are reachable only at extreme values (p = 2^64 - 1, registries of 2^64 entries, or Gwei sums near 2^64)."
+}

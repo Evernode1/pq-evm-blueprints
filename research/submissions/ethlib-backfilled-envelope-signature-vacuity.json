@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "title": "EthLib backfilled envelope signature vacuity exact: any signature passes pre-PQ or unknown signer, deposit boundary",
+  "research_direction": "Exact signature-vacuity frontier of EthLib Gloas backfilled payload envelope verification: pre-PQ and unknown-signer regimes, deposit-epoch boundary",
+  "kind": "lemma",
+  "claim": "Proves Contribution.result in Lean 4.36.0 (import EthLib.Consensus.ReqResp.EnvelopeBackfill; no dependencies) over EthLib@102cfcdc verifyBackfilledEnvelopeSignature and backfilledEnvelopeSignerKey, the Gloas weak-subjectivity backfill signature check for payload envelopes. The check is vacuous in exactly two regimes: on a state from PQ for a block before the PQ fork epoch, or when the signer is unknown to the state, any signature on the same envelope passes. For a non-self-build envelope the signer boundary is the deposit epoch: a builder whose first deposit epoch is the block slot epoch or later is unknown (signature unchecked), while an earlier-deposited builder is known and, outside the pre-PQ regime, a non-verifying signature is rejected as invalidSignature. A self-build signer is never unknown: it is the proposer or the lookup errors.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-backfilled-envelope-signature-vacuity.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-backfilled-envelope-signature-vacuity.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact signature-vacuity frontier of EthLib verifyBackfilledEnvelopeSignature: any signature on the same backfilled envelope passes on a PQ state for a pre-PQ-fork block or when the signer is unknown; for non-self-builds the unknown/known boundary is exactly deposit epoch at-or-after versus before the block slot epoch, with invalidSignature rejection for a known signer outside the pre-PQ regime, and a self-build signer is never unknown. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The statement is about the pinned EthLib signature check verifyBackfilledEnvelopeSignature and signer lookup backfilledEnvelopeSignerKey; it does not cover the envelope-versus-block checks in verifyBackfilledEnvelope, which take no signature input, and the checked-regime rejection is stated given the domain and signing root computations succeed.",
+  "novelty": "First result on backfilled envelope verification in the track (anonymous search: verifyBackfilledEnvelope, isOriginalBuilder, backfilled envelope, envelope backfill signature all 0 hits). Upstream EthLib proves single-regime lemmas (pre-PQ skip, unknown-signer skip, signer cases, ok-iff for a known signer); the combined frontier -- arbitrary signature substitution in both vacuous regimes, the deposit-epoch boundary for unknown versus known signer, checked-regime invalidSignature rejection, and self-build never unknown -- is new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/ReqResp/EnvelopeBackfill.lean",
+      "relationship": "Pinned definitions of verifyBackfilledEnvelopeSignature, backfilledEnvelopeSignerKey and isOriginalBuilder; docstrings state the signature is checked only when a later state holds the key, with no combined vacuity frontier."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing on 2026-12-18: anonymous GitHub search over open+closed+merged PRs for verifyBackfilledEnvelope (0), isOriginalBuilder (0), backfilled envelope (0), envelope backfill signature (0), EnvelopeBackfill (0); no prior merit rejection and no neighbour on backfill signature checking. Definitions read at EthLib@102cfcdc; frontier derived by unfolding the signer lookup and signature check case split.",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/ReqResp/EnvelopeBackfill.lean",
+        "priority_evidence": "Pinned EthLib@102cfcdc backfilled-envelope signature check imported by the artifact.",
+        "title": "EthLib EnvelopeBackfill pinned signature check",
+        "relationship": "Pinned backfilled-envelope signature check whose vacuity frontier the root theorem states; no upstream theorem states when any signature passes."
+      }
+    ]
+  }
+}

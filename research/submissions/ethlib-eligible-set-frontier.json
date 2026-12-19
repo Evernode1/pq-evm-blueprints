@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "kind": "lemma",
+  "problem": "pq-evm-blueprints",
+  "title": "Exact EthLib eligible validator set frontier: least-position first-failure law, eligible-minus-active census, departure boundary",
+  "claim": "Over the pinned EthLib (ethereum/EthLib@102cfcdc, Lean 4.36.0), the eligible validator index computation getEligibleValidatorIndices is characterized exactly for every beacon state, preset and fork, with the root theorem stated over pinned EthLib declarations only. (1) First-failure law: getEligibleValidatorIndices state = .error (.accessor (.arith .overflow)) holds iff there is a least registry position of 2^64 or more holding a validator whose EthLib eligibility decision isEligibleValidator (getPreviousEpoch state) validator = .ok true; the least such position is the first failure, and every eligible position of 2^64 or more is at or after it. (2) Eligible-minus-active census: on success with eligible list L, every index of the previous epoch's active list getActiveValidatorIndices state (getPreviousEpoch state) lies in L; an index lies in L but not in that active list iff its registry entry is slashed, inactive in the previous epoch, and satisfies (getPreviousEpoch state).toNat + 1 < withdrawableEpoch.toNat; and L.length equals the active length plus the count of registry entries that are slashed, satisfy that pending inequality, and are inactive in the previous epoch. (3) Departure boundary: for every registry entry, (getPreviousEpoch state).toNat + 1 < withdrawableEpoch.toNat holds iff either the current epoch is at least 1 and below the withdrawable epoch, or the current epoch is 0 and 1 < withdrawableEpoch.toNat. Machine checked locally with Lean 4.36.0, exit code 0 under --trust=0, no sorry/native_decide/bv_decide, axioms only propext, Classical.choice and Quot.sound; canonical pp.all rendering of the root statement measured locally at 13,159 bytes. Platform six-checker verification remains the admission gate.",
+  "novelty": "EthLib decides eligibility on success (mem_getEligibleValidatorIndices_iff, _fits, _sorted), credited #1546 decides isEligibleValidator for one validator, and open #3705 states the success iff of getEligibleValidatorIndices with the eligible list as active-or-pending positions. None of them states the three clauses proved here: the error-side first-failure law naming the least eligible position of 2^64 or more as an iff over the whole registry, the eligible-minus-active difference census as an index-level iff with the exact length equation eligible = active + pending count, or the departure boundary in current-epoch form with the genesis case separated. Neighbours distinguished: #3705 success-iff/position list (no least-position error law, no difference census, no length equation, no departure boundary); credited #1546 per-validator decision (no list law); credited #1375 total active balance (sums balances, does not classify the eligible set); #2417 activation-queue prefix, rejected (finalized-eligible queue, not the reward-eligible set); open #3683 marked-balance set-sum law (balance sums over marked lists, not eligibility); open #3641 addDelta trichotomy (single-entry delta update). Newly credited epoch, withdrawal, gas and forkchoice results (#2548, #2658, #2670, #2701, #2772, #2751, #2776, #2828, #3230, #3187, #3326, #3316, #3300, #3401, #3051, #3682, #3445, #3452, #3409, #1991, #3459, #3162, #2937, #2887) classify other mechanisms and state none of the three clauses. Three-gate dedup rechecked 2026-12-18: no credited slug, brick, or open/merged PR title or theorem name states this frontier.",
+  "limitations": "The theorem classifies the EthLib eligible-index computation itself for arbitrary states, including registries at or beyond 2^64 positions where the overflow error fires; reachable states keep the registry within the preset limit, where the first-failure clause specializes to vacuity and the census is the operative content. The census is stated against the previous epoch of the given state, exactly as EthLib computes it, and the length equation counts pending entries over the registry zipIdx form EthLib uses. It does not re-derive how rewards and penalties consume the eligible list, and it does not restate the success iff already covered by open #3705.",
+  "research_direction": "Exact least-position failure law and eligible-minus-active census of the EthLib eligible validator computation",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/EpochRewards.lean",
+      "relationship": "Pinned EthLib definitions characterized here: isEligibleValidator and getEligibleValidatorIndices, whose overflow error and eligible list clauses (1) and (2) classify exactly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/EpochRewards.lean",
+      "relationship": "Pinned EthLib lemmas reused: isEligibleValidator_getPreviousEpoch (the previous-epoch eligibility decision in active-or-pending form) and the success-side membership lemmas. They give no least-position first-failure law, no eligible-minus-active difference census and no length equation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Accessors.lean",
+      "relationship": "Pinned EthLib getActiveValidatorIndices and getPreviousEpoch/getCurrentEpoch, against which the census of clause (2) and the departure boundary of clause (3) are stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3705",
+      "relationship": "Open PR stating the success iff of getEligibleValidatorIndices and the eligible list as active-or-pending positions. It does not state the least-position first-failure error law, the eligible-minus-active difference census with its exact length equation, or the current-epoch departure boundary proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1546",
+      "relationship": "Credited per-validator isEligibleValidator decision. It classifies one validator's eligibility and states no list-level failure law, census or boundary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1375",
+      "relationship": "Credited total active balance exactness (getTotalActiveBalance). It sums balances over the active set; this submission classifies the eligible set against the active set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3683",
+      "relationship": "Open marked-balance set-sum law over index lists (markIndices/sumMarked). It classifies balance sums, not eligibility, overflow failure or the eligible-minus-active census."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eligible-set-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-eligible-set-frontier.json --lean for the pinned isolated six-checker verification; selected theorem ValidatorSetFrontier.eligible_set_frontier. Locally verified with Lean 4.36.0 (lake env lean --trust=0, exit code 0) against EthLib@102cfcdc modules EthLib.Consensus.Proofs.Transition.EpochRewards and EthLib.Consensus.Proofs.Accessors; #print axioms gives only propext, Classical.choice, Quot.sound; root-statement pp.all measured 13,159 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6Ec81A108BB9244F7e972d354502E70BD7d25EA2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The contributor directed the research objective (maximize credited ethpq results) and authorized autonomous target selection and execution. Muse (Meta AI) performed the frontier survey, target selection, Lean proof development and local verification. The proof is original; upstream EthLib definitions and lemmas are credited in provenance."
+  },
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Selected after a three-gate deduplication check (credited slugs, bricks index, open and merged PR titles and theorem names, rechecked 2026-12-18) found the eligible computation covered only on the success side: EthLib membership lemmas, credited per-validator #1546, and open #3705's success iff. The frontier was derived by sharpening the filterMapM computation into a least-position first-failure law and splitting its countP into the active count plus the pending count, then restated for the Wave 2 EthLib pin 102cfcdc with the root theorem over baseline declarations only (isEligibleValidator, getEligibleValidatorIndices, getActiveValidatorIndices, getPreviousEpoch, getCurrentEpoch).",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/EpochRewards.lean",
+        "title": "EthLib epoch rewards definitions (isEligibleValidator, getEligibleValidatorIndices)",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned definitions whose failure law, census and boundary are proved here.",
+        "priority_evidence": "Wave 2 pinned EthLib commit 102cfcdc predates this proof; inspected 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/EpochRewards.lean",
+        "title": "EthLib eligibility lemmas (isEligibleValidator_getPreviousEpoch, mem_getEligibleValidatorIndices_iff)",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned success-side lemmas reused; the first-failure law and census are not stated there.",
+        "priority_evidence": "Wave 2 pinned EthLib commit 102cfcdc predates this proof; inspected 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Accessors.lean",
+        "title": "EthLib beacon-state accessors (getActiveValidatorIndices, getPreviousEpoch, getCurrentEpoch)",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned accessors against which the census and departure boundary are stated.",
+        "priority_evidence": "Wave 2 pinned EthLib commit 102cfcdc predates this proof; inspected 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3705",
+        "title": "EthLib epoch rewards before Altair: exact success conditions of sumDeltas and getEligibleValidatorIndices",
+        "authors": [
+          "pq-evm-blueprints contributor (PR #3705)"
+        ],
+        "relationship": "Open neighbouring success-iff result distinguished in novelty; this submission proves the error-side least-position law, difference census and departure boundary it does not state.",
+        "priority_evidence": "PR #3705 opened 2026-12-18T04:12:50Z, before this submission; inspected 2026-12-18."
+      }
+    ]
+  }
+}

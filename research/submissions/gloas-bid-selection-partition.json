@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gloas bid selection is shard-reducible; order matters only on tied winners",
+  "claim": "At EthLib@102cfcdc, Gloas payload selection (selectPayload, fixed fee recipient, gas target and local value) reduces exactly over shards: selection over A ++ B equals selection over just the two shard winners (each present only when it also beats the local payload), and likewise selection over the flattening of any finite ordered partition equals selection over the list of shard winners. A node may therefore reduce each shard locally and re-run selection on the winners without changing the committed bid, including the local-payload (none) outcome. The reduction is order-sensitive in exactly one situation: swapping the two shards changes the committed bid if and only if both shards have an external winner, the winners are different bids, and their bidWeights are equal, in which case the first shard's winner wins the tie. In every other case the committed bid is independent of shard order.",
+  "novelty": "Duplicate scan 18/12/2026 (gh search issues --repo MuncleUscles/pq-evm-blueprints --include-prs): 'partition selectPayload', 'parallel bid selection', 'local winner bid', 'associativity heaviestBid', 'stable argmax bid', 'bid selection partition', 'distributed bid', 'parallel reduction', 'local winner', 'stable argmax', 'reduction bid', 'append bid selection' and 'shard bid' all 0 hits; 'selectPayload' and 'heaviestBid' hit only merged #1149 (exact first-accepted-maximizer law) and closed unrelated #2121. Upstream EthLib #6338 (merged, in the pin) proves heaviestBid_eq_some_iff / selectPayload_eq_some_iff, the first-maximizer characterization, but no partition/parallel-reduction equivalence and no shard-order sensitivity condition. This submission proves the distributed reduction (binary and arbitrary ordered partitions) and the exact swap condition from the pinned definitions, importing only the definition module.",
+  "prior_art": [
+    {
+      "reference": "EthLib Consensus/BeaconApi/Produce.lean selectPayload/heaviestBid/bidEligible/bidAccepted/bidWeight (pinned source)",
+      "relationship": "Pinned EthLib@102cfcdc source supplying the definitions characterized here. The definitions are prior work; the consequences stated in the claim are original to this submission."
+    },
+    {
+      "reference": "pq-evm-blueprints #1149 (merged) Exact Gloas bid-selection law; upstream EthLib #6338 (merged) first-maximizer characterization",
+      "relationship": "Prior work establishing that the chosen bid is the first accepted maximizer and the local build wins ties. Neither states shard/partition reduction or the exact condition under which shard order changes the outcome; those consequences are original here and are proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "Gloas builder-bid selection algebra: distributed/parallel reduction and tie-order sensitivity (Beacon API block production v4)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib@102cfcdc Consensus/BeaconApi/Produce.lean; heaviestBid keeps the first bid on a weight tie and selectPayload filters by eligibility, acceptance and a strict local-value threshold. The threshold is weight-monotone, which is what makes dropping a shard winner that fails it sound. Duplicate scan 18/12/2026 with --include-prs as listed in novelty; #1149 and upstream #6338 read directly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-bid-selection-partition.json",
+    "reproduce": "Run pnp check research/submissions/gloas-bid-selection-partition.json --lean under the current Blueprints policy ce21d03b3a0834b187ef10d12de70951d59b05217d25208f78b828c0ba7f44ea, Lean 4.36.0, EthLib@102cfcdc. Select BidPartition.result. Artifact SHA-256 b71c75f87d516affab0a84cb18cc99832b94fcf5fe353d6d453a45cce93fef13."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original characterization and Lean proof by the contributor (AI-assisted, disclosed): three-conjunct theorem covering binary shard reduction, arbitrary ordered-partition reduction, and the exact shard-swap sensitivity iff, proved from the pinned definitions (single import EthLib.Consensus.BeaconApi.Produce). Compiled green at EthLib@102cfcdc, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "limitations": "This is a structural consequence of EthLib's first-maximizer tie rule, which the Beacon API source text does not itself name (#1149/upstream #6338 established that law); a jury could score it as a corollary of that characterization rather than a new defect. No implementation defect is claimed: the value is the exact distributed-reduction equivalence for the full selectPayload pipeline (eligibility, acceptance and the strict local-value threshold, not just heaviestBid) and the precise boundary of order sensitivity. Shards must keep their relative order and share the same fee recipient, gas target and local value."
+}

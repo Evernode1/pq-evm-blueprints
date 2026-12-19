@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Closed form of EthLib getCommitteeAssignment: a validator's committee, index and slot by one division, with the search's overflow frontier",
+  "claim": "Theorem `CommitteeAssignmentClosedForm.result` (imports EthLib.Consensus.Proofs.HonestValidator; no dependencies; no definitions of this bundle in its statement) over ethereum/EthLib@102cfcdc (pq), for every preset, fork, config, state, epoch e and validator v. Assume the gates before the search pass: the next epoch c+1 computes, e <= c+1, e*P + P < 2^64, and attesterShuffle of e has the value (A, S). Let n = |A|, c the committee count per slot of e, P = SLOTS_PER_EPOCH, k = c*P, and call j a hit when A.getD (S.getD j 0) 0 = v. (1) If k = 0, getCommitteeAssignment is ok none. (2) If k >= 2^64, it fails with accessor (arith overflow). (3) Otherwise let J < n be the first hit and p = floor((k(J+1) - 1)/n). If n(p+1) < 2^64 the result is ok (some (committee, p mod c, e*P + floor(p/c))), where the committee is the entries A[S[floor(np/k) + i]] for i < floor(n(p+1)/k) - floor(np/k); otherwise it fails with accessor (shuffle (overflow n floor((2^64-1)/n))). (4) With no hit below n, the result is ok none when n*k < 2^64 and otherwise the same overflow error at floor((2^64-1)/n). So the slot-by-slot, index-by-index search over all k committees equals one division of the validator's first shuffled position, and the search fails exactly when its overflow frontier floor((2^64-1)/n) comes no later than that position's committee. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The new argument inverts the committee cut: floor(np/k) <= J < floor(n(p+1)/k) holds exactly for p = floor((k(J+1)-1)/n), so the first committee in search order that holds the validator is the one containing its first shuffled position, empty committees included, and getCommitteeAssignment's k-step search collapses to one division; the same inversion of n(p+1) < 2^64 puts the first failing cut at floor((2^64-1)/n). EthLib@102cfcdc proves only properties of an assignment (getCommitteeAssignment_sound, _unique, _ne_none, _exists) and the definitional _eq; it adds getCommitteeAssignment_eq_error_of_overflow (the epoch-slots gate) and getCommitteeAssignment_error (three coarse error classes); none gives the index or slot as a function of the shuffle, nor when the search fails. Credited #1980 (getBeaconCommittee exact) goes the other way, from a given slot and index to its committee, and has no search, no first hit and no frontier; this result does not cite it and reuses none of its proof. Open PRs searched ('getCommitteeAssignment', 'committee assignment', 'findCommitteeOf', 'committeePositions', 'validator duty', 'committee of a validator', 'shuffled position committee index'): #2034 restates findCommitteeOf's recursion (first hit by iteration), #2471 tiles shuffledCommittee for a given count, #2782 and #1953 classify export and API wrappers, and closed #2199 ordered the gates before the search. None gives the closed form or the frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/HonestValidator.lean",
+      "relationship": "Definitions of getCommitteeAssignment, committeePositions and findCommitteeOf, the search characterized here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/HonestValidator.lean",
+      "relationship": "getCommitteeAssignment_sound, _unique, _ne_none and _exists state properties of an assignment, not its value as a function of the shuffle or the point where the search fails."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Accessors.lean",
+      "relationship": "beaconCommitteeOf and attesterShuffle, whose position, count and cut give each committee the search reads."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Shuffle.lean",
+      "relationship": "shuffledCommittee, whose floor(n p / k) window and overflow check are inverted here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1980",
+      "relationship": "Credited exact getBeaconCommittee for a given slot and index; this result is the inverse direction (validator to slot and index) over the whole epoch search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2034",
+      "relationship": "Open classification that restates findCommitteeOf as a first-hit recursion; this result replaces the recursion by a closed form."
+    }
+  ],
+  "research_direction": "Exact success, error and regime taxonomies for EthLib consensus accessors",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "title": "EthLib honest validator (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/HonestValidator.lean",
+        "relationship": "getCommitteeAssignment and the committee search, the definitions this result is stated over.",
+        "priority_evidence": "Track-pinned EthLib at 102cfcdc (CC0-1.0); definition file read for this submission."
+      },
+      {
+        "title": "EthLib honest validator proofs (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/HonestValidator.lean",
+        "relationship": "Soundness, uniqueness and existence of an assignment, which leave its closed form and failure point unstated.",
+        "priority_evidence": "Track-pinned EthLib at 102cfcdc (CC0-1.0); proof file read for this submission."
+      },
+      {
+        "title": "EthLib shuffle (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Shuffle.lean",
+        "relationship": "The committee cut and its overflow check, inverted in the closed form.",
+        "priority_evidence": "Track-pinned EthLib at 102cfcdc (CC0-1.0); definition file read for this submission."
+      }
+    ],
+    "discovery_basis": "Searched credited submissions on research for getCommitteeAssignment, findCommitteeOf and committeePositions (no record), and open and closed PRs with seven phrasings; read every getCommitteeAssignment lemma in the pinned EthLib. Search limited to the track repository and EthLib@102cfcdc."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/committee-assignment-closed-form.json",
+    "reproduce": "pnp check research/submissions/committee-assignment-closed-form.json --lean (Policy v7, Wave 2). Local: scripts/verify_full_lean.py at 49f86aba with the ad058a60 image (EthLib@102cfcdc) and the intake probe passes (production_verified, axioms propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent stated and proved the closed form and the overflow frontier and machine-checked the bundle with the official verifier. EthLib definitions come unchanged from ethereum/EthLib@102cfcdc (CC0-1.0)."
+  },
+  "limitations": "(1) The gates before the search are assumed to pass (next epoch computes, epoch at most one ahead, epoch slots fit, attester shuffle has a value); their failures are not re-characterized here. (2) The first hit is stated through EthLib's getD readout of the shuffle; no claim that the shuffle is a permutation or that active indices are distinct. With both, the first hit is the validator's only position and EthLib's getCommitteeAssignment_unique applies. (3) No claim about getCommitteeCountPerSlot's value; degenerate presets and counts (P = 0, c = 0, k >= 2^64, n*(p+1) >= 2^64) are characterized, not assumed away, though a live network does not reach them. (4) Not a defect claim. (5) No claim about later EthLib revisions."
+}

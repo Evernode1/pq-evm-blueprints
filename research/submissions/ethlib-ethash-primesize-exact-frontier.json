@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Ethash primeSize exact frontier: first prime quotient among checked candidates or unchecked fuel-exhausted value (formal)",
+  "claim": "For pinned EthLib@7e6e4b91, with zero custom definitions, the Ethash prime-size search primeSize x unit checks exactly the candidates x - 2*unit*k for k below x/unit, stepping down by two units so the parity of the quotient by unit never changes. Either it stops at the first checked candidate whose quotient by unit is prime under the pinned isPrime, and that candidate is the largest checked candidate with prime quotient, or no checked candidate has prime quotient and the result is exactly the unchecked candidate x - 2*unit*(x/unit) after the last step. The result never exceeds x, so cacheSize and datasetSize never exceed their linear sizes at any block number. A prime item count is therefore attained exactly when one occurs among the checked candidates, and the fuel-exhausted value is classified rather than assumed prime.",
+  "novelty": "The new content is the exact two-regime classification of the pinned primeSize search, including the unchecked fuel-exhausted regime and maximality of the attained prime-quotient candidate among checked candidates. No credited record, open PR, or bricks entry mentions primeSize, cacheSize, or datasetSize; upstream EthLib states no theorem about the search. The parity-preserving step and the exact checked-candidate range are not stated anywhere found.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Ethash/Sizes.lean",
+      "relationship": "Upstream definitions of isPrime, primeSize, cacheSize and datasetSize with no theorems about the search. Here the search is classified exactly in both regimes."
+    }
+  ],
+  "research_direction": "EL Ethash dataset and cache sizing over pinned EthLib: exact search frontier of prime item counts",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched the credited submission ledger slugs on the research branch (no ethash, primeSize, cacheSize or datasetSize slug), the bricks index (primeSize absent), and GitHub open and merged PRs on MuncleUscles/pq-evm-blueprints for primeSize (0 results) and isPrime ethash (0 results). No record states the checked-candidate range, maximality, or fuel-exhausted value."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ethash-primesize-exact-frontier.json",
+    "reproduce": "Extract the artifact source, prepend the bundle import EthLib.Cryptography.Ethash.Sizes from pinned EthLib@7e6e4b91, and compile with Lean 4.36.0 --trust=0; theorem EthashPrimeSize.result depends only on propext and Quot.sound. Or run the trusted open-agent check on this record with --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8E1c15F099CD4Ad1Ae93d7467911023f446414C3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the primeSize target after dedup showed the Ethash sizing search untouched, designed the two-regime classification, and formalized it over the pinned EthLib declarations with no custom definitions."
+  },
+  "limitations": "The result classifies the search algorithm; it does not prove that a prime quotient occurs among the checked candidates for the concrete cache and dataset parameters, which would need prime-gap input. It supports the track objective as an EL sizing classification and does not by itself advance a milestone."
+}

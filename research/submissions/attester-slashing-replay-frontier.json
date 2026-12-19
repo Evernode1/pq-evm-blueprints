@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A replayed attester slashing fails exactly with noneSlashed at every fork",
+  "claim": "Over ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96, AttesterSlashingReplayFrontier.result proves exact replay protection for attester slashings at the top-level consensus operation. For every preset, fork, config, signature checks, beacon state, successor state and attester slashing, if processAttesterSlashing succeeds on the state and leaves the successor, then replaying the same slashing on the successor fails with exactly the noneSlashed error reporting the number of candidate validators named by both attestations, and that number is at least one. This holds at every fork, including PQ.",
+  "novelty": "Upstream EthLib classifies a single attester slashing step and proves that with two conflicting valid attestations the last gate fails exactly when no candidate is slashable. Neither statement says what a second run on the successor does. The new step closes the loop: the slash fold preserves both the BLS and the leanXMSS keys of every registry position and the signing domain, so both indexed attestations are valid again in either signature regime, while every candidate is exhausted, the originally slashable ones now carrying the slashed flag and the others keeping their activation epoch, withdrawable epoch, slashed flag and the current epoch. Hence the replay passes every earlier gate and fails exactly at the at-least-one-slashed gate. Single-validator replay results for proposer slashings and voluntary exits do not give this fold over the candidate intersection.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Consensus/Transition/Block.lean (processAttesterSlashing, slashIfSlashable, slashingIndices), EthLib/Consensus/Proofs/Transition/AttesterSlashingAccepted.lean (processAttesterSlashing_eq_noneSlashed_iff, processAttesterSlashing_slashed_of_slashable), EthLib/Consensus/Proofs/Transition/Block.lean (processAttesterSlashing_checks, foldlM_slashIfSlashable_rel)",
+      "relationship": "Pinned upstream definitions and theorems proved about: a successful slashing holds two conflicting valid attestations, slashes every candidate that was slashable, and with conflicting valid attestations fails its last gate exactly when no candidate is slashable."
+    },
+    {
+      "reference": "EIP-7251 and the Casper FFG slashing conditions for double and surround votes",
+      "relationship": "Normative source of the slashable attestation data gate and the at-least-one-slashed requirement whose error the replay reports."
+    }
+  ],
+  "research_direction": "IV-G EthLib consensus layer: attester slashing replay protection at processAttesterSlashing",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "EthLib attester slashing transition and acceptance lemmas",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions proved about: processAttesterSlashing checks slashable data and both indexed attestations, then folds slashIfSlashable over the candidate intersection and requires at least one newly slashed validator.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 named in the claim and prior art; duplicate search over credited and open pq-evm-blueprints records for processAttesterSlashing, noneSlashed and attester slashing replay found a single-step classification and gossip gate classification, but no replay of a successful attester slashing on its own successor."
+      }
+    ],
+    "discovery_basis": "Duplicate search over credited and open pq-evm-blueprints records for processAttesterSlashing and noneSlashed; closest records classify one attester slashing step or its gossip validation gate, or replay single-validator operations, without composing a successful attester slashing with itself."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/attester-slashing-replay-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/attester-slashing-replay-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof that a successful attester slashing replayed on its own successor fails exactly with noneSlashed reporting the candidate count, at every fork, over pinned EthLib."
+  },
+  "limitations": "This is about replaying the same attester slashing immediately on the successor state its own run leaves, with the same config and signature checks. It does not cover a different slashing naming other validators, replay after intervening transitions that change the epoch or the registry, or gossip validation of the slashing. It says nothing about commits after the pinned revision."
+}

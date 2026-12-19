@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib blob KZG commitment generalized indices: remainder recovery, field quotient 27, depth and order embedding",
+  "claim": "For every preset and fork from Deneb to before Gloas and every commitment index below preset.MAX_BLOB_COMMITMENTS_PER_BLOCK, EthLib.Consensus.blobKzgCommitmentGindex preset fork index succeeds with generalized index g = 27 * (2 * nextPow2 MAX) + index, where MAX = preset.MAX_BLOB_COMMITMENTS_PER_BLOCK.toNat; the commitment index is recovered as g % (2 * nextPow2 MAX), the quotient g / (2 * nextPow2 MAX) is exactly the commitments field node 27, Nat.log2 g = depthFor MAX + 5 for every preset (mainnet MAX = 4096 gives g = 221184 + index at depth 17), and index2 maps to g2 with g2 = g iff index2 = index and g2 < g iff index2 < index: an exact order embedding of commitment indices into the beacon block body tree.",
+  "novelty": "Upstream Proofs/DataAvailability/Blob.lean proves the equation blobKzgCommitmentGindex_eq and, only for named presets, the depth against the KZG_COMMITMENT_INCLUSION_PROOF_DEPTH constant. This classification adds, for arbitrary presets: remainder recovery of the commitment index from the generalized index, the exact field quotient 27, the preset-general depth formula depthFor MAX + 5, and injectivity/order-embedding across indices. No merged or open submission mentions blobKzgCommitmentGindex (see dedup).",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/DataAvailability/Blob.lean (blobKzgCommitmentGindex) and EthLib/Consensus/Proofs/DataAvailability/Blob.lean (blobKzgCommitmentGindex_eq, blobKzgCommitmentsField_gindex, blobKzgCommitmentGindex_depth for named presets)",
+      "relationship": "Pinned fixed declarations imported via EthLib.Consensus.Proofs.DataAvailability.Blob; the proof applies the upstream equation and derives the remainder/quotient/depth/order classification, which upstream does not state."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib/Serialization/Ssz/Type/Paths.lean (nextPow2) and EthLib/Serialization/Ssz/Merkle/Merkleize.lean (depthFor, le_two_pow_depthFor)",
+      "relationship": "Pinned width/depth definitions used in the statement and proof."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open #3008, #1059, #2681 (custody partition/remainder/export)",
+      "relationship": "Reason the earlier B1 custody reserve was abandoned; unrelated family to this candidate."
+    }
+  ],
+  "research_direction": "EthLib blob KZG commitment generalized index exact classification",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/AGENTS.md",
+        "title": "pq-evm-blueprints track brief",
+        "relationship": "Defines track territory and pinned upstream libraries; root statement uses pinned EthLib declarations.",
+        "priority_evidence": "Collision check 2026-12-16: theorem name and blobKzgCommitmentGindex searched in open/merged PRs (total 0) and research-branch artifacts (0 files); re-scanned before submission, still 0.",
+        "authors": [
+          "MuncleUscles contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Upstream Proofs/DataAvailability/Blob.lean proves the equation blobKzgCommitmentGindex_eq and, only for named presets, the depth against the KZG_COMMITMENT_INCLUSION_PROOF_DEPTH constant. This classification adds, for arbitrary presets: remainder recovery of the commitment index from the generalized index, the exact field quotient 27, the preset-general depth formula depthFor MAX + 5, and injectivity/order-embedding across indices. No merged or open submission mentions blobKzgCommitmentGindex (see dedup)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-blob-commitment-gindex-exact-classification.json",
+    "reproduce": "Local assembly check: Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0 against a stub of pinned EthLib.Consensus.Proofs.DataAvailability.Blob (EthLib@7e6e4b91) replicating pinned signatures and the upstream equation blobKzgCommitmentGindex_eq; axioms propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide. Real pinned EthLib compile is verified by hosted Lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf59006F05C1Be901155553bf2eA5F360EF1D9737",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after three-gate collision check, proved the exact statement in Lean 4.36, and verified locally with --trust=0; AI agent assisted with collision search, proof drafting and local verification.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Preset-general exact classification of the pinned blobKzgCommitmentGindex only; no KZG soundness or inclusion-proof claim. Local verification used a stub of the pinned EthLib interface (upstream equation as interface); hosted verifier re-checks against the real pinned library."
+}

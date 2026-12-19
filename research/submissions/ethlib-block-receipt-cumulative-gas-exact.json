@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib block receipts: exact cumulative-gas prefix sums and result reconstruction iff, 0 hypotheses",
+  "claim": "Proves BlockReceiptGas.result directly over pinned EthLib@102cfcdc makeReceiptsFrom/Receipt.cumulativeGasUsed/Outcome/Log (import EthLib.Execution.Blocks.Receipt, zero custom definitions in the statement, ethlibLint compliant): for every fork, every initial gas g already used in the block and every list of transaction results (outcome, gas used, logs), (1) two result lists build the same receipts if and only if they are equal, so outcome, gas amount and logs are exactly recoverable from the receipts with no aliasing; (2) the cumulative gas of the receipts is exactly the tail of the scanl prefix sums of the gas amounts starting from g; (3) the last receipt carries cumulative gas c if and only if the list is nonempty and c = g plus the total gas of all results. Zero hypotheses: no fork, validity, positivity or bound assumption.",
+  "novelty": "Checked 2026-12-16, rechecked 2026-12-18 against the credited research slugs (586 on 2026-12-15; receipt slugs are frame-receipt discipline/binding, receipt-last-prefix and mixed-block-receipt-supply, none about makeReceiptsFrom), the bricks index (1,136 bricks; makeReceipts/cumulative-gas: zero), and GitHub PR search on MuncleUscles/pq-evm-blueprints (makeReceipts and makeReceipt: 0 hits open or closed; cumulativeGasUsed hits are header-gas divergence, RPC surfaces and frame receipts, not block receipt construction). This is the first exact reconstruction iff and prefix-sum conservation law for the receipts a block builds from its transaction results; supply/divergence results compare totals after the fact and do not imply that the receipts determine the results or that every intermediate cumulative value is the exact prefix sum. Fresh 2026-12-18 search: makeReceiptsFrom/makeReceipts/BlockReceiptGas 0 PR hits; near neighbours #2554 (cap-closed, per-index prefix/monotonicity, no reconstruction iff) and #2620 (verification-failed make-receipts export classification) are not credited and do not state this iff.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Blocks/Receipt.lean",
+      "relationship": "Pinned upstream Receipt, Outcome, makeReceipt and makeReceiptsFrom definitions imported directly; the reconstruction iff and prefix-sum law are new."
+    },
+    {
+      "reference": "research/submissions/mixed-block-receipt-supply.json",
+      "relationship": "Credited block receipt supply accounting; compares totals, does not classify when two result lists give the same receipts or give intermediate prefix sums."
+    },
+    {
+      "reference": "research/submissions/eip8141-receipt-last-prefix.json",
+      "relationship": "Credited frame-transaction receipt prefix result; this is the regular block receipt construction over transaction results at every fork."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3188 (open, cumulative receipts vs header gas)",
+      "relationship": "Compares final cumulative receipt gas with header gas under EIP-8037; no reconstruction iff and no exact prefix-sum list."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-658",
+      "relationship": "Normative EIP-658 status outcome carried by each receipt from Byzantium."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8037",
+      "relationship": "Normative EIP-8037 receipt gas semantics from Glamsterdam, where cumulative gas is the gas senders paid."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2554 (cap-closed, not credited)",
+      "relationship": "Per-index cumulative-gas prefix/monotonicity frontier; no result-reconstruction iff and no exact scanl list identity."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2620 (verification failed, not credited)",
+      "relationship": "Make-receipts export-entry gate classification; does not classify when two result lists give the same receipts."
+    }
+  ],
+  "research_direction": "EL block transition: exact receipt construction and cumulative-gas conservation over pinned EthLib",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Blocks/Receipt.lean",
+        "title": "EthLib Execution Blocks Receipt",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported pinned definitions of Receipt, Outcome and makeReceiptsFrom; the theorem and proof are original to this submission.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-658",
+        "title": "EIP-658: Embedding transaction status code in receipts",
+        "authors": [
+          "Ethereum EIP authors"
+        ],
+        "relationship": "Normative specification of the receipt outcome from Byzantium.",
+        "priority_evidence": "EIP-658 as cited by the imported EthLib module."
+      }
+    ],
+    "discovery_basis": "Searched credited slugs (586), bricks index (1,136) and GitHub open/closed PRs for makeReceipts, makeReceipt, cumulativeGasUsed and receipt-construction results on 2026-12-16; makeReceipts/makeReceipt have zero PR hits and no credited or brick entry. The reconstruction iff, scanl prefix-sum identity and last-receipt total were derived for this submission. Search limits: title/theorem/function-name level, 2026-12-16 snapshot."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-block-receipt-cumulative-gas-exact.json",
+    "reproduce": "Lean 4.36.0, assembled form (module + public import EthLib.Execution.Blocks.Receipt at EthLib@102cfcdc + artifact source, which contains no import lines): lean --trust=0 -DwarningAsError=true exits 0; #print axioms BlockReceiptGas.result gives [propext, Quot.sound]. No sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x70d121A8BD9edd50D7446Ac7465d81897e9E9329",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted target selection, three-gate novelty search (credited ledger, bricks index, GitHub PRs), EthLib-anchored statement with zero custom statement definitions, Lean formalization and local verification against the pinned module closure."
+  },
+  "limitations": "Covers regular receipts built by makeReceiptsFrom from transaction results only; it does not model frame receipts, header gasUsed divergence under EIP-8037, refunds or floors inside each gas amount, or whether the results themselves are the ones execution produces."
+}

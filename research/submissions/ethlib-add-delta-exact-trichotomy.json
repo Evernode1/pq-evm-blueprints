@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib addDelta exact trichotomy: index error, overflow frontier, single-entry update",
+  "claim": "For every delta array, validator index and amount, EthLib addDelta equals the indexOutOfRange accessor error exactly when the index is out of range; when in range it equals the wrapped arithmetic overflow error exactly when the entry plus amount reaches 2^64, and otherwise the array with exactly that entry replaced by the sum. A successful update therefore preserves size, leaves every other entry unchanged, and never wraps or drops a reward or penalty delta.",
+  "novelty": "Collision check 2026-12-15: GitHub search for addDelta in MuncleUscles/pq-evm-blueprints returned no pull request (open or closed) and no code mention in credited submissions. Credited epoch-reward work covers eligibility, component deltas and finality delay, not the single-entry delta update every reward and penalty path writes through. The exact error frontier of that update is unspecified upstream.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/EpochRewards.lean",
+      "relationship": "Pinned EthLib definition addDelta and its epoch-reward callers proved about."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Uint64.lean",
+      "relationship": "Pinned EthLib checked UInt64 addition whose overflow frontier is characterised."
+    }
+  ],
+  "research_direction": "EthLib epoch-reward delta update exact trichotomy and overflow frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/EpochRewards.lean",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib definition addDelta proved about.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c predates this submission; read 2026-12-15."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Uint64.lean",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned checked addition used by addDelta.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c predates this submission; read 2026-12-15."
+      }
+    ],
+    "discovery_basis": "Exact closed-form taxonomy of an untouched pinned EthLib function, found by searching open, closed and credited records for the function name (zero mentions) and reading the pinned definition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-add-delta-exact-trichotomy.json",
+    "reproduce": "pnp check research/submissions/ethlib-add-delta-exact-trichotomy.json --lean with track-pinned tools (Policy v7, EthLib@7e6e4b91). Imports: EthLib.Consensus.Transition.EpochRewards. Selected theorem Contribution.addDelta_exact. Local Lean 4.36.0 compile against the pinned definitions copied exactly: exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0F21b6680552aD9014085d239Dae2962aE5cBF22",
+    "contributions": "Chose the target by collision-checking open, closed and credited records against pinned EthLib function names, designed the exact statement, wrote and compiled the Lean proof and this record. Work done by an AI coding agent operated by the account holder.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Covers the single-entry delta update only, not the reward and penalty computations that feed it or the registry scanning around it. The index and amount are arbitrary UInt64 values, including an entry sum at the 2^64 frontier no valid chain reaches, so the overflow regime is an exactness frontier rather than a claim that deployed states attain it."
+}

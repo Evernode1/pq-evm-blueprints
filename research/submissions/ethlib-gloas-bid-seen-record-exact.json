@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Gloas bid seen-cache exact record: latest wins, count adds, highest gate closes (formal)",
+  "claim": "SOUNDNESS parallel rule characterization over the pinned EthLib@102cfcdc Seen.recordExecutionPayloadBid, Seen.bestExecutionPayloadBidFor and Seen.executionPayloadBidCount themselves, with no hypotheses on preset, fork, seen cache or bids: (1) recording a bid installs its value as the best value for its slot, parent block hash and parent block root and leaves every other key unchanged - the latest record wins whatever the earlier best was, because the cache is a first-match lookup, not a maximum; (2) the recording builder's bid count for that slot and parents rises by exactly one and every other count key is unchanged; (3) cross-component: after the record, no value at or below the recorded value passes the highest-bid gate (best).all (cdot < v) that validateExecutionPayloadBid checks first for that slot and parents; (4) recording a second bid on the same slot and parents replaces the best value by the second value even when it does not exceed the first, while the two count increments add.",
+  "novelty": "Fresh three-gate refresh before submission (credited slugs/artifacts, bricks, open and merged PRs by function name and statement, plus ethereum/EthLib open PRs): recordExecutionPayloadBid, bestExecutionPayloadBidFor, executionPayloadBidCount and the slug have zero hits. The three rules are touched-only in the pinned proof-coverage baseline (not characterized), so this is the spotlight SOUNDNESS parallel characterization, not a bug claim: validateExecutionPayloadBid only records on accept after its highest-bid gate, so reachable best values are monotone; what is new is the exact record transition coupled to that gate and to two-record composition, which no prior card states.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3662",
+      "relationship": "Open: bid gossip timing helpers and getBuilderBidLimit frontier. It does not record bids, read the best value, or count bids per builder, and states no seen-cache transition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3675",
+      "relationship": "Open: ValidationResult andThen generic frontier. A combinator law, not the Gloas bid seen cache, its best-value lookup, its per-builder count, or the highest-bid gate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1521",
+      "relationship": "Open: networking gossipsub seen-cache classification. Different cache and keys; it says nothing about consensus Seen bid recording, best values, or builder bid counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1589",
+      "relationship": "Merged: BuilderApi preferences store first-write-wins. A different store with the opposite update discipline; here the latest bid record wins and the count accumulates, coupled to the validation gate."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS rule characterization: exact Gloas bid gossip seen-cache record transition and gate",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Gossip/Bid.lean",
+        "title": "EthLib Consensus Gossip Bid at pinned blueprints revision",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines Seen.recordExecutionPayloadBid, Seen.bestExecutionPayloadBidFor, Seen.executionPayloadBidCount and validateExecutionPayloadBid with its highest-bid gate, the pinned declarations anchoring the root; upstream does not state this transition.",
+        "priority_evidence": "Pinned EthLib 102cfcdc per pq-evm-blueprints Policy v7 libraries; module closure compiled locally."
+      }
+    ],
+    "discovery_basis": "The 2026-12-17 blueprints spotlight prioritizes SOUNDNESS.md parallel rule characterizations of touched-only rules. Scanning the pinned proof-coverage baseline, the three Gloas bid seen-cache rules are touched in every fork but characterized nowhere, and three-gate dedup is zero. The transition closes exactly and its load-bearing content is cross-component: latest-wins rather than maximum, exact per-builder count, closure of the validation highest-bid gate after recording, and additive two-record composition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gloas-bid-seen-record-exact.json",
+    "reproduce": "Lean 4.36.0; pinned EthLib@102cfcdc EthLib.Consensus.Gossip.Bid closure (184 modules) on LEAN_PATH, lean --threads=1 --trust=0 on bundle import plus source exits 0; axioms propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide; source has no import lines and no custom definitions; root header about 2.1k B."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6041FE09842361cA35dA0031820BD257DFBDe7C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof prepared by a Muse agent for sritybissas903-art: refreshed credited, bricks, open and merged collision checks, identified the uncharacterized pinned Gloas bid seen-cache rules, proved the exact latest-wins record transition with per-builder count, highest-gate closure and two-record composition, and verified against pinned EthLib@102cfcdc."
+  },
+  "limitations": "This characterizes Seen.recordExecutionPayloadBid itself, not a defect: validateExecutionPayloadBid records only on accept after requiring the value to beat the current best, so reachable caches keep best monotone and the latest-wins clause is unreachable with a lower value through validation. No claim about signature, timing, builder-limit or balance checks in validation, and no statement about other Seen topics."
+}

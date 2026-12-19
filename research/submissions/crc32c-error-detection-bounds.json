@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "CRC-32C odd-weight and 32-bit burst error detection over EthLib",
+  "claim": "For pinned EthLib@102cfcdc (pq branch), with zero custom definitions in the theorem statement, the Castagnoli CRC-32C implementation (`EthLib.Cryptography.Hash.Crc32c.digest`, `crc32c`, and `remainder`, RFC 3720 §12.1) detects every odd-weight bit difference and every contiguous burst difference of width at most 32 bits between any two equal-length byte arrays `a` and `b`. Specifically: (1) whenever `(Crc.message a + Crc.message b).eval 1 ≠ 0` (any odd number of bit flips), all three outputs (`digest`, `crc32c`, `remainder`) differ because `X + 1` divides the CRC-32C generator `Crc.G Crc32c.generator` (`eval 1 = 0`); and (2) whenever `Crc.message a + Crc.message b = X ^ k * burst` with `burst ≠ 0` and `burst.natDegree < 32`, all three outputs differ because `Crc.G Crc32c.generator` has degree 32 and constant coefficient 1 (`eval 0 = 1`), hence is coprime to `X ^ (32 + k)` and cannot divide `X ^ (32 + k) * burst`.",
+  "novelty": "EthLib's existing `EthLib/Cryptography/Proofs/Hash/Crc/Crc32c.lean` proves only the magic residue `0x1c2d19ed` (`remainder_append_digest`), and `Crc/Polynomial.lean` establishes the polynomial remainder correspondence `toPoly_remainder` and `digest_eq_modByMonic`. Neither EthLib nor any pq-evm-blueprints submission or open PR proves error-detection bounds (odd-weight parity detection or 32-bit burst detection) for `Crc32c.digest`, `Crc32c.crc32c`, and `Crc32c.remainder`.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdc EthLib/Cryptography/Proofs/Hash/Crc/Polynomial.lean",
+      "relationship": "Provides toPoly_remainder and digest_eq_modByMonic relating the 32-bit CRC register and digest to polynomial division in GF(2)[X]."
+    },
+    {
+      "reference": "ethereum/EthLib@102cfcdc EthLib/Cryptography/Proofs/Hash/Crc/Crc32c.lean",
+      "relationship": "Proves the RFC 3720 residue 0x1c2d19ed; this contribution extends it with odd-weight and 32-bit burst error-detection theorems."
+    }
+  ],
+  "research_direction": "Cryptographic checksum error-detection verification over EthLib.Cryptography.Hash.Crc32c",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched EthLib/Cryptography/Proofs/Hash/Crc/ for error-detection theorems (none present), and searched pq-evm-blueprints research/submissions and open PRs for Crc32c (0 submissions, 0 open PRs)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/crc32c-error-detection-bounds.json",
+    "reproduce": "Run `pnp check research/submissions/crc32c-error-detection-bounds.json --lean` on Policy v7."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd8630deb5e796daf9084800bafa6e71d2e470ff5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Authored the CRC-32C odd-weight and 32-bit burst error-detection proofs and submission metadata."
+  },
+  "limitations": "Proves error detection for equal-length messages differing by an odd number of bits or a burst of at most 32 bits; does not cover length-changing edits or four-or-more-bit even-weight non-burst errors."
+}

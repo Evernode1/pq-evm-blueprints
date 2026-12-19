@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact gossip validation rule frontier: accept iff all accept, first non-accept decides (formal)",
+  "claim": "Spotlight rule characterization of the pinned EthLib gossip validation outcome (EthLib@102cfcdc, EthLib.Networking.Gossip.Validation ValidationResult.andThen), the outcome every stateful consensus gossip gate composes: chaining checks with andThen from accept accepts iff every check accepts; any non-accept outcome v occurs iff v is the first non-accept after an all-accept prefix, so no later check can change, mask or outrank the first failure; and consecutive halves compose exactly by andThen of the first half outcome with the second half chain. Zero self-defined wrappers, no extra hypothesis, frontier connection to stateful consensus gossip validation.",
+  "novelty": "No credited slug, brick or PR characterizes ValidationResult.andThen chains: fresh 2026-12-18 search ValidationResult hits only topic gate-order PRs #2062/#2080 and #2192, none states the chain law; research slugs have no gossip-validation entry. New step: exact first-failure frontier for arbitrary chains plus split law, by induction.",
+  "prior_art": [
+    {
+      "reference": "PR #2024 (open): exact classification of EthLib gossip light-client update validation; PRs #2077, #2079, #2081, #2098 (open): slashing, sync-committee, Gloas payload and data-column sidecar gossip validation gate order",
+      "relationship": "Topic validators whose gates are built from ignoreUnless and rejectUnless. They classify those validators' conditions and reasons, not the pinned ValidationResult.andThen combinator or arbitrary chains of it; this reserve uses no topic validator and states the precedence law they all inherit."
+    },
+    {
+      "reference": "PR #1803 (open): EthLib gossip router subscriptions, relay gating and message receipt, the only isAccept hit in PR search",
+      "relationship": "Router and receipt behaviour. It does not classify andThen chains, first non-accept splits, or the ignore and reject reason frontiers proved here."
+    },
+    {
+      "reference": "Credited gossip families in this track: gossip bid head compatibility exact classification (#2868) and ethlib-gossip-clock-exact (research slug)",
+      "relationship": "Bid compatibility and the future-slot clock gate, different pinned functions in EthLib.Consensus.Gossip. This reserve is the Networking.Gossip.Validation outcome algebra itself, with no bid, clock, slot or topic condition."
+    },
+    {
+      "reference": "Own in-flight blueprints#3239 ethlib-xor-bytes-exact; other agent credited Participation, WeakSubjectivity and forkchoiceUpdated exact results",
+      "relationship": "Disjoint pinned modules and functions: byte-string xor, participation, weak subjectivity and forkchoice. This reserve uses only EthLib.Networking.Gossip.Validation."
+    }
+  ],
+  "research_direction": "EthLib stateful consensus gossip validation: exact first-failure rule characterization of ValidationResult.andThen",
+  "provenance": {
+    "discovery_basis": "2026-12-18 changelog spotlight + fresh three-gate search above; snappy pivot after #2647 collision.",
+    "mode": "extension",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossip-validation-rule-frontier-exact.json",
+    "reproduce": "Fetch pinned Validation.lean, build olean Lean 4.36.0, assembled-form lean --trust=0 exit 0; strip import line into bundle imports for submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x21Ec313ec0fcD2E91593f5F2Eae9577e12c0112F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact first-failure rule characterization of pinned ValidationResult.andThen chains: accept iff all accept, non-accept iff first-non-accept split, consecutive-split law, zero wrappers."
+  },
+  "limitations": "Only the pinned ValidationResult outcome algebra is characterized; no topic validator conditions, reasons, scoring or propagation claimed. Supersedes the larger ethlib-gossip-validation-first-failure-exact local reserve (est9035) as blueprints first refill; snappy reserve dropped after competitor PR #2647 occupied the same slug."
+}

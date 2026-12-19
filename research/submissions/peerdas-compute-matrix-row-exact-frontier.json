@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "PeerDAS matrix row exact frontier over EthLib: computeMatrixRow success iff cells and proofs compute, entrywise column pairing, identical error",
+  "claim": "Over ethereum/EthLib@102cfcdc pinned computeMatrixRow (EIP-7594 PeerDAS matrix, one row per blob): (1) computeMatrixRow setup blob row = .ok entries iff there exist cells and proofs with computeCellsAndKzgProofs setup blob = .ok (cells, proofs), entries = matrixRowOfCells row.toUInt64 cells proofs, and entries.length = min cells.size proofs.size. (2) For every error e, computeMatrixRow setup blob row = .error e iff computeCellsAndKzgProofs setup blob = .error e: the row computation adds no failure of its own and propagates the identical error. (3) On success, entry i has columnIndex = i.toUInt64 and rowIndex = row.toUInt64, and its cell and kzgProof are exactly cells[i] and proofs[i] of the computed extended blob. This is the row-level exact characterization parallel to the matrix-level characterization, stating the whole result of the rule.",
+  "novelty": "Spotlight rule characterization: SOUNDNESS.md coverage counts about 1600 consensus rules touched but only 17 characterized at glamsterdam; computeMatrixRow is touched by the matrix recovery proofs but had no theorem stating its whole result. Dedup found no blueprints PR mentioning computeMatrixRow; nearest work characterizes the full matrix, matrix recovery, or column sidecar construction, not the single-row success/error frontier with entrywise cell/proof pairing. The iff is exact in both directions, including identical-error propagation and the min-length truncation frontier of matrixRow.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib PR #6339 characterize the PeerDAS matrix; PR #6587 characterize the errors of the sync committee update",
+      "relationship": "Pattern templates: whole-result characterization of a touched rule. #6339 states the matrix level and #6587 the sync committee update errors; neither states the single matrix row frontier proved here."
+    },
+    {
+      "reference": "Open pq-evm-blueprints PR #1966 PeerDAS successful column construction exact: getDataColumnSidecars iff",
+      "relationship": "Closest open PeerDAS result builds column sidecars from rows; it does not characterize computeMatrixRow success, error identity, or entrywise pairing."
+    },
+    {
+      "reference": "Closed unmerged pq-evm-blueprints PR #1778 matrix row exact frontier (recover filter/error) and #2355 DA matrix compute/recover entries classification",
+      "relationship": "Disclosed near neighbours on recoverMatrixRow and matrix entries; neither mentions computeMatrixRow, and neither is merged or credited."
+    },
+    {
+      "reference": "EIP-7594 PeerDAS specification",
+      "relationship": "External specification defines the extended blob matrix with one row per blob and 128 cells per row; the exact success/error frontier over the pinned EthLib definition is proved here."
+    }
+  ],
+  "research_direction": "EthLib BLS hash-to-curve: exact expand_message_xmd admission and output frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7594",
+        "title": "EIP-7594: PeerDAS - Peer Data Availability Sampling",
+        "relationship": "Defines the PeerDAS matrix: each blob is extended and cut into cells forming one row, columns collect cells across rows.",
+        "priority_evidence": "EIP-7594 predates this work; the exact computeMatrixRow success/error characterization over pinned EthLib is proved here.",
+        "authors": [
+          "Ethereum EIP-7594 authors"
+        ]
+      }
+    ],
+    "discovery_basis": "Dedup 2026-12-18: GitHub issue search in MuncleUscles/pq-evm-blueprints for computeMatrixRow returned 0 hits (recoverMatrixRow 2 closed, computeMatrix 4 closed); ethereum/EthLib open PRs (14) contain no matrix row characterization (#6587 sync committee, #6589 access list are different rules, skipped); local credited slugs and open PR titles contain no computeMatrixRow slug or title. SOUNDNESS.md lines 81-96: glamsterdam 1663 rules touched, 17 characterized. Re-checked 2026-12-18 before signing under wave2 protocol 49f86ab / EthLib@102cfcdc (matrixRow renamed matrixRowOfCells at the new pin, definition body unchanged; source updated to the new name): GitHub search computeMatrixRow/matrixRowOfCells in pq-evm-blueprints 0 hits, slug free on research."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peerdas-compute-matrix-row-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/peerdas-compute-matrix-row-exact-frontier.json --lean with the pinned Policy v7 verifier; locally verified under Lean 4.36.0 --trust=0, axioms only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xeaf2A8479d54E0B7FC33593E598527b443983142",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after three-way dedup, authored the exact frontier statement and complete Lean proof, and prepared this submission record locally; no credited dependency is reused."
+  },
+  "limitations": "Theorem about the pinned EthLib computeMatrixRow and matrixRow definitions relative to computeCellsAndKzgProofs; it does not characterize when cell/proof computation itself succeeds, the 128-cell size of a computed row, or KZG correctness of the entries."
+}

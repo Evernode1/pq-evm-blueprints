@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: Exact linearity, monotonicity, and bound of EthLib.Execution.Blocks.Rewards (EthLib@7e6e4b91)",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91 with zero custom wrapper structs, EthLibBlocksRewardsExactV2.result characterizes EthLib.Execution.Blocks.Rewards (blockReward, minerReward, ommerReward; Yellow Paper §11.3, EIP-649, EIP-1234): (1) minerReward fork (m + n) = minerReward fork m + n * (blockReward fork / 32); (2) minerReward is monotone in ommer count; (3) ommerReward is antitone in ommer age; and (4) ommerReward fork age <= blockReward fork for every fork and age.",
+  "novelty": "Audit of research/submissions on 2026-12-17 returned 0 hits for EthLib.Execution.Blocks.Rewards (minerReward, ommerReward). Directly characterizes the pinned EthLib@7e6e4b91 reward arithmetic.",
+  "prior_art": [],
+  "research_direction": "EthLib@7e6e4b91 execution block rewards.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "EthLib/Execution/Blocks/Rewards.lean (EthLib@7e6e4b91)",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b91",
+        "relationship": "Directly characterizes pinned EthLib@7e6e4b91 definition.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91 in MuncleUscles/pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized EthLibBlocksRewardsExactV2.result over EthLib@7e6e4b91 in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-blocks-rewards-exact-v2.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for EthLibBlocksRewardsExactV2.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 formalization over EthLib@7e6e4b91 by ABMCodex."
+  },
+  "limitations": "Characterizes minerReward additivity/monotonicity and ommerReward antitonicity/upper bound over EthLib@7e6e4b91."
+}

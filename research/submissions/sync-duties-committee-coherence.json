@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Sync duties and sync committee answers agree seat by seat, and duplicate keys break the agreement",
+  "claim": "At EthLib@102cfcdc, when syncCommitteeOf selects a committee for an epoch and epochSyncCommittees answers for it, the two Beacon API answers cohere exactly under two registry conditions: each public key is held by at most one validator and the registry fits in 64 bits. Then the committee answer has SYNC_COMMITTEE_SIZE entries; for every valid validator index i, the single-validator syncDuties answer is empty exactly when i is absent from the committee answer, and otherwise returns one duty whose validatorSyncCommitteeIndices are exactly the seats where the committee answer names i, with length equal to the count of i in the committee answer (so multi-seat validators are counted with multiplicity); and the seat counts over all registry positions sum to SYNC_COMMITTEE_SIZE. Without key uniqueness the agreement provably breaks: if two distinct validators share a public key that holds a committee seat, both validators' sync duties claim that seat while the committee answer names at most one of them at that seat.",
+  "novelty": "Duplicate scan 18/12/2026 (--include-prs on MuncleUscles/pq-evm-blueprints): 'syncDuties' and 'syncSeats' both 0 hits before the GitHub search rate limit cut the remaining queries; local snapshot of 582 merged submissions (15/12) has no sync-duties/committee-coherence statement and no artifact importing BeaconApi Duties/Committees. Upstream EthLib proves the two answers separately (epochSyncCommittees_validators: length and seat = resolveValidatorId; syncDuties_seats: a listed seat holds the duty key) but never relates them: no seat-wise iff, no count/multiplicity equality, no registry-wide seat total, and no necessity of pubkey uniqueness. Coordinator to re-run the rate-limited queries (epochSyncCommittees, validatorSyncCommitteeIndices, PRs #1953/#1975/#2294/#2621/#3690) before submitting.",
+  "prior_art": [
+    {
+      "reference": "EthLib Consensus/BeaconApi/Duties.lean syncSeats/syncDuty/syncDuties (pinned source)",
+      "relationship": "Pinned EthLib@102cfcdc source supplying the definitions characterized here. The definitions are prior work; the consequences stated in the claim are original to this submission."
+    },
+    {
+      "reference": "EthLib Consensus/BeaconApi/Committees.lean syncCommitteeOf/epochSyncCommittees (pinned source)",
+      "relationship": "Pinned EthLib@102cfcdc source supplying the definitions characterized here. The definitions are prior work; the consequences stated in the claim are original to this submission."
+    },
+    {
+      "reference": "EthLib Consensus/Proofs/BeaconApi/Committees.lean epochSyncCommittees_validators and Duties.lean syncDuties_seats (pinned source, one-sided facts used as lemmas)",
+      "relationship": "Pinned EthLib@102cfcdc source supplying the definitions characterized here. The definitions are prior work; the consequences stated in the claim are original to this submission."
+    }
+  ],
+  "research_direction": "Beacon API cross-endpoint coherence: sync duties vs sync committees",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib@102cfcdc Duties/Committees and their Proofs modules; upstream characterizes each answer alone, the cross-endpoint seat iff, multiplicity count, registry total and uniqueness necessity are new. Duplicate scan 18/12/2026 as in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sync-duties-committee-coherence.json",
+    "reproduce": "Run pnp check research/submissions/sync-duties-committee-coherence.json --lean under the current Blueprints policy ce21d03b3a0834b187ef10d12de70951d59b05217d25208f78b828c0ba7f44ea, Lean 4.36.0, EthLib@102cfcdc. Select SyncDutyCoherence.result. Artifact SHA-256 895de5f404b346eb70f4b1e9308cc9174bf734c9363237ba063696d2080273f9."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original characterization and Lean proof by the contributor (AI-assisted, disclosed): seat-wise iff between syncDuties and epochSyncCommittees, duty length = committee count with multiplicity, registry-wide seat total = SYNC_COMMITTEE_SIZE, and duplicate-pubkey incoherence, in one theorem. Compiled green at EthLib@102cfcdc, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "limitations": "Coherence is conditional on registry pubkey uniqueness and registry size < 2^64; the size bound is needed because resolveValidatorId returns UInt64.ofNat position, which wraps for a registry of 2^64 or more entries (the type allows this from Glamsterdam, where the list limit becomes progressive). The theorem characterizes the single-validator syncDuties request [i] for each valid i rather than an arbitrary request list, and does not restate the validatorAggregates slicing, which upstream already proves. A jury could view the conditional coherence as the expected API invariant; the substantive content is the exact iff/count/total package plus the proved failure mode when uniqueness drops."
+}

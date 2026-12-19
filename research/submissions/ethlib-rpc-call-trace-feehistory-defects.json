@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "counterexample",
+  "title": "EthLib Execution JSON-RPC defects: Glamsterdam eth_call EIP-8037 gas truncation/zero-collapse, debug_traceCall baseFee wipe, and eth_feeHistory threshold",
+  "claim": "Over pinned Wave 2 ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 (EthLib.Execution.Rpc.Call, TraceCall, and Fees), theorem RpcExecutionDefects.result (0 self-defs, baselineOnlyStatement: true, 19,499 B canonical statement, 29,321 B bundle <= 32,768 B, ethlibLint: true, axioms [Classical.choice, Quot.sound, propext]) formally establishes three unfixed Execution JSON-RPC specification mismatches across five conjuncts at top-level entrypoints: (1) Glamsterdam+ eth_call execution-gas truncation above 2^24: Call.transactionStart invokes allocateGas fork tx intrinsic with default lifted := {} (gasCap := false), contradicting Call.lean, Estimate.lean, and Simulate/Blocks.lean (simulateLifted false sets gasCap := true because eth_call ignores the 2^24 cap); for every TrustedSetup, fork f >= .glamsterdam, and gas limit 2^24 < g < 2^256, ChainView.prepareCall accepts a valid fee-free call on a valid block (activeFork = some f) with tx.gas = some g, yet caps s.message.gas = 2^24 - intrinsic < lifted.execution and shunts g - 2^24 gas into s.message.reservoir. (2) Glamsterdam+ eth_call total execution-gas collapse to 0 when intrinsic >= 2^24: because prepareCallIn checks only minimumGas <= gas without capping intrinsic <= 2^24, saturating Nat subtraction (2^24 - intrinsic) yields 0; for every TrustedSetup, f >= .glamsterdam, and 0 < extra < 2^64, ChainView.prepareCall accepts a valid EIP-7702 Type-4 call with intrinsic >= 2^24 and minimumGas <= gas (lifted execution = extra > 0), yet sets s.message.gas = 0 and strands all extra gas in s.message.reservoir. (3) debug_traceCall explicit blockOverrides.baseFeePerGas silently wiped to 0: ChainView.prepareTraceCall applies config.blockOverrides.apply ce.env and then delegates to prepareCallIn, which unconditionally zeroes baseFeePerGas whenever tx.namesFee = false; for every TrustedSetup, f >= .london, and nonzero bf : U256, BlockOverrides.apply and simulatedHeader (validation = false) both preserve bf.toNat > 0, yet ChainView.prepareTraceCall returns baseFeeOf s.env = 0. (4)-(5) eth_feeHistory / tipAt ceiling-vs-truncation mismatch against execution-apis fee_market.yaml (threshold = trunc(G * p / 100) in binary64): for every TrustedSetup, f >= .london, and tips t0 < t1 (baseFee + t1 < 2^256) with two EIP-1559 transactions using [21000, 63002] gas (G = 84002, exact binary64 84002 * 25 / 100 = 21000.5 truncated to 21000 <= 21000), ChainView.feeHistory 1 (.tag .latest) [⟨25, 0⟩] returns reward = some [[t1]] instead of some [[t0]]; more generally, tipAt skips the truncated-floor transaction whenever 100 * 10^p.exponent does not divide p.num * total.",
+  "novelty": "Audited merged records and open PRs on MuncleUscles/pq-evm-blueprints and upstream ethereum/EthLib through Wave 2 pin 102cfcdc on 2026-12-17. Prior RPC PRs #1344 and #3491 address EIP-8141 frame-transaction RPCs and EIP-4444 BLOCKHASH guards, and no open or merged PR or upstream EthLib PR/issue covers these three defects. Every defect is proved parametrically over arbitrary TrustedSetup, forks, gas limits, base-fee overrides, and tips in existential bug-theorem form at top-level ChainView.prepareCall, ChainView.prepareTraceCall, ChainView.feeHistory, and tipAt entrypoints with zero self-definitions, baseline-only statement, and full concrete witnesses visible inside the 29,321 B bundle.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Rpc/Call.lean",
+      "relationship": "Defines transactionStart (calling allocateGas without gasCap := true) and prepareCallIn (zeroing baseFeePerGas when tx.namesFee = false) at pinned Wave 2 commit 102cfcdc."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Rpc/TraceCall.lean",
+      "relationship": "Defines BlockOverrides.apply and ChainView.prepareTraceCall, which delegates to prepareCallIn after applying blockOverrides."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Rpc/Fees.lean",
+      "relationship": "Defines tipAt and ChainView.feeHistory using an exact ceiling comparison instead of truncating G * p / 100 to an integer."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Rpc/Simulate/Blocks.lean",
+      "relationship": "Defines simulateLifted (setting gasCap := true for validation = false) and simulatedHeader (preserving explicit blockOverrides.baseFeePerGas), providing the internal spec contrast."
+    },
+    {
+      "reference": "https://github.com/ethereum/execution-apis/blob/074c220c3b65933997d7f4b524511a34555e997e/src/eth/fee_market.yaml",
+      "relationship": "Normative execution-apis eth_feeHistory specification defining integer-truncated percentile thresholds."
+    }
+  ],
+  "research_direction": "EthLib Execution JSON-RPC spec-mismatch audit across eth_call EIP-8037 gas allocation, debug_traceCall block overrides, and eth_feeHistory percentiles.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Rpc/Call.lean",
+        "title": "EthLib Execution JSON-RPC modules at pinned Wave 2 commit 102cfcdc",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the top-level ChainView.prepareCall, ChainView.prepareTraceCall, ChainView.feeHistory, and tipAt entrypoints audited and proved to diverge from normative Ethereum specs.",
+        "priority_evidence": "Pinned Wave 2 EthLib revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96 named in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/execution-apis/blob/074c220c3b65933997d7f4b524511a34555e997e/src/eth/fee_market.yaml",
+        "title": "Ethereum execution-apis and EIP-8037 specifications",
+        "authors": [
+          "Ethereum specification contributors"
+        ],
+        "relationship": "Normative specifications violated by the three EthLib.Execution.Rpc behaviors proved in RpcExecutionDefects.result.",
+        "priority_evidence": "Normative execution-apis and EIP-8037 citations referenced directly in EthLib/Execution/Rpc/*.lean."
+      }
+    ],
+    "discovery_basis": "Systematic audit of EthLib/Execution/Rpc/{Call,TraceCall,Fees,Simulate/Blocks}.lean at Wave 2 pin EthLib@102cfcdc against normative execution-apis and EIP-8037 specifications and internal EthLib consistency checks across Call, Estimate, Simulate, TraceCall, and Fees."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-rpc-call-trace-feehistory-defects.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-rpc-call-trace-feehistory-defects.json --lean on Wave 2 Policy v7 (EthLib@102cfcdc). Locally verified with Lean 4.36.0 --trust=0 -DwarningAsError=true (1.13s, 0 self-defs, baselineOnlyStatement: true, ethlibLint: true, 19,499 B canonical statement, 29,321 B bundle, axioms [Classical.choice, Quot.sound, propext]), IntakeProbe (65 EthLib target decls, 0/1 parts fallen), and all 6 independent kernel checkers (leanchecker 11.42s, leanchecker-paranoid 13.40s, lean4lean 17.00s, nanoda_bin 3.41s, con-leche --jobs=2 14.01s, con-ron --jobs=2 17.33s; total 141.60s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Identified and formally proved three unfixed Execution JSON-RPC specification mismatches in pinned Wave 2 EthLib@102cfcdc: (1)-(2) ChainView.prepareCall / Call.transactionStart omitting gasCap := true on Glamsterdam+ EIP-8037 allocateGas, truncating execution gas at 2^24 and collapsing execution gas to 0 when intrinsic >= 2^24; (3) ChainView.prepareTraceCall wiping explicit blockOverrides.baseFeePerGas to 0 on fee-free calls; and (4)-(5) ChainView.feeHistory / tipAt ceiling-vs-truncation percentile overstatement against execution-apis fee_market.yaml."
+  },
+  "limitations": "Proves the three Execution JSON-RPC specification mismatches at pinned Wave 2 EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 over ChainView.prepareCall, ChainView.prepareTraceCall, ChainView.feeHistory, and tipAt. For 6-kernel compatibility, defects (1)-(3) are stated at prepareCall / prepareTraceCall (the call-setup entrypoints returning the exact CallSetup message gas, reservoir, and block environment passed into EVM execution) rather than full ethCall / traceCall execution, because EVM execution transitively pulls EthLib.Cryptography.Secp256k1.Montgomery.scanProductDiff_spec into con-leche."
+}

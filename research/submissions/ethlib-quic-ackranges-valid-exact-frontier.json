@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib QUIC ackRangesValid exact frontier: valid iff total descent fits, append composition, sharp bound",
+  "research_direction": "EthLib QUIC ACK frame refinement: exact classification of the pinned EthLib@7e6e4b91 RFC 9000 descending ACK range validity predicate.",
+  "claim": "For every previous smallest packet number and every list of additional ACK ranges (0 hypotheses), over pinned EthLib Networking.Quic.Frame.ackRangesValid: (1) ackRangesValid prev ranges holds if and only if the total descent, the sum over ranges of gap + 2 + count, is at most prev, so the descending ranges of RFC 9000 section 19.3.1 stay nonnegative exactly when their cumulative descent fits; (2) validity composes over concatenation exactly: ackRangesValid prev (l1 ++ l2) if and only if ackRangesValid prev l1 and ackRangesValid (prev - total descent of l1) l2, at the exact intermediate smallest packet number; (3) the bound is sharp: the ranges are valid at prev equal to their total descent, and any nonempty list of ranges is invalid one below it. No range list is accepted or refused for any other reason.",
+  "novelty": "New exact family for EthLib QUIC ACK validity: upstream EthLib defines ackRangesValid recursively and its Proofs file proves only a private equivalence with nonnegative acknowledged ranges and the valid_ack_iff packaging, never the total-descent sum frontier, the concatenation composition at the intermediate smallest, or sharpness. This submission proves all three for all range lists with 0 hypotheses. Three-gate scan 2026-12-15: 590 research submission slugs contain zero quic hits; the bricks index (1,136 bricks) contains zero ackRangesValid or AckRange hits; track PR search for ackRangesValid and ackedRanges returns zero hits.",
+  "limitations": "The additional-range validity predicate only: no claim about the first ACK range, ECN counts, frame encoding or packet-type allowance, whose decode laws upstream already proves. Local verification is partial: EthLib itself is not installed locally, so the pinned Varint, AckRange and ackRangesValid definitions were transcribed into a stub and the proof checked against that transcription with core Lean 4.36.0 --trust=0; the hosted checker against the real EthLib.Networking.Quic.Frame import is authoritative.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Networking/Quic/Frame.lean",
+      "relationship": "Upstream EthLib Networking.Quic.Frame at the pinned commit defines ackRangesValid; its Proofs file proves a private ackRangesValid_iff against nonnegative acknowledged ranges and valid_ack_iff, but no total-descent sum iff, no append composition and no sharpness statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1697",
+      "relationship": "Open PR #1697, exact classification of EthLib QUIC wire format, and open PR #2367, QUIC packet-number window law: adjacent QUIC classifications that do not mention ackRangesValid or ackedRanges."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Networking/Quic/Frame.lean",
+        "title": "EthLib QUIC frames, pinned",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines the pinned ackRangesValid whose acceptance boundary this submission classifies exactly.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b91 in the track policy; definition read at that commit on 2026-12-15."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc9000#section-19.3.1",
+        "title": "RFC 9000 section 19.3.1, ACK ranges",
+        "authors": [
+          "IETF"
+        ],
+        "relationship": "Normative source for the descending ACK range arithmetic: each range largest is gap plus two below the previous smallest, and a negative packet number is a frame encoding error.",
+        "priority_evidence": "RFC 9000 section 19.3.1 as cited in the pinned EthLib definition."
+      }
+    ],
+    "discovery_basis": "Read the pinned EthLib QUIC Frame definitions, observed upstream proves only the private nonnegative-ranges equivalence, and proved the total-descent sum frontier, append composition and sharpness by induction on the range list. Three-gate dedup (research slugs, bricks index, track PR search) returned zero hits for ackRangesValid; nearest neighbours are distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-quic-ackranges-valid-exact-frontier.json",
+    "reproduce": "Import EthLib.Networking.Quic.Frame from pinned EthLib@7e6e4b91 and check Contribution.ackRangesValid_exact_frontier with Lean 4.36.0 --trust=0; axioms are propext and Quot.sound only. Locally the same source was checked against a verbatim transcription of the pinned ackRangesValid definition in core Lean, flock-serialised, exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x569C543DDF84726c5Ddc4623c4eABcBd8d072841",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclaimed EthLib QUIC ackRangesValid family, ran the three-gate dedup scan, stated the exact frontier with 0 hypotheses, and proved it in Lean against the pinned definition."
+  }
+}

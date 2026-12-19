@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact input-shape classification of the four remaining Varint decode errors",
+  "claim": "For every byte list bs and naturals n, l, v, the pinned EthLib.Networking.Encoding.Varint.decode rejects bs with each of its four remaining errors exactly on an explicit input shape: unterminated iff bs has at most 10 bytes and every byte carries the continuation bit; trailingBytes n iff a terminating byte occurs after fewer than 10 continued bytes and is followed by exactly n > 0 bytes; nonMinimal l iff bs is fewer than 10 continued bytes followed by a zero byte, has length above 1, and l is that length; overflow v iff bs is fewer than 10 continued bytes followed by a terminating byte, the encoding is not padded with a final zero group, v = valueOf bs, and 2^64 <= v. Together with the pinned success and too-long classifications this completes the decoder decision table in terms of the input bytes alone.",
+  "novelty": "The pinned EthLib proofs classify only success (decode_eq_ok_iff) and the too-long error (decode_eq_tooLong_iff); no input-shape iff exists there for unterminated, trailingBytes, nonMinimal, or overflow, and this theorem does not restate the two pinned cases. The new step is a fuel induction characterizing the groups shape check in both directions (passing shape, unterminated run, trailing count), then composing it with the minimality and range checks in their actualdecision order. Open PRs #1697 and #2842 classify different codecs (a QUIC varint module and gossipsub control / partial-extension codecs); neither covers Networking.Encoding.Varint.decode or its VarintError constructors.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Networking/Proofs/Encoding/Varint.lean decode_eq_ok_iff and decode_eq_tooLong_iff",
+      "relationship": "Pinned classifications of the success and too-long outcomes of the same decoder. This submission complements them with the other four error constructors and does not reprove either pinned statement."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #1697 (QUIC wire format varint classification)",
+      "relationship": "Adjacent varint work in a different module: it classifies QUIC varint encoding, decoding, width and capacity, not Networking.Encoding.Varint.decode or the VarintError decision table proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #2842 (gossip control and partial-extension codecs)",
+      "relationship": "Adjacent codec classification for gossipsub control submessages and protobuf-style field readers. It does not cover the req/resp length-prefix Varint decoder or its unterminated, trailing, non-minimal and overflow errors."
+    }
+  ],
+  "research_direction": "Exact classification theorems for pinned EthLib networking codecs and their error decision tables.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched MuncleUscles/pq-evm-blueprints open PRs and PRs merged since 2026-12-01 on 2026-12-16 for Varint decode, nonMinimal, VarintError overflow, trailingBytes and unterminated varint. Only open PRs #1697 and #2842 matched the broad varint query; reading both showed different modules and classification objects. The pinned EthLib proof module was read in full: it contains success and too-long iff statements and no classification of the other four errors. Search is title and body text only, so a same-day competing submission under different wording cannot be excluded."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/varint-decode-error-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/varint-decode-error-classification.json --lean. The proof also compiles locally with Lean 4.36.0 against the pinned EthLib Varint modules."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x62A80A51dc3Ad86d4688C7D6Cb7503E3dD8bfb5F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude",
+      "harness": "muse"
+    },
+    "contributions": "Selected the target after a duplicate search, stated the four-error classification, proved the groups shape characterization by fuel induction, composed it with the minimality and range checks, and verified the proof locally with Lean 4.36.0 against the pinned EthLib modules."
+  },
+  "limitations": "This classifies decoder rejection only; it does not reprove the pinned success or too-long cases, does not change the decoder, and says nothing about whether rejecting non-minimal encodings is the right protocol policy. The overflow branch is stated through valueOf bs rather than a closed-form byte bound, matching how the pinned decoder itself reports the value."
+}

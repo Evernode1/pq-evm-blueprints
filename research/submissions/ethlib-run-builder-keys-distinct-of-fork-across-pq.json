@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Extend Run.builderKeysDistinct across upgradeToPq and PQ with unique builder XMSS lookup",
+  "research_direction": "EthLib@102cfcdc (EIP-7732, EIP-8530): extend Run.builderKeysDistinct across upgradeToPq and PQ along Run, yielding PQ XMSS distinctness and unique exit lookup",
+  "claim": "Proves `EthLibBuilderKeysPq.run_builderKeysDistinct_across_pq` directly over pinned `ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96` with zero custom definitions in the public statement (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. Upstream `Run.builderKeysDistinct` (`EthLib/Consensus/Proofs/Transition/BuilderKeys.lean` L538-540) stops strictly before PQ (`y.fork < .pq`) because `BuilderKeyLaw` couples distinctness to BLS deposit signature checks; merged PR #533 (`PqBuilderKeys.upgradeToPq_builderKeys_nodup_iff`) treats only the single-step `upgradeToPq` transition. For every `preset`, `config`, `checks`, and `run : Run config checks g a` from `genesis : Genesis config checks g`, this theorem joins pre-PQ `Run`, `upgradeToPq`, and all post-PQ `processBlock` / `processBuilderDepositRequest` / `advanceSlot` transitions into an end-to-end invariant: either (1) `BuilderKeysDistinct a.state` holds at every fork (including `.pq`), and at `.pq` (`Fork.pq ≤ a.fork`) combining it with upstream `reachable_builderKeysOfFork` (`ChainRoots.lean` L533-536) and `findBuilderByPubkey_builderExitRegistryKey` (`RequestKeys.lean` L160-174) establishes `((a.state.builders gloas).data.toList.map (·.xmssPubkey)).Nodup` and exact unique exit-key resolution (`findBuilderByPubkey a.state gloas (builderExitRegistryKey a.fork key) = some idx ↔ requestPubkey ((a.state.builders gloas).data[idx.val]'idx.isLt).xmssPubkey = builderExitRegistryKey a.fork key`); or (2) at the `advanceSlotAcross` step crossing into `.pq`, two distinct unregistered builders in the reachable pre-PQ Heze state `pre` right before `upgradeToPq` share `computeLegacyXmssPubkey` (`LegacyKeyCollision`).",
+  "novelty": "Closes the end-to-end `Run` gap left between upstream `Run.builderKeysDistinct` (`BuilderKeys.lean` L538-540, restricted to `y.fork < .pq`) and merged PR #533 (`https://github.com/MuncleUscles/pq-evm-blueprints/pull/533`, `ethlib5566-pq-upgrade-builder-keys-distinct`, which proved single-step `upgradeToPq_builderKeys_nodup_iff` and explicitly noted in its Limitations (1) that `Run` across pre-PQ, `upgradeToPq`, and post-PQ steps was not handled). Specifically, this submission: (1) carries `BuilderKeysDistinct` across `upgradeToPq` inside `advanceSlotAcross` using `Run.pqRegistrationsDistinct` (`ValidatorKeysPq.lean` L237-254) and `getBuilderPqRegistrations` / `computeBuilders` (`EthLib/Consensus/Transition/UpgradePq.lean` L40-44, L115-129), matching PR #533's unregistered-builders-only collision condition via `LegacyKeyCollision` (`ValidatorKeysPq.lean` L42-44); (2) proves `BuilderKeysDistinct` preservation across `processBuilderDepositRequest` (`processBuilderDepositRequest_cases`, `BuilderRequests.lean` L459-470), `processParentExecutionPayload`, `processBlock`, and `advanceSlot` at `.pq` without BLS signature checks; and (3) combines `BuilderKeysDistinct` with upstream `reachable_builderKeysOfFork` (`ChainRoots.lean` L533-536) and `findBuilderByPubkey_builderExitRegistryKey` (`RequestKeys.lean` L160-174) to prove PQ `xmssPubkey` `Nodup` and unique builder-exit lookup along `Run`.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/BuilderKeys.lean",
+      "relationship": "Upstream pre-PQ `BuilderKeysDistinct` (L525-526) and `Run.builderKeysDistinct` (L538-540, restricted to `y.fork < .pq`)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/533",
+      "relationship": "Merged PR #533 (`ethlib5566-pq-upgrade-builder-keys-distinct`): proved single-step `PqBuilderKeys.upgradeToPq_builderKeys_nodup_iff` at `upgradeToPq`; left end-to-end `Run` and post-PQ steps out of scope (Limitation (1))."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/ValidatorKeysPq.lean",
+      "relationship": "Sibling validator theorem `Run.pubkeysDistinct_or_legacyKeyCollision` (L328-386) and baseline `LegacyKeyCollision` (L42-44) and `Run.pqRegistrationsDistinct` (L237-254)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/UpgradePq.lean",
+      "relationship": "Defines `getBuilderPqRegistrations` (L40-44) and `computeBuilders` (L115-129) for the PQ builder key migration."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/BuilderRequests.lean",
+      "relationship": "Provides `builderKeys` (L38-40), `findBuilderByPubkey_eq_none_iff` (L43-45), `processBuilderDepositRequest_cases` (L459-470), and `addBuilderToRegistry_registry` (L648-670)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/ChainRoots.lean",
+      "relationship": "Provides upstream `reachable_builderKeysOfFork` (L533-536) for `BuilderKeysOfFork` at all forks along `Run`."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/RequestKeys.lean",
+      "relationship": "Provides `findBuilderByPubkey_builderExitRegistryKey` (L160-174), strengthened here with uniqueness from `BuilderKeysDistinct`."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#key-migration",
+      "relationship": "Normative EIP-8530 specification for builder PQ key migration and post-PQ deposit registry keying."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/BuilderKeys.lean",
+        "title": "EthLib Consensus Proofs Transition: BuilderKeys",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Baseline pre-PQ `Run.builderKeysDistinct` (L538-540) extended across `upgradeToPq` and `.pq` along `Run`.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 on ethereum/EthLib."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/533",
+        "title": "PR #533: ethlib5566-pq-upgrade-builder-keys-distinct",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Prior single-step `upgradeToPq` builder distinctness iff (`upgradeToPq_builderKeys_nodup_iff`); extended here to end-to-end `Run` from `Genesis`, post-PQ transitions, and unique exit lookup.",
+        "priority_evidence": "Merged PR #533 in MuncleUscles/pq-evm-blueprints."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/ValidatorKeysPq.lean",
+        "title": "EthLib Consensus Proofs Transition: ValidatorKeysPq",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Sibling validator PQ key distinctness theorem `Run.pubkeysDistinct_or_legacyKeyCollision` and baseline `LegacyKeyCollision` / `Run.pqRegistrationsDistinct`.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 on ethereum/EthLib."
+      }
+    ],
+    "discovery_basis": "Audited `BuilderKeys.lean` (L525-540), `ValidatorKeysPq.lean` (L42-44, L237-254, L328-386), `UpgradePq.lean` (L40-44, L115-129), `BuilderRequests.lean` (L38-45, L459-470, L648-670), `ChainRoots.lean` (L533-536), `RequestKeys.lean` (L160-174) at `EthLib@102cfcdc`, and merged PR #533 (`ethlib5566-pq-upgrade-builder-keys-distinct`)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-run-builder-keys-distinct-of-fork-across-pq.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib-run-builder-keys-distinct-of-fork-across-pq.json --lean` on the pinned Policy v7 verifier; selected theorem is `EthLibBuilderKeysPq.run_builderKeysDistinct_across_pq`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved `EthLibBuilderKeysPq.run_builderKeysDistinct_across_pq` directly over pinned `ethereum/EthLib@102cfcdc` with zero custom definitions in the theorem statement (`reachableDefinitions: []`) and full `ethlibLint: true` compliance."
+  },
+  "limitations": "Assumes the run starts from a `Genesis` state (`initializeBeaconStateFromEth1`, which provides the empty pre-Gloas builder registry and `Run.pqRegistrationsDistinct`) and leaves `BuilderKeysDistinct` conditional on the absence of a `LegacyKeyCollision` among unregistered Heze builders at the `upgradeToPq` boundary. Does not relate builder keys to validator keys across the two independent registries (`BuilderKeys.lean` L522-524)."
+}

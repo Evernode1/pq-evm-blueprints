@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "CL light client finality check exact frontier: both regimes, error shapes and fields read",
+  "claim": "For every preset, fork, configuration and light client update, the pinned EthLib finality check validateFinality has one exact frontier package. It succeeds exactly in two regimes: an update whose finality branch is all zero (not a finality update) succeeds exactly when its finalized header has the same SSZ value as the empty header; an update with a nonzero finality branch succeeds exactly when there are a generalized index and a leaf such that the finalized-root generalized index at the attested slot computes to that index, the leaf is the zero hash for the empty finalized header or else the hash tree root of the beacon header of a finalized header that is valid for its fork, and the normalized finality branch verifies that leaf against the attested header state root at that index. Every error is one of the check's own four errors (unexpected finalized header, invalid header, an SSZ root error, or an invalid finality branch at the attested state root) or an error of the header validity check or of the generalized index computation propagated unchanged. The check reads only the attested header, the finalized header and the finality branch: changing any other field of the update does not change its result.",
+  "novelty": "validateFinality is the consensus rule by which a light client accepts the finalized header an update proves, and in the pinned EthLib it is touched by proofs but not characterized: coverage/characterizes.txt has no entry for it and the only upstream theorem, validateFinality_proves, gives one direction for updates that already prove finality. This result states the main contract in both regimes, including the empty-header regime that the upstream theorem does not cover, the exact shape of every error, and the exact set of fields the check reads, so acceptance, rejection and field irrelevance are all decided by the stated conditions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2249",
+      "relationship": "Merged exact classification of validateNextSyncCommitteeBranch, the sibling branch check for the next sync committee. It does not state the finality check, its empty-header regime, its errors or the fields it reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2024",
+      "relationship": "Merged exact classification of gossip light client update validation (validateFinalityUpdate and variants: newer-than and sync-message-due gates). It classifies the gossip entry, not the validateFinality branch check inside update validation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2305",
+      "relationship": "Closed classification of the validateLightClientUpdate gates and processLightClientUpdate promotion branches. It does not give the success iff, error shapes or field irrelevance of validateFinality itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3579",
+      "relationship": "Open exact strict order for light client finality ranking (isBetterUpdate). Ranking compares two updates; it does not characterize acceptance of one update by the finality branch check."
+    },
+    {
+      "reference": "EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Consensus/Proofs/LightClient/Authenticate.lean validateFinality_proves",
+      "relationship": "Upstream one-direction theorem: an accepted finality check of an update that proves finality verifies its branch. No converse, no non-finality regime, no error classification and no field irrelevance."
+    }
+  ],
+  "research_direction": "CL light client sync over pinned EthLib: exact characterization of the finality branch check validateFinality.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Wave-2 SOUNDNESS characterization scan 2026-12-18: validateFinality is touched at every fork in scripts/proof_coverage_baseline.txt but absent from coverage/characterizes.txt, and upstream has only the one-direction validateFinality_proves. GitHub search of MuncleUscles/pq-evm-blueprints for validateFinality returned only the gossip entry PRs 2423 (closed) and 1014 (merged, store period wrap); validateNextSyncCommitteeBranch is already merged as 2249, so the sibling finality check was chosen. Bricks index generated 2026-12-18 has validateFinalityUpdate entries only, no Consensus.validateFinality. Research slug path returned 404.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/LightClient/Sync.lean",
+        "title": "EthLib light client sync rules at the pinned Wave-2 commit",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines validateFinality, isValidLightClientHeader, finalizedRootGindexAtSlot and the LightClientError constructors that this result characterizes exactly.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 is the Wave-2 EthLib pin in the track policy; validateFinality is defined in EthLib/Consensus/LightClient/Sync.lean and only the one-direction validateFinality_proves exists upstream."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cl-validate-finality-branch-frontier-exact.json",
+    "reproduce": "Run pnp check on the submission record with --lean under the pq-evm-blueprints Wave-2 policy, Lean 4.36.0; select Contribution.result. Imports: EthLib.Consensus.Proofs.LightClient.Authenticate and EthLib.Base.Proofs.Except at EthLib 102cfcdc."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD5FF8152f3B7A878007EDe74F71862338C233698",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact success classification of validateFinality in both the empty-header and finality-branch regimes, the classification of every error shape including propagated subcall errors, and the irrelevance of all update fields except the attested header, finalized header and finality branch, by case analysis on the pinned definition with the upstream bind and ensure characterizations."
+  },
+  "limitations": "The result is about the pinned EthLib formalization of one light client check, not about any client implementation. It characterizes validateFinality alone: it does not prove that an accepted finalized header is finalized by the protocol, that the sync committee signature verifies, or anything about the store update that consumes the check. Errors of the header validity and generalized index subcalls are classified as propagated unchanged, not expanded further."
+}

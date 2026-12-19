@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib getSeed characterization: success law, seed formula and first-failure error taxonomy",
+  "claim": "Proves Contribution.getSeed_exact in Lean 4.36.0 over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c (imports EthLib.Consensus.Proofs.Accessors; zero custom definitions in the statement). For every preset, fork, beacon state, epoch and domain type, getSeed succeeds exactly when epoch + EPOCHS_PER_HISTORICAL_VECTOR < 2^64, MIN_SEED_LOOKAHEAD < epoch + EPOCHS_PER_HISTORICAL_VECTOR, and EPOCHS_PER_HISTORICAL_VECTOR is nonzero, and the seed is then SHA-256 of domain type, little-endian epoch and the circular-buffer mix at position (epoch + EPOCHS_PER_HISTORICAL_VECTOR - MIN_SEED_LOOKAHEAD - 1) mod EPOCHS_PER_HISTORICAL_VECTOR. The lookahead condition is strictly weaker than the upstream getSeed_ok hypothesis MIN_SEED_LOOKAHEAD < EPOCHS_PER_HISTORICAL_VECTOR. Failures are classified in chain order: overflow of the sum, underflow below the lookahead, underflow of the final minus one at equality, and division by zero of the circular read for a zero-length buffer. This raises getSeed from touched to characterized in the SOUNDNESS.md sense.",
+  "novelty": "Search log (2026-12-17): pq-evm ledger (1,132 records) has no claim mentioning getSeed; open track PR search for getSeed returns only #2624 (PTC window, different rule); research/submissions has no get-seed file; open ethereum/EthLib PR search for getSeed is empty. Upstream has only the existence lemma getSeed_ok under the stronger lookahead hypothesis and equality lemmas getSeed_eq_of_mix/getSeed_eq_of_eq, no ok-iff or error taxonomy.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Consensus.getSeed_ok, getSeed_eq_of_mix, getSeed_eq_of_eq (pinned EthLib)",
+      "relationship": "Existence under MIN_SEED_LOOKAHEAD < EPOCHS_PER_HISTORICAL_VECTOR and equality under equal mixes; neither states the exact success condition, the seed formula, or any failure error."
+    }
+  ],
+  "research_direction": "Parallel SOUNDNESS.md rule characterization for EthLib consensus accessors (changelog spotlight 2026-12-17, priority 2)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Track-pinned EthLib at 7e6e4b91; definition file read for this submission.",
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Accessors.lean",
+        "title": "EthLib consensus accessors (pinned)",
+        "relationship": "getSeed, getRandaoMix, readCircular and liftArith, the definitions this result is stated over."
+      },
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Track-pinned EthLib at 7e6e4b91; proof file read for this submission.",
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Accessors.lean",
+        "title": "EthLib accessor proofs (pinned)",
+        "relationship": "getSeed_ok existence lemma under a stronger lookahead hypothesis; no ok-iff, formula or error taxonomy for getSeed."
+      },
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Track-pinned EthLib at 7e6e4b91; definition file read for this submission.",
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Uint64.lean",
+        "title": "EthLib checked UInt64 arithmetic (pinned)",
+        "relationship": "addChecked, subChecked and ArithError, whose first-failure order the taxonomy classifies."
+      }
+    ],
+    "discovery_basis": "Exemplar/spotlight survey 2026-12-17: framing and gossip candidates audited NO-GO; SOUNDNESS audit found getSeed the only unclaimed sibling whose exact condition is weaker than the upstream existence lemma."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-get-seed-exact.json",
+    "reproduce": "Run the board bundle check on this record and its artifact: Lean 4.36.0, Policy v7 libraries with EthLib@7e6e4b91, ethlibLint true. Locally: pnp check research/submissions/ethlib-get-seed-exact.json --lean before signing."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x08520fAbA9f69A53B4d52812afd3cc19C15CEb38",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Written by a Muse agent run for the owner (Ali, @alie121) on 2026-12-17: SOUNDNESS characterization audit, exact-condition analysis and the Lean proof in the artifact were produced in this run.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Characterization of the pinned EthLib definition only; no claim about any external specification. Degenerate presets (zero historical-vector length, lookahead at or beyond epoch plus buffer length, epoch near 2^64) are included and classified, though unreachable in deployed presets. Local status 2026-12-17: pnp check syntax-pass; pnp check --lean blocked on this VM (pinned Docker image required, containers cannot run here); the identical proof body compiles under local Lean 4.36.0 against a faithful transcription of the pinned definitions. Hosted six-checker verification has not run."
+}

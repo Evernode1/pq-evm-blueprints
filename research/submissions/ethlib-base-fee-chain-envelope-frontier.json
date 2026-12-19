@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib base-fee chain envelope frontier: k calculateBaseFeePerGas steps in (7/8)^k..(9/8)^k, delta fiber, sharpness chains",
+  "claim": "For every sequence f with f (i+1) = calculateBaseFeePerGas (l i) (u i) (f i) over pinned EthLib, with positive targets and u i at most twice the target, 7^k * f 0 <= 8^k * f k and 8^k * (f k + 8) <= 9^k * (f 0 + 8) for all k. One step is exact: at target the fee is unchanged, above target it rises by exactly max (f*(u-t)/t/8) 1 and strictly, below target it falls by exactly f*(t-u)/t/8 and strictly iff 8*t <= f*(t-u). Both envelope sides are sharp: empty blocks take 8^k to exactly 7^k and full blocks take 8^k to exactly 9^k in k steps. A zero fee maps to exactly 1 above target and 0 otherwise.",
+  "novelty": "Pinned anchor: EthLib.Execution.Fees.BaseFee.calculateBaseFeePerGas at ethereum/EthLib@102cfcdc, the EL EIP-1559 base-fee ladder. New: the k-step integer envelope 7^k * f 0 <= 8^k * f k and 8^k * (f k + 8) <= 9^k * (f 0 + 8) for arbitrary gas-used sequences, with the exact one-step delta fiber, the strict-fall threshold 8*t <= f*(t-u), and empty/full sharpness chains 8^k -> 7^k and 8^k -> 9^k. Bricks rescan found no credited calculateBaseFeePerGas result; open PR rescan 2026-12-18 found calculateBaseFeePerGas 0 open hits and slug 0; earlier one-step formula, direction trichotomy and doubling/halving-time work does not state the arbitrary-sequence k-step envelope with sharpness chains, which needs the induction and the +8 correction for the 1-wei minimum rise.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1364 EIP-1559 base fee update exact formula/monotonicity/bounds",
+      "relationship": "One-step formula and bounds. This submission is the arbitrary-length k-step integer envelope plus two-sided sharpness chains and strict-fall threshold iff; the one-step formula is only supporting."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2128 base fee update direction trichotomy and bounded step",
+      "relationship": "One-step direction trichotomy. This submission does not restate direction trichotomy; the fall side gives the exact 8*t <= f*(t-u) threshold and the chain envelope."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2358 base fee exact doubling/halving time",
+      "relationship": "Doubling/halving time consequences of an envelope. This submission gives the envelope itself in exact integer form with sharpness chains, not doubling/halving times."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #642 base fee over many blocks, empty blocks decay to exactly 7 (closed)",
+      "relationship": "Empty-block decay only. This submission covers arbitrary gas-used sequences on both sides; the empty chain is only the lower sharpness witness."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1203 EIP-1559 base fee exact one-block budget (closed)",
+      "relationship": "One block. This submission is the k-step chain envelope."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #681 EIP-7918 reserve price / blob excess drain (closed)",
+      "relationship": "Blob excess drain using base fee below 16 wei. This submission is the pure EL base-fee chain with no blob excess."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3230 EthLib gas-limit chain envelope frontier (credited)",
+      "relationship": "Gas-limit chain envelope over checkGasLimit/gasLimitToward, a different pinned function. This submission is the base-fee chain over calculateBaseFeePerGas with its own delta fiber and sharpness chains."
+    }
+  ],
+  "research_direction": "EL base-fee adjustment chain envelope over pinned EthLib (EIP-1559)",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Bricks rescan: calculateBaseFeePerGas 0, base fee chain 0, slug 0 credited hits; GitHub search API rescan 2026-12-18 open PRs calculateBaseFeePerGas 0, slug 0; earlier one-step/trichotomy/doubling-time and credited gas-limit envelope work distinguished in prior_art.",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+        "title": "EIP-1559: Fee market change for ETH 1.0 chains",
+        "relationship": "Base fee adjustment rule with elasticity multiplier 2 and max change denominator 8 that pinned calculateBaseFeePerGas implements.",
+        "priority_evidence": "Track objective covers EthLib EL theorems exclusively; calculateBaseFeePerGas is the pinned EL base-fee function.",
+        "authors": [
+          "Vitalik Buterin",
+          "Eric Conner",
+          "Rick Dudley",
+          "Matthew Slipper",
+          "Ian Norden",
+          "Abdelhamid Bakhta"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdc/EthLib/Execution/Fees/BaseFee.lean",
+        "title": "EthLib Execution Fees BaseFee (pinned)",
+        "relationship": "Pinned calculateBaseFeePerGas definition quantified by all five parts of the theorem.",
+        "priority_evidence": "Policy v7 pins EthLib at 102cfcdc; the BaseFee module is byte-identical to the previous pin.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-base-fee-chain-envelope-frontier.json",
+    "reproduce": "Local: pinned EthLib BaseFee module (zero imports) compiled serially under flock, then lean --trust=0 proofs/ethlib-base-fee-chain-envelope-frontier.lean exits 0 (Lean 4.36.0, no warnings), axioms propext, Classical.choice, Quot.sound only; static bundle validation OK, estimated statement 10310 bytes, reachableDefinitions []. Hosted: static preflight plus signed claim queues Policy v7 Lean verification."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x065C68ad5d9265A53d6C6F41588B9571AAF8dE35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the pinned EthLib base-fee chain envelope bundle, wrote the Lean proof over calculateBaseFeePerGas, verified it locally with Lean 4.36.0 --trust=0 and axiom audit, ran the novelty screen, and prepared this submission with AI assistance."
+  },
+  "limitations": "Nat-level chain envelope over the pinned calculateBaseFeePerGas definition under used <= twice target; the odd-gas-limit used = 2t+1 step can rise faster and is excluded by hypothesis, as the pinned source notes. Does not model header validation order, the first London block initial fee, blob base fee response, or gas-limit movement between blocks."
+}

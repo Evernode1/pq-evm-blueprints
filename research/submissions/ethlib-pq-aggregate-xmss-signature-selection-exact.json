@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "PQ aggregate leanXMSS signature selection exact: one signature per attesting committee seat, first single wins, full iff every member attests",
+  "claim": "Proves pq_aggregate_xmss_signature_selection_exact over EthLib@7e6e4b91, the exact frontier of getAggregateXmssSignatures, which collects the leanXMSS signatures an honest PQ aggregator passes to the STARK prover for an aggregate of single attestations. (1) The only failure is the committee lookup: if getBeaconCommittee errors with e, the result is exactly the accessor error wrapping e. (2) On success the output size is exactly the number of committee seats whose member has a single attestation with the given data and committee index. (3) The output has full committee size iff every committee member attests, and size zero iff no committee member attests; both endpoints are sharp. (4) Every output signature is the leanXMSS signature of the first single attestation in list order matching its committee member: the matching singles split as a prefix with no attestation by that member, then that single, then the rest, so later duplicates from the same member never contribute. (5) Appending single attestations for other data or other committees changes the output not at all.",
+  "novelty": "Closest credited work is the aggregation committee exact record (PR #1363), the balance-weighted PQ aggregation committee draw, and the credited proposer-selection-exact record; both are registry draws and say nothing about which signatures an aggregate carries. The pinned library proves only the one-directional form getAggregateXmssSignatures_ok (a successful result equals the committee-order filterMap of first matches) inside its STARK verification development; it does not state the error dichotomy, the exact seat count, the full/empty iff endpoints, first-match precedence as a split of the matching list, or invariance under appending irrelevant singles. This result is that exact classification of the signature selection itself. No credited or in-flight record states it: PR searches for getAggregateXmssSignatures and committeeSingles return zero hits, and the research tree (1,362 paths, not truncated) has no aggregate-xmss or committee-singles record; neighbouring PQ aggregate broadcast and STARK proof-size PRs concern broadcasting and proof size, not signature selection.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints aggregation committee exact record (PR #1363, credited)",
+      "relationship": "Balance-weighted PQ aggregation committee draw selecting 4 distinct members. It does not cover which leanXMSS signatures an aggregate of single attestations carries, their count, or first-match precedence."
+    },
+    {
+      "reference": "EthLib.Consensus.Proofs.HonestAggregateSignatures getAggregateXmssSignatures_ok (pinned library)",
+      "relationship": "One-directional: a successful result equals the committee-order filterMap of first matching singles. No error dichotomy, exact count, full/empty iff endpoints, first-match split, or append-invariance is stated there."
+    },
+    {
+      "reference": "EthLib.Consensus.HonestAggregation getAggregateXmssSignatures and committeeSingles",
+      "relationship": "Define the selection: singles filtered to the data and committee, then for each committee member in order the signature of its first matching single. The classification proved here is about these definitions."
+    }
+  ],
+  "research_direction": "PQ honest aggregation: exact leanXMSS signature selection for an aggregate of single attestations.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Lean formalization of Ethereum execution and consensus",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "The proof is developed against the pinned EthLib definitions of getAggregateXmssSignatures and committeeSingles.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      }
+    ],
+    "discovery_basis": "Checked the research branch tree (1,362 paths, not truncated; no aggregate-xmss or committee-singles record) and PRs for getAggregateXmssSignatures and committeeSingles (both zero hits) before proving; no credited or in-flight duplicate was found. The proof was written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-aggregate-xmss-signature-selection-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-pq-aggregate-xmss-signature-selection-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: the accessor-error dichotomy, the exact attesting-seat count via filterMap/filter length lemmas, the full-size and empty iff endpoints, first-match precedence as a prefix split of the matching singles, and invariance under appending singles for other data or committees."
+  },
+  "limitations": "About the EthLib getAggregateXmssSignatures and committeeSingles functions only: it classifies which signatures are selected and how many, conditional on the committee lookup; it does not model signature validity, STARK proving, committee assignment, or gossip. Duplicate committee seats are counted per seat, as the definition does."
+}

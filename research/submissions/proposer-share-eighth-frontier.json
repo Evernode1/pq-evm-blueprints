@@ -1,0 +1,40 @@
+{
+  "attribution": {
+    "contributions": "Overflow-cut error iff, eighth and quotient fiber classification, step law, attained spectrum, fork agreement threshold, Lean proof and local verification by the contributor agent.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA2734255cA835Ab38Ae52894e915ACc118435236"
+  },
+  "claim": "For EthLib proposerShare at the pinned revision, with zero extra hypotheses: from Altair the share of a whistleblower reward w exists iff w < 2^61 and then is floor(w/8), with the exact fiber 8s <= w < 8(s+1), share zero iff w < 8, share equal to w iff w = 0, the step law share(w+8) = share(w)+1 below the cut, and every share s < 2^58 attained at w = 8s; the only error is arithmetic overflow, exactly from Altair at w >= 2^61. Before Altair it never errors: with a nonzero proposer reward quotient q the share has the exact fiber q*s <= w < q*(s+1), and with q = 0 it collapses to zero. When q = 8, as in both presets, the pre-Altair and Altair shares agree on every reward below 2^61 and diverge exactly at the cut, where pre-Altair still pays floor(w/8) and Altair overflows.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/proposer-share-eighth-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/proposer-share-eighth-frontier.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "Statement is about the pinned EthLib proposerShare definition only; it does not classify slashValidator balance updates or the whistleblower reward amount itself. A different EthLib revision may change the weights or quotient.",
+  "novelty": "Upstream EthLib proves the ok-value formula for proposerShare and that the share is at most the reward. It does not state the joint frontier classification proved here: the sharp 2^61 overflow cut as an error iff, the exact eighth fiber with its zero and fixed-point boundaries, the +8 step law, the attained share spectrum below 2^58, the pre-Altair quotient fiber and zero-quotient collapse, and the exact fork agreement/divergence threshold at quotient 8. Prior slashing work classifies penalty amounts and the whistleblower reward itself, not the proposer share function.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib.Consensus.Proofs.Mutators (proposerShare_eq_ok_iff, proposerShare_le)",
+      "relationship": "Upstream ok-value formula and share-at-most-reward bound; no error iff, fiber, step law, spectrum, quotient collapse, or fork agreement threshold."
+    },
+    {
+      "reference": "pq-evm-blueprints closed PR #1080 EthLib slashing-penalty amounts exact",
+      "relationship": "Classifies initial penalty and whistleblower reward amounts; the proposer share of that reward is not its subject."
+    },
+    {
+      "reference": "pq-evm-blueprints open PR #2067 exact whistleblower reward quotient census",
+      "relationship": "Census of the whistleblower reward at fixed balances; no proposerShare frontier, fiber, or overflow cut."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Formalized over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c Consensus.Mutators proposerShare definition. Searched credited research slugs (625, refreshed from the research tree), blueprint milestone files, and GitHub issue search for proposerShare, proposer share, whistleblower share and PROPOSER_WEIGHT; closest items itemized in prior_art, none states this frontier classification.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Consensus-layer slashing reward split over pinned EthLib mutators",
+  "schema_version": 3,
+  "title": "Exact proposer share frontier: Altair eighth fiber with 2^61 overflow cut, pre-Altair quotient fiber, fork agreement below the cut (formal)"
+}

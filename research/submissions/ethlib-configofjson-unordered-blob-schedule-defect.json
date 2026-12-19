@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib configOfJson unordered-config defect: stale blob schedule governs after later activation (formal)",
+  "research_direction": "EthLib chain-configuration readers and EIP-6122/EIP-7892 timeline order",
+  "claim": "Contribution.result (anchored to pinned EthLib.Base.ChainConfig.Exports.configOfJson, ChainConfig.Ordered, activeFork and blobScheduleAt at EthLib@102cfcdc; zero self-definitions and no match/if-let in the statement): there is a JSON chain configuration that configOfJson accepts although it is not Ordered - activations list Pectra at time 0 before Dencun at time 100, and blob schedules list the Dencun schedule (time 100, target 6) before the Pectra schedule (time 0, target 3). At timestamp 150 its governing blob schedule is still the stale time-0 schedule with target 3, although a reached time-100 schedule with target 6 is present, because blobScheduleAt takes the last reached entry in list order. The root also proves blobScheduleAt soundness and completeness for every config: a returned schedule comes from a reached listed entry, and any reached listed entry forces some schedule to be returned.",
+  "novelty": "Dedup 2026-12-18: blueprints search configOfJson returns 2 PRs (open #2884 blob-schedule export classification, which characterizes acceptance as-is and does not claim the unordered defect; closed #2579 chain-config/active-fork classification, whose body leaves configOfJson internals unclassified), blobScheduleAt 2, activeFork 3; no hit claims unordered acceptance or stale-schedule governance. EthLib search configOfJson returns 2 closed PRs, neither about order. The other reader of the same configuration, ChainConfig.File.read, rejects unordered forks with forksNotOrdered, and Ordered is the EIP-6122 timeline invariant; configOfJson checks only that block forks precede time forks, so the two readers disagree on the same data and the accepted config prices blobs from a superseded schedule.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2884 exact classification of EthLib execution blob schedule export (open)",
+      "relationship": "Classifies the blob-schedule export and configOfJson acceptance as-is, including that a returned schedule comes from a reached entry; it does not state that unordered configs are accepted or that a stale schedule then governs."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2579 exact classification of EthLib chain-configuration and active-fork export entries (closed)",
+      "relationship": "Active-fork export classification; its body explicitly leaves configOfJson internals unclassified and does not cover blob-schedule order."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Base/ChainConfig/File.lean",
+      "relationship": "The file reader enforces Ordered and rejects unordered forks (forksNotOrdered); the JSON reader configOfJson does not, which is the reader inconsistency this defect exhibits."
+    },
+    {
+      "reference": "EIP-6122 fork timeline rules (https://eips.ethereum.org/EIPS/eip-6122#additional-rules) and EIP-7892 blob schedule (https://eips.ethereum.org/EIPS/eip-7892)",
+      "relationship": "Normative timeline order for fork activations and the blob schedule that governs blob gas pricing from its activation; a superseded schedule must not govern after a later activation."
+    }
+  ],
+  "limitations": "Existential witness at the supported configOfJson entry plus blobScheduleAt soundness/completeness; no claim about configs built directly in Lean, about the file reader, or about downstream blob-fee values beyond the governing schedule identity. Local compile verified against EthLib@7e6e4b91 oleans where configOfJson/Ordered/activeFork/blobScheduleAt have identical shape (only internal names differ at Wave 2 pin 102cfcdc); re-verify assembled form and statement estimate on hosted preflight before sign.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Wave 2 bug-hunt sweep of the new ChainConfig readers: File.read enforces Ordered, configOfJson enforces only block-before-time; witness built with both pairwise clauses failing and the stale schedule winning blobScheduleAt by list position. Dedup by key-function search on 2026-12-18."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa9BD42CA48F06e317d5c84D3AD515C87C86dEa3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the reader inconsistency, constructed the minimal unordered witness, and proved acceptance, non-Ordered, stale-schedule value plus blobScheduleAt soundness/completeness in Lean 4.36 (axioms propext, Classical.choice, Quot.sound)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-configofjson-unordered-blob-schedule-defect.json",
+    "reproduce": "pnp check research/submissions/ethlib-configofjson-unordered-blob-schedule-defect.json --lean; assembled proof verified locally with lean --trust=0 against EthLib oleans (see reserve NOTES)."
+  }
+}

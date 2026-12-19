@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib discv5 bucket prefix frontier: logDistance at most k iff node IDs agree above bit k (formal)",
+  "claim": "Theorem Contribution.discv5_logDistance_le_iff_prefix, zero custom definitions over pinned EthLib@102cfcdc: for every pair of discv5 node IDs a b and every k, logDistance a b <= k exactly when the big-endian values of the IDs agree above bit k, i.e. ofBE a / 2^k = ofBE b / 2^k. So the ball of radius k around a node is exactly the set of IDs sharing its top 256 - k bits, the Kademlia routing-bucket prefix, with no off-by-one at either end: k = 0 forces the values equal and k = 256 admits every pair.",
+  "novelty": "Collision check 2026-12-18 against open and credited Blueprints records and all-state GitHub search: logDistance appears in no credited record and in one open record, #1815, which characterizes discv5 node session state (handshake timeout, challenge), not distance buckets. Closed unclaimed #984 counts the logDistance fiber and ball sizes, a census statement that never states the common-prefix characterization; closed #2328 is exchange dispatch. Upstream EthLib Networking/Proofs/Discv5/Distance proves distance < 2^k iff logDistance <= k and the ultrametric laws, but not that the ball is the common-prefix set. This is the discv5 node-table rule characterization of the 2026-12-17 EthLib spotlight: exactly which IDs fall in a routing bucket.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1815",
+      "relationship": "Open neighbour: discv5 node session state; different statement, no bucket prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/984",
+      "relationship": "Closed unclaimed neighbour: logDistance fiber/ball census sizes; counting statement, no common-prefix iff, never credited."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Networking/Proofs/Discv5/Distance.lean",
+      "relationship": "Pinned EthLib upstream proofs distance_lt_two_pow_iff and ultrametric laws; statement identifiers identical at the locally compiled pin 7e6e4b91 (only a doc-link hash differs)."
+    },
+    {
+      "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/discv5/discv5-theory.md",
+      "relationship": "Normative discv5 theory: XOR distance, logarithmic distance and k-buckets by common prefix."
+    }
+  ],
+  "research_direction": "EthLib discv5 node table: exact logDistance ball as common-prefix bucket",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1815",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Open neighbour: discv5 node session state; different statement, no bucket prefix.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 predates this submission; read 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/984",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Closed unclaimed neighbour: logDistance fiber/ball census sizes; counting statement, no common-prefix iff, never credited.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 predates this submission; read 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Networking/Proofs/Discv5/Distance.lean",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib upstream proofs distance_lt_two_pow_iff and ultrametric laws; statement identifiers identical at the locally compiled pin 7e6e4b91 (only a doc-link hash differs).",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 predates this submission; read 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/discv5/discv5-theory.md",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Normative discv5 theory: XOR distance, logarithmic distance and k-buckets by common prefix.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 predates this submission; read 2026-12-18."
+      }
+    ],
+    "discovery_basis": "2026-12-17 EthLib bug-hunt/rule-characterization spotlight, discv5 node table: upstream proves the distance threshold and ultrametric laws but not the common-prefix bucket characterization; collision-checked 2026-12-18 against open, credited and all-state records."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-discv5-bucket-prefix-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-discv5-bucket-prefix-exact.json --lean with track-pinned tools (EthLib@102cfcdc; Distance files differ from locally compiled 7e6e4b91 only in a doc-link hash). Imports: EthLib.Networking.Proofs.Discv5.Distance. Selected theorem Contribution.discv5_logDistance_le_iff_prefix. Local Lean 4.36.0 compile: exit 0, axioms propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "contributions": "Chose the target from the EthLib discv5 rule-characterization spotlight, designed the exact statement, wrote and compiled the Lean proof and this record. Work done by an AI coding agent operated by the account holder.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Exactness is for the pinned EthLib logDistance and ofBE value of a 32-byte node ID, for all k. It does not characterize bucket capacity, replacement, or lookup routing, and it states the prefix condition on the numeric value, from which the byte-prefix form follows but is not separately stated."
+}

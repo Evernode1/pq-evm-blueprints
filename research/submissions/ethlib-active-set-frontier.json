@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "kind": "lemma",
+  "problem": "pq-evm-blueprints",
+  "title": "Exact EthLib active validator set frontier: epoch-change census, checked-read first failure, wrap-exact enumeration",
+  "claim": "Over the pinned EthLib (ethereum/EthLib@102cfcdc, Lean 4.36.0), the active validator index computation is characterized exactly for every beacon state, preset and fork, with the root theorem stated over pinned EthLib declarations only. (1) Epoch-change census: for epochs first <= second, a validator enters the active set between them (inactive at first, active at second) iff first < activationEpoch <= second < exitEpoch, and leaves it (active at first, inactive at second) iff activationEpoch <= first < exitEpoch <= second. (2) Checked-read first-failure law: getActiveValidatorIndicesChecked state epoch = .error (.arith .overflow) iff there is a least active position of 2^64 or more, which is the first failure (success exactly when every active position is below 2^64 is EthLib's own eq_ok_iff, used but not restated). (3) Wrap-exact membership: an index lies in getActiveValidatorIndices state epoch iff some registry position holding a validator active at epoch wraps to it modulo 2^64 (position.toUInt64 = index). (4) Length census: the active list length equals the countP of active entries over the registry zipIdx. (5) In-order enumeration: under the 64-bit bound on active positions, mapping UInt64.toNat over the active list gives exactly the active positions in registry order. Machine checked locally with Lean 4.36.0, exit code 0 under --trust=0, no sorry/native_decide/bv_decide, axioms only propext, Classical.choice and Quot.sound; canonical pp.all rendering of the root statement measured locally at 11,592 bytes. Platform six-checker verification remains the admission gate.",
+  "novelty": "EthLib proves membership of the active list under the registry limit (mem_getActiveValidatorIndices) and one-directional checked-read facts (getActiveValidatorIndicesChecked_eq_ok_iff, _eq_error, _error). No credited result and no EthLib theorem states the set-level frontier proved here: the epoch-change entry/exit census between two epochs, the checked-read success/error dichotomy with least-position first failure, the wrap-exact membership of the pure active list without a registry-limit hypothesis, its exact length census, or its in-order enumeration under the 64-bit bound. Neighbours distinguished: credited #1375 total active balance (sums balances over the active set, does not classify the set); credited #1980 beacon committee (consumes the active indices to cut committees); credited #802 boundary-exit signer excess (balance terms at the exit boundary, not the set census); credited #1546 per-validator eligibility and open #3705 eligible success-iff (the reward-eligible computation of the previous epoch, a different set from the active set at a given epoch); open #3683 marked-balance set-sum law (balance sums over marked lists); open #3641 addDelta trichotomy (single-entry delta update). The eligible-set frontier of PR #3797 (least-position failure and eligible-minus-active census for getEligibleValidatorIndices) classifies the eligible computation against the active list; this submission classifies the active computation itself, its epoch-change census and enumeration, which #3797 does not state. Three-gate dedup rechecked 2026-12-18: no credited slug, brick, or open/merged PR title or theorem name states this frontier.",
+  "limitations": "The theorem classifies the EthLib active-index computation itself for arbitrary states, including registries at or beyond 2^64 positions where the pure active list wraps modulo 2^64 and the checked read fails at the least such active position; reachable states keep the registry within the preset limit, where the wrap clause specializes to the usual reading and the enumeration clause applies. It does not re-derive how rewards, penalties, committees or balances consume the active list.",
+  "research_direction": "Exact set-level frontier of the EthLib active validator index computation",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Accessors.lean",
+      "relationship": "Pinned EthLib definitions characterized here: isActiveValidator, getActiveValidatorIndices and getActiveValidatorIndicesChecked, whose census, first-failure law and enumeration are proved."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Accessors.lean",
+      "relationship": "Pinned EthLib lemmas reused and extended: getActiveValidatorIndicesChecked_eq_ok_iff, _eq_error, _error and mem_getActiveValidatorIndices. They give membership under the registry limit and one-directional checked facts; the epoch-change census, least-position failure law, wrap-exact membership, length census and enumeration are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1375",
+      "relationship": "Credited total active balance exactness (getTotalActiveBalance). It sums balances over the active set; this submission classifies the active set itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1980",
+      "relationship": "Credited beacon committee exactness (getBeaconCommittee). It consumes the active indices; this submission characterizes the index list it consumes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3705",
+      "relationship": "Open eligible-computation success-iff. It classifies the reward-eligible set of the previous epoch, not the active set, its epoch-change census or its enumeration."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3797",
+      "relationship": "Companion eligible-set frontier (least-position failure and eligible-minus-active census for getEligibleValidatorIndices). It measures the eligible list against the active list; this submission classifies the active computation itself."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-active-set-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-active-set-frontier.json --lean for the pinned isolated six-checker verification; selected theorem ValidatorSetFrontier.active_set_frontier. Locally verified with Lean 4.36.0 (lake env lean --trust=0, exit code 0) against EthLib@102cfcdc modules EthLib.Consensus.Proofs.Transition.EpochRewards and EthLib.Consensus.Proofs.Accessors; #print axioms gives only propext, Classical.choice, Quot.sound; root-statement pp.all measured 11,592 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6Ec81A108BB9244F7e972d354502E70BD7d25EA2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The contributor directed the research objective (maximize credited ethpq results) and authorized autonomous target selection and execution. Muse (Meta AI) performed the frontier survey, target selection, Lean proof development and local verification. The proof is original; upstream EthLib definitions and lemmas are credited in provenance."
+  },
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Selected after a three-gate deduplication check (credited slugs, bricks index, open and merged PR titles and theorem names, rechecked 2026-12-18) found the active computation covered only under the registry limit and on the success side. The frontier was derived by sharpening the filterMap form of getActiveValidatorIndices into a wrap-exact membership law, a countP length census and an in-order enumeration, and by composing the checked-read lemmas into a least-position first-failure dichotomy; restated for the Wave 2 EthLib pin 102cfcdc with the root theorem over baseline declarations only.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Accessors.lean",
+        "title": "EthLib beacon-state accessors (active indices)",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned definitions isActiveValidator, getActiveValidatorIndices and getActiveValidatorIndicesChecked, characterized exactly here.",
+        "priority_evidence": "Wave 2 pinned EthLib commit 102cfcdc predates this proof; inspected 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Accessors.lean",
+        "title": "EthLib accessor lemmas (checked active read, active membership)",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned one-directional lemmas extended into the dichotomy, census and enumeration proved here.",
+        "priority_evidence": "Wave 2 pinned EthLib commit 102cfcdc predates this proof; inspected 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/ethereum/consensus-specs/blob/dev/specs/phase0/beacon-chain.md#get_active_validator_indices",
+        "title": "Ethereum consensus specification, get_active_validator_indices",
+        "authors": [
+          "Ethereum consensus-specs contributors"
+        ],
+        "relationship": "Normative definition of the active validator indices that EthLib implements and this submission classifies.",
+        "priority_evidence": "Consensus specification published before this proof; inspected 2026-12-18."
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "counterexample",
+  "title": "EthLib shouldApplyProposerBoost crashes with unknownBlockTimeliness on valid mixed-fork Fulu-to-Gloas stores",
+  "claim": "Over pinned EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96, Store.getForkchoiceStore (Store.lean:549-550) and Store.recordBlockTimeliness (Handlers.lean:792-797) only populate ptcTimeliness for blocks at .glamsterdam <= fork, as verified by Reachable.ptcTimeliness_fork (ReachableForks.lean:734-737). However, Store.shouldApplyProposerBoost (Head.lean:283-303; L299-302) iterates over every (root, other) in store.blocks.toList and calls store.ptcTimely root (Head.lean:271-275) before filtering by other.proposerIndex = parent.proposerIndex, other.slot + 1 = slot, or root != parentRoot. The comment at Head.lean:277-281 targets EIP-7732 while L279 assumes every block of the store has ptcTimeliness, contradicting Store.lean:549-550, Handlers.lean:792-797, and EthLib's mixed-fork Fulu->Gloas design (Store.lean:668-673; SOUNDNESS.md:10977-10981). Theorem ProposerBoostFuluGloasCrash.result proves two facts with zero custom definitions in the statement: (1) On a concrete valid mixed-fork Fulu->Gloas Store (Preset.minimal, ordered fork schedule with GLOAS_FORK_EPOCH := 1, Fulu anchor at slot 0 in epoch 0 without ptcTimeliness, weak Gloas parent at slot 8 in epoch 1, timely boosted Gloas child at slot 9 in epoch 1, Store.Linked at all forks, and isHeadWeak = .ok true), Store.shouldApplyProposerBoost, Store.getWeight, Store.getHead, and Store.onFastConfirmation all crash with .error (.unknownBlockTimeliness anchorRoot), and BeaconApi.syncingStatus returns .error (BeaconApi.internalError \"no head\"); (2) For every Preset (including Preset.mainnet and Preset.minimal), Config, anchorFork < .glamsterdam, and .glamsterdam <= ruleFork, getForkchoiceStore leaves ptcTimeliness empty, any Store.Reachable store holding the pre-Gloas anchor block has ptcTimely r = .error (.unknownBlockTimeliness r) so Store.shouldApplyProposerBoost cannot return .ok under a weak parent at slot >= boosted.slot - 1, and Store.addBlock propagates any getHead failure whenever validateOnBlock succeeds. By EIP-7732, early-equivocation checks inspect only blocks at parent.slot by parent.proposer_index, never older pre-Gloas blocks.",
+  "novelty": "No merged or open submission in MuncleUscles/pq-evm-blueprints covers Store.shouldApplyProposerBoost or unknownBlockTimeliness across Fulu->Gloas. HeadTotality.lean (shouldApplyProposerBoost_exists, getWeight_exists_of_gloas, and getHead_exists_of_gloas at L756-921) restricts to .glamsterdam <= fork (shared anchor and rule fork), and SOUNDNESS.md does not exclude mixed-fork pre-Gloas->Gloas stores from getHead or shouldApplyProposerBoost; indeed Head.lean:279's assumption that every block has ptcTimeliness contradicts Store.lean:549-550, Handlers.lean:792-797, Store.lean:668-673, and SOUNDNESS.md:10977-10981.",
+  "prior_art": [
+    {
+      "reference": "EIP-7732 (https://eips.ethereum.org/EIPS/eip-7732#fork-choice-changes)",
+      "relationship": "Normative Gloas fork-choice specification for should_apply_proposer_boost: checks equivocating blocks at parent.slot by parent.proposer_index, never pre-Gloas ancestors in earlier slots."
+    },
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Consensus/ForkChoice/Head.lean (L271-275, L277-303, L319, L463-474)",
+      "relationship": "Pinned definitions of ptcTimely, shouldApplyProposerBoost (with L279 assumption), getWeight, and getHead; imported, not modified."
+    },
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Consensus/ForkChoice/Store.lean (L549-550, L668-673), Handlers.lean (L791-797, L921), FastConfirmation.lean (L713), BeaconApi/Syncing.lean (L68)",
+      "relationship": "Pinned store initialization, mixed-fork parentPayloadStatus, timeliness recording, block import, fast confirmation, and Beacon API syncing handler; imported, not modified."
+    },
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Consensus/Proofs/ForkChoice/ReachableForks.lean (L734-737, L1328-1337), HeadTotality.lean (L756-921), & SOUNDNESS.md (L10977-10981)",
+      "relationship": "Pinned reachability proofs confirming pre-Gloas blocks never enter ptcTimeliness, totality proofs restricted to .glamsterdam <= fork, and SOUNDNESS.md confirming mixed-fork pre-Gloas->Gloas chains."
+    }
+  ],
+  "research_direction": "EthLib Gloas fork-choice defect across Fulu->Gloas transition: unguarded ptcTimely lookup over all store.blocks in Store.shouldApplyProposerBoost",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audited HeadTotality.lean's .glamsterdam <= fork assumption (L756-921) against Reachable.ptcTimeliness_fork and inspected Store.shouldApplyProposerBoost (Head.lean:277-303), which evaluates store.ptcTimely root on every block in store.blocks.toList before checking slot or proposerIndex."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-proposer-boost-unknown-timeliness-fulu-gloas-crash.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-proposer-boost-unknown-timeliness-fulu-gloas-crash.json --lean against EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 (Lean 4.36.0, Policy v7, 6 proof checkers). Theorem ProposerBoostFuluGloasCrash.result; zero sorry, zero self-defs, standard axioms only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-5.4",
+      "harness": "antigravity"
+    },
+    "contributions": "Identified the Store.shouldApplyProposerBoost mixed-fork Fulu-to-Gloas unknownBlockTimeliness crash, constructed the concrete valid witness and general Preset/fork Store.Reachable impossibility and addBlock propagation proof, and verified against EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+  },
+  "limitations": "In Conjunct 1, the concrete witness store builds its Store fields directly with symbolic roots (rA, rP, rC) rather than evaluating SHA-256 hashTreeRoot over 64-slot BeaconState vectors in the Lean kernel, so getForkchoiceStore and validateOnBlock are not evaluated concretely on those symbolic roots. Conjunct 2 closes this gap formally for every Preset (including Preset.mainnet), Config, anchorFork < .glamsterdam, and .glamsterdam <= ruleFork by proving that getForkchoiceStore produces ptcTimeliness = empty, any Store.Reachable store holding the pre-Gloas anchor block yields ptcTimely r = .error (.unknownBlockTimeliness r) (making shouldApplyProposerBoost impossible to evaluate to .ok under a weak parent at slot >= boosted.slot - 1), and Store.addBlock propagates any getHead error whenever validateOnBlock succeeds. The natural fix in Head.lean:299-302 is to filter by other.proposerIndex = parent.proposerIndex, other.slot + 1 = slot, and root != parentRoot before calling store.ptcTimely root."
+}

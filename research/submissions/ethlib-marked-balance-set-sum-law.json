@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib marked-balance set-sum law: each validator counts once, disjoint union exact, fresh index adds its balance",
+  "claim": "Contribution.result, anchored on EthLib.Consensus.Accessors at EthLib@7e6e4b91 (markIndices, sumMarked, Validator, ValidatorIndex), proves as 8 separate quantified conjuncts with no ground census conjunct the set semantics of the marked-balance sum that getTotalBalance/getTotalActiveBalance build on: the markIndices entry at every index is exactly the decide of some listed index naming that position (and none outside the registry); permuting the index list or appending an out-of-registry index does not change the marks. For the sum: appending a fresh in-registry index adds exactly that validator's effective balance, while appending an already listed index adds nothing (no double counting); the sum over a concatenated index list is at most the sum of the two parts, and exactly that sum when the two lists name no common position; and the marked sum is monotone in the marks pointwise. This is the reusable algebra behind total and total-active balance: quorum/committee weight computations that merge index lists can split, deduplicate and reorder them with the exact corrections proved here.",
+  "novelty": "Checked 2026-12-17 via gh PR search on MuncleUscles/pq-evm-blueprints: 'markIndices' 0 hits, 'marked validators' 0 hits, 'duplicate indices balance' 0 hits. Neighbours disclosed: merged #1375 (exact total active balance success law, first-error taxonomy and increment floor for getTotalActiveBalance/getTotalBalance, not the markIndices/sumMarked algebra), closed #2087 (total effective balance duplicate contrast, overflow frontier vs deduplicated quorum total), open #1533 (validator set update classification), merged #817 (sumMarked mentioned in an unregistered-stake result). Discarded this run as colliding/crowded: frameFees/frameDisbursement conservation (merged #363/#461, open #3451/#3459/#3559), validateNonceKeys (merged #913, open #3498), calcExcessBlobGas (merged #436/#434/#681, open #3003), PeerDAS custody columns partition (open #3008/#1059, merged #766), ECRECOVER/SETCODEFROM (open #2594/#3533), churnQueue (merged #1233, open #3611), base fee (merged #1203/#642, open #2614), gasLimitToward (merged #669), wordPrice (closed #2468/#2413), slot deadlines (open #1231, closed #2763), withdrawal credentials (open #1289). Distinct from our active blueprints #3198 (EIP-8141 frame floor headroom). Re-scout on posting day.",
+  "prior_art": [
+    {
+      "reference": "Pinned EthLib@7e6e4b91 EthLib/Consensus/Accessors.lean: markIndices folds setIfInBounds over a false array, sumMarked folds effective balances of marked validators, getTotalBalance sums over markIndices with an increment floor and overflow check",
+      "relationship": "The pinned definitions are upstream semantics. This record proves their set-sum algebra (pointwise characterization, deduplication, permutation and out-of-range invariance, fresh-index exact increment, union subadditivity and disjoint exactness, monotonicity), which the upstream file does not state."
+    },
+    {
+      "reference": "EIP-7251 / Electra total active balance as the input to churn limits, and committee/quorum weight sums over validator index sets",
+      "relationship": "Motivation only: merging or splitting index lists for balance and weight sums needs exactly the deduplication and disjoint-union corrections proved here."
+    }
+  ],
+  "research_direction": "Set semantics of EthLib markIndices/sumMarked behind total and total-active balance",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Extension: the pinned markIndices/sumMarked definitions are upstream; the new step is the quantified pointwise characterization and the 8-conjunct set-sum algebra (entry iff, permutation/out-of-range invariance, fresh-index exact increment, no double counting, union subadditivity, disjoint union exactness, mark monotonicity). Honest disclosure: the underlying operations are a fold of setIfInBounds and a fold of additions; the contribution is the reusable anchored algebra with exact corrections, not a new consensus rule.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-marked-balance-set-sum-law.json",
+    "reproduce": "pnp format + pnp check research/submissions/ethlib-marked-balance-set-sum-law.json at the current protocol pin, then hosted preflight / hosted Lean in the Policy v7 verifier. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub of the pinned declarations (ValidatorIndex = UInt64, Gwei = UInt64, Validator with effectiveBalance, markIndices and sumMarked copied verbatim from Accessors.lean), axioms exactly [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: anchored set-sum model, pointwise characterization, union/disjoint/fresh-index proofs, formalization, and duplicate check."
+  },
+  "limitations": "Models markIndices/sumMarked over the registry array only; it does not model getTotalBalance's index-range error, 2^64 overflow error, increment floor, active-validator selection, or any state transition. Balances are natural-number sums of effectiveBalance.toNat, as in the pinned sumMarked."
+}

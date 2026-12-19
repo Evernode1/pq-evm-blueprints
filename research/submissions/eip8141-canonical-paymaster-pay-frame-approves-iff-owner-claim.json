@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141's canonical paymaster in EthLib: a pay frame through its DELEGATECALL helper approves payment only on the owner's claim",
+  "claim": "Theorem `PayFrame.canonical_pay_frame` over ethereum/EthLib@102cfcdc, the EthLib commit the track pins; the statement names only EthLib constants, with both codes inline as numbers and the immutables free. Object: EIP-8141's canonical paymaster as nodes recognize it, the 1,392-byte solc runtime of CanonicalPaymaster.sol at the payer (as in #596) with the 85-byte CanonicalPaymasterPay.yul runtime at `helper` (as in #563). Hypotheses: from Hegota, `executeFrame` (FrameProcess.lean L294) with EthLib's default precompile map `some` runs a VERIFY frame aimed at the payer, with no data, value 0 and at least 15,000 execution gas; the payer is not `helper`, and neither is a precompile or protocol verifier. Let claim = `env.hasClaim verifier owner sigHash`, with owner the low 20 bytes of the payer's slot 0. (1) claim false: executeFrame returns a failed receipt and leaves the approval context unchanged. (2) claim true: for every approval that `attemptApproval` grants the frame on the transaction state before it (scope 1, the frame's state-gas pool), executeFrame returns a successful receipt whose approval context is exactly that approval's. (3) A successful receipt implies the claim.",
+  "novelty": "New: the end-to-end behaviour of a pay frame at a canonical instance, which EIP-8141 lets public-mempool nodes admit by code match without tracing. Proved here for the first time: (a) the wrapper's pay path as a function, about 100 instructions from dispatch through the SLOAD of owner (warm or cold), solc's ABI encoding with MCOPY, and DELEGATECALL with gas(), to the STOP branch and the revert-forwarding branch; (b) the DELEGATECALL bridge in EthLib: the child message EthLib builds meets every free hypothesis of #563's theorem, and the child's approval context returns through incorporateChild (Child.lean L75); (c) an approval survives the reads the frame records (EIP-7928), so it can be stated on the state before the frame. Reused, copied into the bundle because neither compiles at 102cfcdc: #563's theorem and steps for the helper's frame (adapted to the fork argument TXPARAM now takes) and #596's decoder of the runtime; both are credited (misaka-eth) and name this composition as not done (limitation 1 of each). Adapted from credited #561: its pattern for executeFrame and processMessage. Upstream EthLib has no theorem on this contract.",
+  "limitations": "(1) With the claim, success is stated for every approval `attemptApproval` grants; its refused, halted and aborted results are not enumerated (as in #563). (2) The gas bound 15,000 is generous, not the exact threshold; gas used is not stated. (3) The code is one solc 0.8.37 compilation of the reference source (#596's bytes); canonicity is by code match. (4) Only the frame is covered: the transaction-level rule that a canonical pay frame may skip tracing, and payment settlement after APPROVE, are not proved here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/563",
+      "relationship": "Credited (misaka-eth): the pay helper's runtime from its first byte with its context free. It no longer compiles at 102cfcdc, so its theorem and steps are copied into this bundle (not a dependency); here the helper runs as the child EthLib's DELEGATECALL starts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/596",
+      "relationship": "Credited (misaka-eth): invariants of every step of the paymaster runtime with the child left free. It no longer compiles at 102cfcdc, so its decoder of the runtime is copied into this bundle (not a dependency); its pay path is run here as a function."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/561",
+      "relationship": "Credited: the expiry verifier run through executeFrame; its executeFrame and processMessage pattern is adapted. It has no child call."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#paymasters",
+      "relationship": "The canonical paymaster and its mempool rule: a pay frame aimed at a canonical instance approves only on the owner's claim."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/assets/eip-8141/CanonicalPaymaster.sol",
+      "relationship": "The wrapper whose receive path is run here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "executeFrame and frameCall, the entry point of the theorem."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Evm/Call/Child.lean",
+      "relationship": "incorporateChild, which returns the child's approval context on success."
+    }
+  ],
+  "dependencies": [],
+  "research_direction": "EIP-8141 frame transactions in EthLib: canonical paymasters and the mempool rules that admit them by code match",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "#596 and #563 each prove one half of the canonical paymaster and both name the composition through DELEGATECALL as not done; EIP-8141's mempool rule rests on that composition.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141 at 75fa26cc",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Defines the canonical paymaster and its mempool rule.",
+        "priority_evidence": "Committed upstream at 75fa26cc; read 2026-12-17."
+      }
+    ]
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "contributions": "The end-to-end statement, the wrapper's pay path, the DELEGATECALL bridge, the approval-under-reads lemma, the port to 102cfcdc, and the submission. The helper's run is #563's and the decoder #596's (misaka-eth), copied in; the executeFrame pattern follows #561.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-canonical-paymaster-pay-frame-approves-iff-owner-claim.json",
+    "reproduce": "Run pnp check research/submissions/eip8141-canonical-paymaster-pay-frame-approves-iff-owner-claim.json --lean (Policy v7, EthLib@102cfcdc). The axioms of PayFrame.canonical_pay_frame are propext, Classical.choice and Quot.sound."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EIP-3076 Interchange.ofJson characterization over arbitrary JSON, hex-case invariance, and foreign-client key tolerance (formal)",
+  "claim": "Closes the documented SOUNDNESS.md gap for EthLib.Consensus.Interchange.ofJson at EthLib@102cfcdc ('No theorem says what ofJson does on a document that another client wrote'). Proves three laws for all arbitrary Lean.Json documents and Interchange values: (1) an exact necessary-and-sufficient iff characterization of Interchange.ofJson document = .ok interchange in terms of required metadata/data fields, interchange_format_version = \"5\", canonical unsigned 64-bit decimal strings (no sign, separator, or leading zero, below 2^64), fixed-length 0x hex strings in either case (HexCase) for genesis_validators_root (32 B), pubkey (48 B), and optional signing_root (32 B), and elementwise List.Forall₂ correspondence of entries, signed_blocks, and signed_attestations; (2) full hex-case invariance under EthLib.Serialization.Ssz.SameUpToCase; and (3) foreign-client key-order and extra-unknown-field invariance for Json.mkObj objects with distinct keys.",
+  "novelty": "Upstream EthLib@102cfcdc (EthLib/Consensus/Proofs/SlashingProtection.lean) only proves ofJson_toJson and ofJson_canonical for documents serialized by EthLib itself, and SOUNDNESS.md explicitly states that no theorem characterizes what ofJson does on a document written by another client. This contribution provides the complete iff characterization for arbitrary JSON documents plus SameUpToCase and distinct-key Json.mkObj key-order/extra-field invariance, using only baseline EthLib/Lean symbols in the statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/SOUNDNESS.md#L6992-L6995",
+      "relationship": "Explicitly documents the open gap that no theorem characterizes Interchange.ofJson on documents written by other clients."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/SlashingProtection.lean#L481-L654",
+      "relationship": "Upstream round-trip theorems ofJson_toJson and ofJson_canonical cover only EthLib-written JSON; this theorem generalizes to all arbitrary JSON documents."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/eip3076-slashing-protection-gate-exact-law.json",
+      "relationship": "Characterizes checkBlock/checkAttestation signer refusal gates; explicitly excludes Interchange JSON import/export."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1645",
+      "relationship": "Concrete test-case examples only; no general iff characterization over arbitrary JSON documents."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1989",
+      "relationship": "Covers Interchange.importChecked chain/minimal-DB semantics rather than JSON parsing ofJson."
+    }
+  ],
+  "research_direction": "SOUNDNESS.md gap closure: EIP-3076 Interchange.ofJson foreign-client characterization",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Identified directly from SOUNDNESS.md line 6994 at pinned ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 and verified free of duplicates across all open, merged, and closed pq-evm-blueprints PRs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip3076-interchange-ofjson-exact-characterization.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/eip3076-interchange-ofjson-exact-characterization.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Complete formal characterization of Interchange.ofJson over arbitrary Lean.Json documents, SameUpToCase hex-case invariance, and distinct-key Json.mkObj key-order/extra-field invariance, with local multi-kernel verification."
+  },
+  "limitations": "Characterizes JSON parsing (Interchange.ofJson) and its invariance properties; does not alter or re-prove downstream importChecked or signer-gate conditions."
+}

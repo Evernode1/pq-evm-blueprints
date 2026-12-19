@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib EVM opcode activation frontier: decode/toByte bijection, fork-gated ofByte and sharp activation bytes",
+  "claim": "Over pinned EthLib Execution.Evm.Op, decode of every opcode byte returns that opcode and any decoded byte is the opcode byte, so toByte is injective; ofByte at a fork returns an opcode exactly when decode does and its since fork is at or before the fork, is monotone in the fork, and an opcode own byte activates exactly at its since fork and is none before; DELEGATECALL, BASEFEE, PUSH0, MCOPY, CLZ, DUPN, SETSELFDELEGATE, APPROVE and TXTRACE bytes activate exactly at homestead, london, shapella, dencun, fusaka, glamsterdam, hegota, hegota and provisional; PUSHn for n nonzero is active at every fork while PUSH0 needs shapella; bytes 0xfe, 0x0c, 0x1f, 0xa5, 0xa6 and 0xb5 name no opcode at any fork; every since fork lies between frontier and provisional.",
+  "novelty": "Pinned anchor: EthLib.Execution.Evm.Op decode/toByte/since/ofByte at ethereum/EthLib@102cfcdc (spotlight fork-upgrade boundary, EVM bytecode). Bricks and PR search found no Op.decode/Op.toByte/Op.since result; jumpdest, OpTables census, pure-table and structLog mnemonic work do not state the decode/toByte bijection or the fork-gated ofByte activation iff with sharp per-byte activation forks.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1428 Exact valid jump destination classification for EthLib (closed)",
+      "relationship": "Jump destination scanning over code bytes. This submission is the opcode codec itself: decode/toByte bijection and fork activation of each byte, no jumpdest conclusion."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1656 EthLib OpTables exact census (closed)",
+      "relationship": "Stack-word table census for EIP-8024 immediates. This submission states no stack table; it classifies which byte names which opcode at which fork exactly."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1026 EthLib EIP-8141 pure table exact (closed)",
+      "relationship": "Pure-context admission table. This submission is fork gating of the whole opcode space via since/ofByte, including pre-Hegota activation boundaries and never-active gap bytes."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3243 Exact RPC structLog opcode mnemonic classification (closed)",
+      "relationship": "Trace mnemonic rendering. This submission proves the underlying decode/toByte inverse laws and activation iff that mnemonic rendering presupposes, with no RPC surface."
+    }
+  ],
+  "research_direction": "EVM opcode byte codec and fork-upgrade activation boundary over pinned EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Bricks search Op.decode/Op.toByte/Op.since/isValidJumpDest 0 hits; GitHub search API 2026-12-18 blueprints PRs Op.decode 0, Op.toByte 0, Op.since 0, slug 0; near neighbours closed #1428/#1656/#1026/#3243 distinguished in prior_art.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/yellowpaper/blob/efc5f9a1f356cba376c978eedb63cb0363c2aa85/Paper.tex",
+        "title": "Yellow Paper Appendix H.2 opcode byte table",
+        "relationship": "Normative opcode byte assignments that pinned Op.toByte/decode implement, with later EIPs adding bytes at their forks.",
+        "priority_evidence": "Track objective covers EthLib execution-layer and EVM bytecode theorems; Op is the pinned EVM opcode surface.",
+        "authors": [
+          "Ethereum Yellow Paper editors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdc/EthLib/Execution/Evm/Op.lean",
+        "title": "EthLib Execution Evm Op (pinned)",
+        "relationship": "Pinned definitions Op, toByte, since, decode and ofByte quantified by the theorem.",
+        "priority_evidence": "Policy v7 pins EthLib at 102cfcdc; the Op module closure is Base.Fork only.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-evm-opcode-activation-frontier.json",
+    "reproduce": "Local: pinned EthLib Base.Fork + Execution.Evm.Op closure (2 modules) compiled serially under flock, then lean --trust=0 proofs/ethlib-evm-opcode-activation-frontier.lean exits 0 (Lean 4.36.0, no warnings), axioms propext, Classical.choice, Quot.sound only; static bundle validation and estimated statement bytes recorded in the submission package. Hosted: static preflight plus signed claim queues Policy v7 Lean verification."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x065C68ad5d9265A53d6C6F41588B9571AAF8dE35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the pinned EthLib EVM opcode activation frontier bundle, wrote the Lean proof over Op.decode/toByte/since/ofByte, verified it locally with Lean 4.36.0 --trust=0 and axiom audit, ran the novelty screen, and prepared this submission with AI assistance."
+  },
+  "limitations": "Opcode byte naming and fork activation only; instruction semantics, gas, stack effects and jump destination validity are not modeled. Activation forks are the pinned EthLib since table, stated as its behaviour."
+}

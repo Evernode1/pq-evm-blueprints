@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib EL trie hex-prefix codec exact: encode/decode inverse both ways, injective, sharp error taxonomy and byte length (formal)",
+  "claim": "Formal Lean 4.36 proof over the pinned EthLib definitions (import EthLib.Execution.Trie.HexPrefix, EthLib commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96), not a self-invented model. Contribution.result proves for the pinned nibbleListToCompact (hex-prefix encoding HP of a trie path with leaf flag) and compactToNibbleList (its decoder): (1) decode after encode is the identity on every nibble path and both leaf flags; (2) encode after decode is the identity on every accepted byte string, so the image of the encoding is exactly the accepted set; (3) the encoding is injective in the pair (path, leaf flag); (4) the empty error occurs exactly on the empty byte string; (5) invalidFirstNibble n occurs exactly when the first nibble is n and 3 < n; (6) nonZeroPadding n occurs exactly when the first nibble is even and at most 3, the second nibble is n, and n is nonzero; (7) the encoding of a path of length m has exactly m / 2 + 1 bytes. This is the exact codec envelope every EL trie leaf/extension node key encoding relies on: no two distinct (path, flag) pairs share an encoding, and every accepted encoding decodes and re-encodes to itself.",
+  "novelty": "Searched pq-evm-blueprints credited research submissions/artifacts (586 submissions on research ccc2a25) on 2026-12-18 for HexPrefix, nibbleListToCompact, compactToNibbleList, packNibbles and bytesToNibbleList: 0 hits. Open PR search on 2026-12-18: hexprefix 0 open PRs; nibble matches only #2711 (EL trie export entries classification) and #1151 (leanSPHINCS WOTS+C nibble loop), neither states the hex-prefix codec inverse/error/length envelope over the pinned EthLib definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2711",
+      "relationship": "Open: exact classification of EthLib EL trie export entries; does not prove the hex-prefix encode/decode inverse, injectivity, error taxonomy or byte length."
+    }
+  ],
+  "research_direction": "Execution-layer trie key encoding: exact soundness and completeness of the pinned EthLib hex-prefix codec",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Trie/HexPrefix.lean",
+        "title": "EthLib.Execution.Trie.HexPrefix (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions Nibble, highNibble, lowNibble, bytesToNibbleList, packNibbles, nibbleListToCompact, HexPrefixError, compactToNibbleList that the theorem is stated and proved over.",
+        "priority_evidence": "Policy v7 library pin for pq-evm-blueprints (EthLib 102cfcdc)."
+      }
+    ],
+    "discovery_basis": "Credited slug/artifact grep plus open-PR sweep 2026-12-18; selected pinned EthLib EL trie hex-prefix codec with no credited/open coverage. Revision route after the closed packfp5-envelope-swar attempt, now anchored on upstream EthLib declarations in the root statement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-trie-hexprefix-codec-exact.json",
+    "reproduce": "Run pnp check on the submission with the track-pinned tools (Policy v7). Selected theorem Contribution.result; imports ['EthLib.Execution.Trie.HexPrefix']; locally compiled with Lean 4.36.0 against EthLib at pin 102cfcdc (Base.Hex, Execution.ErrorFormat and Execution.Trie.HexPrefix modules built directly), 0 sorry; axioms exactly propext/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x582ed371ca336abc578786b3347b3b55e7b0af1e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof by danitejho (Muse Spark): nibble pack/split inverse, hex-prefix decode-encode and encode-decode identities, injectivity, sharp three-error taxonomy and exact byte length over pinned EthLib definitions. AI-assisted, disclosed.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Codec-level exactness of the pinned definitions only: no claim about trie node hashing, key collision resistance, or gas/byte cost beyond the exact encoded length m / 2 + 1."
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Same-slot Gloas, Heze, and PQ upgrade builder-room derivation and PaymentReleaseRoom closure",
+  "claim": "Over ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96, SameEpochGloasHezeBuilderRoom.result closes the open SOUNDNESS.md:12425-12426 gap for same-slot Gloas+Heze (and Gloas+Heze+PQ) upgrades. (1) From a Fulu state at the first slot of GLOAS_FORK_EPOCH, when GLOAS_FORK_EPOCH = HEZE_FORK_EPOCH (permitted by Config.ForkEpochsOrdered), processUpgrades lands at .hegota when PQ_FORK_EPOCH != HEZE_FORK_EPOCH and at .pq when PQ_FORK_EPOCH = HEZE_FORK_EPOCH, confirming why registriesFit_of_upgradeToGloas cannot be applied directly. (2) Every processUpgrades crossing from p.fork < .glamsterdam to .glamsterdam <= u.fork factors through upgradeToGloas on an intermediate Fulu state (specifically p's own state when p.fork = .fusaka) followed by post-Gloas upgrades, bounding (u.state.builders g).data.size <= (f.pendingDeposits e).data.size, preserving slot, latestBlockHeader, and validators.data.size, and yielding ForkedPaymentFacts u under PaymentQuorumPositive. (3) Across either processUpgrades or advanceSlotAcross crossing from p.fork < .glamsterdam to .glamsterdam <= u.fork followed by any ChainStep sequence u -> l up to h, validatorRoom and builderRoom on p derive l.state.validators.data.size <= 2^40 and (l.state.builders g).data.size <= 2^40 (including .glamsterdam, .hegota, and .pq), plus ForkedPaymentFacts l, BuilderWithdrawalsInside l.state g, ∃ r q, PaymentChain config checks u l r q (when l.fork < .pq), and ∀ n, UpgradesPaid config checks l n under PaymentQuorumPositive and 2 <= SLOTS_PER_EPOCH. (4) Along any Run config checks a b crossing from a.fork < .glamsterdam to .glamsterdam <= b.fork up to h, builderRoom at a alone bounds (b.state.builders g).data.size <= 2^40.",
+  "novelty": "Closes the explicit open gap at SOUNDNESS.md:12425-12426, where upstream registriesFit_of_upgradeToGloas (PaymentReleaseRoom.lean:197-218) applies only when the chain starts at .glamsterdam right after upgradeToGloas and does not cover same-epoch upgradeToGloas -> upgradeToHeze (or -> upgradeToPq). Derives both the landing classification and the full builder-room, PaymentReleaseRoom, ForkedPaymentFacts, BuilderWithdrawalsInside, PaymentChain, and UpgradesPaid closures across processUpgrades, advanceSlotAcross, ChainStep, and Run with zero custom definitions in the theorem statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/SOUNDNESS.md#L12425-L12426",
+      "relationship": "Explicitly documents the open gap: when Gloas and Heze share one slot, the post-upgrade chain starts at Heze so registriesFit_of_upgradeToGloas does not apply and no theorem yet derives builder room from the Fulu queue."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/PaymentReleaseRoom.lean#L113-L218",
+      "relationship": "Upstream registries_le_of_chainSteps (L113-152), registriesFit_of_chainSteps (L165-188), and single-fork-step registriesFit_of_upgradeToGloas (L197-218) generalized here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/PaymentFactsRun.lean#L57-L294",
+      "relationship": "Upstream processUpgrades_builders_size (L57-68), ForkedPaymentFacts.processUpgrades (L112-117), ForkedPaymentFacts.chainStep (L133-145), buildersGrowAcross_of_chainSteps (L189-197), and paymentChain_of_chainSteps (L279-294)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Upgrade.lean#L969-L1148",
+      "relationship": "Upstream upgradeToGloas_builders_le (L969-983), upgradeToHeze_ok_iff (L1107-1110), and upgradeFrame_upgradeToGloas (L1145-1148)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/ForkBoundary.lean#L37-L99",
+      "relationship": "Upstream upgradeNext (L37-66), upgradeDue (L69-75), processUpgrades (L78-91), and advanceSlotAcross (L94-99) defining same-epoch upgrade chaining."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Totality/ChainHolds.lean#L1093-L1142",
+      "relationship": "Upstream UpgradesPaid (L1093-1098) and UpgradesPaid.of_paymentFacts (L1136-1142)."
+    }
+  ],
+  "research_direction": "IV-G (EthLib#5566): SOUNDNESS.md:12425-12426 same-slot Gloas+Heze+PQ builder-room derivation and PaymentReleaseRoom closure",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "ethereum/EthLib, pq branch at 102cfcdc",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library containing SOUNDNESS.md:12425-12426, processUpgrades, advanceSlotAcross, upgradeToGloas, upgradeToHeze, upgradeToPq, registriesFit_of_chainSteps, registriesFit_of_upgradeToGloas, and ForkedPaymentFacts.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96; duplicate check over research/submissions/ confirmed zero prior records covering SOUNDNESS.md:12425-12426 or registriesFit_of_upgradeToGloas generalization."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "Francesco D'Amato",
+          "Barnabé Monnot",
+          "Michael Neuder",
+          "Potuz",
+          "Terence Tsao",
+          "Nico Flaig",
+          "Justin Traglia"
+        ],
+        "relationship": "Normative EIP specifying Gloas builder onboarding from pending deposits and builder payments.",
+        "priority_evidence": "Normative specification predating this work; only the formal Lean closure over EthLib@102cfcdc is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/03b1c726e1f3c8a2a3ad3a9793e7253c110bb811/EIPS/eip-8483.md",
+        "title": "EIP-8483: Post-Quantum Material Registration",
+        "authors": [
+          "Potuz",
+          "Justin Traglia",
+          "Ignacio Hagopian"
+        ],
+        "relationship": "Normative EIP specifying the Heze fork transition that preserves the builder registry.",
+        "priority_evidence": "Normative specification predating this work; only the formal Lean closure over EthLib@102cfcdc is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia",
+          "Mikhail Kalinin",
+          "Kevaundray Wedderburn",
+          "Potuz"
+        ],
+        "relationship": "Normative EIP specifying the PQ key migration that preserves builder registry cardinality.",
+        "priority_evidence": "Normative specification predating this work; only the formal Lean closure over EthLib@102cfcdc is claimed."
+      }
+    ],
+    "discovery_basis": "Identified directly from SOUNDNESS.md:12425-12426 and PaymentReleaseRoom.lean:197-218 on EthLib@102cfcdc."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-same-epoch-gloas-heze-builder-room.json",
+    "reproduce": "pnp check research/submissions/ethlib-same-epoch-gloas-heze-builder-room.json --lean (Policy v7, EthLib@102cfcdc)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formal Lean 4.36.0 proof closing SOUNDNESS.md:12425-12426 across processUpgrades, advanceSlotAcross, ChainStep, and Run over EthLib@102cfcdc."
+  },
+  "limitations": "Validator registry capacity room at the pre-upgrade state remains an explicit premise in Part (3), as in upstream registriesFit_of_upgradeToGloas. Part (4) over Run proves the builder capacity bound from builderRoom alone; validator bounds and payment facts for Run follow by pairing Part (3) with upstream validators_le_of_chainSteps. PaymentChain in Part (3) is stated for chains ending before .pq (l.fork < .pq); chains already starting at .pq (after same-slot Gloas+Heze+PQ) also satisfy PqUncrossed u.fork l.fork via upstream paymentChain_of_chainSteps, whereas ForkedPaymentFacts, BuilderWithdrawalsInside, and UpgradesPaid hold across the PQ boundary as well."
+}

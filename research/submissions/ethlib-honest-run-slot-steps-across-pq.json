@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Lifting the beforePq barrier across upgradeToPq and inside PQ for SlotBacklogsBounded, HonestBlockLimits, and Run.Honest.advanceSlotAcross_exists_ok",
+  "claim": "Over pinned ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 (Policy v7, Lean 4.36.0), HonestRunPqSlotSteps.honest_run_slot_steps_across_pq lifts the beforePq (fork < .pq / last.fork < .pq) barrier in SOUNDNESS.md (L12254-12262, L12445, L12554, L12577) across upgradeToPq (.hegota -> .pq) and inside .pq for SlotBacklogsBounded, ConsolidationBacklogBounded, HonestBlockLimits (EthLib/Consensus/Proofs/HonestBlockLimits.lean:38-163), and the two generic slot-step totality theorems Run.Honest.advanceSlotAcross_exists_ok and Run.Honest.advanceSlotAcross_exists_ok_of_noExitAtBoundary (EthLib/Consensus/Proofs/HonestRunSlotSteps.lean:30-233), with reachableDefinitions = []. (1) For any Electra+ state (.pectra <= forked.fork), ConsolidationBacklogBounded config forked.state implies SlotBacklogsBounded config checks forked count for advanceSlotsAcross runs crossing .hegota -> .pq and inside .pq (closing SOUNDNESS.md:12261-12262 for slot runs from Electra on); additionally ConsolidationBacklogBounded Config.mainnet s holds unconditionally at every fork and state. (2) Extending HonestBlockLimits.lean (where blockSlashingCount_eq_zero at L31-33 and blockDepositCount_eq_zero_of_fusaka at L92-99 are already fork-unrestricted upstream), every HonestBlock satisfies (blockWithdrawalRequests block.body).length <= MAX_WITHDRAWAL_REQUESTS_PER_PAYLOAD (via ForkList.size_le_limit); when parentExecutionRequests is empty, blockWithdrawalRequests = [], blockRequestCount = 0, and from Fulu blockDepositAmount = 0, blockSpend = 0, and BlockBounded limits block.body for all limits; and from Fulu with arbitrary full-parent requests at .pq, BlockBounded holds whenever deposit amount, load, and (from .pq) MAX_WITHDRAWAL_REQUESTS_PER_PAYLOAD fit limits. (3) Along any Run.Honest: from .pectra, ConsolidationBacklogBounded config first.state propagates across pre-PQ honest blocks (which carry no consolidation requests and preserve earliestConsolidationEpoch), slots, and pre-PQ upgrades, and holds vacuously once .pq <= before.fork (SOUNDNESS.md:12554); from .fusaka, Run.Honest.blocksBounded_of_fusaka extends across and inside .pq under post-PQ deposit/load/withdrawal bounds, with run.spent = 0 when post-PQ parent requests are empty. (4) Both generic theorems Run.Honest.advanceSlotAcross_exists_ok and Run.Honest.advanceSlotAcross_exists_ok_of_noExitAtBoundary hold across .hegota -> .pq and inside .pq without beforePq, replacing it with (first.fork < .pq -> .pq <= last.fork -> ConsolidationBacklogBounded config first.state), the post-PQ withdrawal-request bound, and post-PQ step/run spend bounds. Via Part (1), chainConditions_mainnet, and blockStep_covers_mainnet, they specialize directly to Config.mainnet / Preset.mainnet (since Config.mainnet.PQ_FORK_EPOCH = 2^64 - 1, mainnet past beforePq covers runs starting at .pq, whereas finite PQ_FORK_EPOCH configs cross .hegota -> .pq).",
+  "novelty": "Checked research/submissions/: no merged submission addresses HonestBlockLimits, HonestRunSlotSteps, Run.Honest.advanceSlotAcross_exists_ok, or deriving SlotBacklogsBounded / ConsolidationBacklogBounded across upgradeToPq. Upstream EthLib@102cfcdc already extended ChainHolds.of_run, advanceSlotAcross_exists_ok_of_run, and EthLib.Consensus.processSlotsAcross_exists_ok_of_run (Totality/Run.lean:355) past beforePq using SlotBacklogsBounded and UpgradesPaid premises (SOUNDNESS.md:12445 still remarks on beforePq), and proved SlotBacklogsBounded.{of_lt_pq, of_fork_lt_pq, mainnet} (SOUNDNESS.md:12261-12262: 'No theorem derives it for a run that crosses PQ'). However, HonestBlockLimits.lean (L38-163, except fork-unrestricted blockSlashingCount_eq_zero and blockDepositCount_eq_zero_of_fusaka) and HonestRunSlotSteps.lean (L30-341) remained gated on fork < .pq / last.fork < .pq. Orthogonal merged PQ work: pq-consolidation-queue-ordered-across-pq (EthLib@7e6e4b91) shows PendingConsolidationsOrdered can fail after upgradeToPq (Part 2) and proves a weakened surviving queue order from genesis without assuming ConsolidationBacklogBounded or SlotBacklogsBounded (Part 1, via 0 < MIN_VALIDATOR_WITHDRAWABILITY_DELAY and MIN <= UNREGISTERED); pq-upgrade-to-pq-succeeds covers single-step upgradeToPq; honest-block-parent-requests-pq, clb1-*, and ethlib5566-honest-block-signed-pq cover single-block PQ acceptance/attestations/signing; and HonestRunSlotSteps.lean:146-149's paid premise stays a hypothesis. New here: proving earliestConsolidationEpoch invariance across pre-PQ HonestBlocks (SameEarliest), propagating ConsolidationBacklogBounded via of_advanceSlot and upgradeNext_pending, bounding post-PQ withdrawal requests via ForkList.size_le_limit, extending Run.Honest.blocksBounded_of_fusaka across .pq, and lifting beforePq from both generic Run.Honest.advanceSlotAcross_exists_ok* theorems.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/SOUNDNESS.md#L12254-L12262",
+      "relationship": "Documents SlotBacklogsBounded, its before-PQ and mainnet lemmas, and the gap that no theorem derives it for a run crossing PQ (plus L12445, L12554, L12577)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/HonestRunSlotSteps.lean#L30-L341",
+      "relationship": "Upstream honest-run block limit and slot-step totality theorems (Run.Honest.blocksBounded_of_fusaka at L70, spent_eq_zero_of_fusaka at L79, advanceSlotAcross_exists_ok* at L104-340), all gated on beforePq : before.fork < .pq / last.fork < .pq; imported and generalized past .pq for the two generic theorems here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/HonestBlockLimits.lean#L38-L163",
+      "relationship": "Upstream HonestBlock limit and spend lemmas gated on before : fork < .pq (while blockSlashingCount_eq_zero at L31-33 and blockDepositCount_eq_zero_of_fusaka at L92-99 are already fork-unrestricted); imported and extended across .pq here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Totality/ChainRun.lean#L334-L472",
+      "relationship": "Upstream advanceSlotAcross_exists_ok_of_run and advanceSlotAcross_exists_ok_of_run_of_noExitAtBoundary taking bounded, spentLe, signers/noExit, backlogs, and paid; called directly after lifting the honest-run and backlog barriers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/PendingConsolidations.lean#L422",
+      "relationship": "Proves upgradeNext_pending (L422), defines ConsolidationBacklogBounded (L1932), and proves ConsolidationBacklogBounded.of_advanceSlot (L2003); used to propagate earliestConsolidationEpoch and ConsolidationBacklogBounded across pre-PQ steps and upgrades."
+    },
+    {
+      "reference": "research/submissions/pq-consolidation-queue-ordered-across-pq.json",
+      "relationship": "Merged record over EthLib@7e6e4b91: Part (2) proves PendingConsolidationsOrdered can fail after upgradeToPq, and Part (1) proves a weakened surviving queue order along runs from genesis without assuming ConsolidationBacklogBounded or SlotBacklogsBounded (using only 0 < MIN_VALIDATOR_WITHDRAWABILITY_DELAY and MIN <= UNREGISTERED); orthogonal to deriving ConsolidationBacklogBounded/SlotBacklogsBounded and lifting beforePq on HonestBlockLimits/HonestRunSlotSteps."
+    },
+    {
+      "reference": "research/submissions/pq-upgrade-to-pq-succeeds.json",
+      "relationship": "Merged record characterizing single-step upgradeToPq success; orthogonal to honest-run slot-step totality and backlog propagation."
+    },
+    {
+      "reference": "research/submissions/honest-block-parent-requests-pq.json",
+      "relationship": "Merged record proving single-block processBlock acceptance for HonestBlock with full parent requests at PQ; orthogonal to BlockBounded / ChainSpend / Run.Honest.advanceSlotAcross_exists_ok."
+    }
+  ],
+  "research_direction": "IV-G EthLib consensus-layer totality: lifting the beforePq barrier on honest-continuation slot-step totality and PQ consolidation backlogs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/HonestRunSlotSteps.lean",
+        "title": "EthLib honest-run slot steps",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream module whose beforePq restriction is lifted across upgradeToPq and inside .pq.",
+        "priority_evidence": "Present at ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/HonestBlockLimits.lean",
+        "title": "EthLib honest block limits",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream module whose before : fork < .pq limit/spend lemmas are lifted across and inside .pq.",
+        "priority_evidence": "Present at ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the SlotBacklogsBounded, ConsolidationBacklogBounded, beforePq, and HonestRunSlotSteps gaps (L12254-12262, L12445, L12554, L12577).",
+        "priority_evidence": "Present at ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      }
+    ],
+    "discovery_basis": "Audited SOUNDNESS.md:12254-12262, 12445, 12554, 12577 against EthLib@102cfcdc: while generic ChainRun.lean and EthLib.Consensus.processSlotsAcross_exists_ok_of_run (Totality/Run.lean:355) already replaced beforePq with SlotBacklogsBounded and UpgradesPaid, HonestBlockLimits.lean (L38-163) and HonestRunSlotSteps.lean (L30-341) remained gated on fork < .pq / last.fork < .pq, and no theorem derived SlotBacklogsBounded across upgradeToPq. Observing that pre-PQ HonestBlocks carry no consolidation requests and preserve earliestConsolidationEpoch yields backlog propagation across upgradeToPq from ConsolidationBacklogBounded at first.state (and vacuity once in .pq, or unconditionally on mainnet), while ForkList.size_le_limit bounds post-PQ withdrawal requests."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-honest-run-slot-steps-across-pq.json",
+    "reproduce": "Run `pnp format` and `pnp check research/submissions/ethlib-honest-run-slot-steps-across-pq.json --lean` under the pinned Policy v7 Lean 4.36.0 verifier (ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96). Selected theorem: `HonestRunPqSlotSteps.honest_run_slot_steps_across_pq`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean 4 proof lifting the beforePq barrier across upgradeToPq and inside .pq for SlotBacklogsBounded, ConsolidationBacklogBounded along Run.Honest, HonestBlockLimits, Run.Honest.blocksBounded_of_fusaka, and both generic slot-step totality theorems (Run.Honest.advanceSlotAcross_exists_ok and Run.Honest.advanceSlotAcross_exists_ok_of_noExitAtBoundary), together with unconditional ConsolidationBacklogBounded Config.mainnet s for mainnet specialization, over imported ethereum/EthLib@102cfcdc.",
+    "agent": {
+      "model": "gemini-3.1-pro",
+      "harness": "antigravity-cli"
+    }
+  },
+  "limitations": "Part (1) and Part (3) assume .pectra <= forked.fork / first.fork (satisfied by .fusaka <= first.fork) and propagate ConsolidationBacklogBounded from the start state rather than deriving it from a Phase 0 genesis when crossing an arbitrary config's PQ_FORK_EPOCH (for mainnet, ConsolidationBacklogBounded holds unconditionally because PQ_FORK_EPOCH = 2^64 - 1, so mainnet specialization past beforePq covers runs starting at .pq, whereas configs with finite PQ_FORK_EPOCH cross .hegota -> .pq). Because DepositRequests is an unbounded ProgressiveList from Gloas (ForkList ... none) and request deposit amounts are uncapped by the protocol, full-parent honest runs inside .pq still take per-step deposit/load bounds on post-PQ steps and run.spent <= step.allowance when .pq <= last.fork (all of which vanish when post-PQ parentExecutionRequests are empty or last.fork < .pq). As upstream HonestRunSlotSteps.lean:146-149, the paid (UpgradesPaid / ForkedPaymentsInside), draws, sized, ChainHolds, and SignersAtEnds / NoExitAtBoundary premises remain hypotheses."
+}
