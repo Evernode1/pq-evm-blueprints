@@ -38,6 +38,7 @@
   "research_direction": "Priority #2 (IV-H): Execution Layer (ethereum/EthLib#5604 & #5689) -- validateTransaction frontier, Glamsterdam order, lifted rules",
   "provenance": {
     "mode": "discovery",
+    "discovery_basis": "Discovery audit 2026-12-19: inspected the pinned EthLib Execution.Transactions.Validity source defining validateTransaction, checkContents, minimumGas, intrinsicGas and LiftedRules, and scanned credited and open pq-evm-blueprints records (100 most recent PRs #4061-#4160 plus local indexes of 3,246 earlier PR titles) for validateTransaction, checkContents, checkTransaction, LiftedRules, insufficientGas, nonceOverflow, emptyAuthorizationList and noBlobData. The nearest records (#4159, #3785, #1447, #1047) cover the type-6 frame-check defect, envelope decoding, signature admission and fee lifecycle; none states the exact validateTransaction frontier across forks, the Glamsterdam check-order swap, or the lifted-rules irrelevance proved here.",
     "sources": [
       {
         "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/Validity.lean",
