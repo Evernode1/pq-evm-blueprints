@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Glamsterdam block-gas exact frontier: allocateGas reservoir iff, EIP-7778 refund irrelevance, header max, whole-block sums, 0 hypotheses",
+  "claim": "Contribution.result proves the exact block-gas accounting frontier of the pinned EthLib settlement entry points allocateGas and transactionBlockGas (imported through EthLib.Execution.Transactions.Settlement), with 0 hypotheses, for every fork, sender, transaction of every type, intrinsic gas, gas left, refund counter, signed state gas used and LiftedRules value, and with no custom definitions in the root statement. The allocateGas split conserves gas past intrinsic exactly, and its state-gas reservoir is 0 iff the fork is before Glamsterdam, the gas cap is lifted, or the gas past intrinsic fits under TX_MAX_GAS_LIMIT minus intrinsic; at Glamsterdam without lifting, execution gas is exactly that minimum and the reservoir is exactly the remainder. The blob component of transactionBlockGas is exactly calculateTotalBlobGas, a multiple of GAS_PER_BLOB that is 0 or at least GAS_PER_BLOB. From Glamsterdam the state component is exactly the nonnegative part of the signed state gas used and the execution component is exactly the larger of gas used before refund minus state gas and the EIP-7623 calldata floor, so by EIP-7778 the refund counter cannot change the block counts at all, and raising the state gas used raises the state component and never raises the execution component. Before Glamsterdam the state component is 0 and the execution component is exactly gasUsed after refund. The header gasUsed of one transaction and of any whole list of block-gas parts is exactly the larger of the execution and state counts, each count of a sum is exactly the sum of that count over the parts, and the header value lies between each component and their sum.",
+  "novelty": "The exact reservoir-vanishing iff across fork, lifting and cap headroom, the Glamsterdam refund-counter irrelevance of transactionBlockGas as a whole-record equality, the signed-state-gas monotonicity pair, and the whole-block component-sum plus header-max equations are stated together over the pinned allocateGas, transactionBlockGas and BlockGas entry points for all forks and transaction types. The nearest records cover the wei fee lifecycle after admission, the internal state-gas meter, the refund cap against the calldata floor, and frame state-gas reclassification; none characterizes the block counts a transaction contributes, when the reservoir is empty, or how a whole block aggregates.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1047",
+      "relationship": "Merged full fee lifecycle conservation over buyGas, settlement and blob burn in wei. That is the money accounting after admission; this result is the gas counting of the block itself: the allocateGas reservoir split, the execution, state and blob counts of transactionBlockGas, refund irrelevance from Glamsterdam, and whole-block aggregation with the header maximum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4719",
+      "relationship": "Open EIP-8037 state-gas meter reversibility frontier for charges, spills and refills inside execution. This result does not model the meter; it characterizes the transaction-level allocateGas reservoir and the block counts derived from the net signed state gas used, at every fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4331",
+      "relationship": "Open EIP-8037 StateGasMeter sequential composition and pinned creation prices. Composition inside the meter is a different entry point; this result aggregates BlockGas counts over a whole block and gives the exact header gasUsed as the maximum of the summed execution and state counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4680",
+      "relationship": "Open EIP-7623 floor by EIP-3529 refund three-cap frontier for the realized refund of one transaction. This result uses the calldata floor only as the exact lower branch of the Glamsterdam execution count and proves the refund counter is wholly irrelevant to block counts from Glamsterdam, the EIP-7778 rule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4415",
+      "relationship": "Closed record on the effect of EIP-8141 state-gas reclassification on payer and block gas. This result is fork-general over allocateGas and transactionBlockGas for every transaction type, with the reservoir iff, exact components on both sides of Glamsterdam, and list aggregation; it makes no reclassification claim."
+    }
+  ],
+  "research_direction": "Priority #2 (IV-H): Execution Layer Hegota (ethereum/EthLib#5604) -- EIP-7778/8037 block gas accounting, allocateGas reservoir, header gasUsed",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Transactions/Settlement.lean",
+        "title": "EthLib Execution Transactions Settlement (pinned 102cfcdc)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of allocateGas, GasAllocation, transactionBlockGas, BlockGas and gasUsed that the theorem is stated over; imported, not transcribed. The file is byte-identical at the earlier 7e6e4b91 pin, and every symbol in the statement was checked unchanged between the two pins.",
+        "priority_evidence": "Track Wave 2 pin EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 per AGENTS.md on research; Settlement.lean and BlobGas.lean identical at 7e6e4b91, TX_MAX_GAS_LIMIT and calldataFloor signatures unchanged."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7778",
+        "title": "EIP-7778: Block Gas Accounting without Refunds",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "From Glamsterdam the gas counted for a block is the gas used before the refund, so the refund counter cannot lower block counts; this result proves that irrelevance as a whole-record equality for transactionBlockGas.",
+        "priority_evidence": "EIP-7778, Glamsterdam block gas accounting rule."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8037",
+        "title": "EIP-8037: State Creation Gas Cost Increase",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Multidimensional metering splits block gas into execution and state counts with a state-gas reservoir past the 2^24 execution cap, and header gas used is the larger count; this result gives the exact split, reservoir iff and aggregation.",
+        "priority_evidence": "EIP-8037, Glamsterdam multidimensional metering."
+      }
+    ],
+    "discovery_basis": "Discovery audit 2026-12-21: inspected the pinned EthLib Execution.Transactions.Settlement source at EthLib@102cfcdc and diffed it against the local 7e6e4b91 copy (byte-identical; BlobGas identical, Validity changed only tokens to calldataTokens, checkVersions and Transaction.fork to typeAddedAt, none used here), and scanned the 500 most recent pq-evm-blueprints PRs #4259-#4760 plus GitHub issue search. Keyword hits: allocateGas 0, transactionBlockGas 0, BlockGas 0, 7778 0, reservoir only the open meter record #4719, block gas only the closed reclassification record #4415. The nearest records (#1047, #4719, #4331, #4680, #4415) cover wei settlement, the internal state-gas meter, the refund cap and reclassification; none states the allocateGas reservoir iff, the exact transactionBlockGas components on both sides of Glamsterdam, refund irrelevance, or whole-block aggregation proved here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-glamsterdam-block-gas-allocate-frontier.json",
+    "reproduce": "pnp check research/submissions/ethlib-glamsterdam-block-gas-allocate-frontier.json --lean under Policy v7; locally the artifact source with its single EthLib.Execution.Transactions.Settlement import compiles with Lean 4.36.0 --trust=0 against the pinned EthLib import closure, canonical size 11902 bytes, axioms propext/Classical.choice/Quot.sound only, no sorry or native_decide; direct proof-term scan flags only Contribution-internal auxiliary proof declarations, no pinned splitter or equation declaration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: duplication scan of the 500 most recent pq-evm-blueprints PRs, cross-pin stability diff of the pinned EthLib settlement definitions, derivation of the block-gas accounting frontier, Lean proof and this record."
+  },
+  "limitations": "The frontier is over the pinned EthLib allocateGas, transactionBlockGas and BlockGas definitions as functions of intrinsic gas, gas left, refund counter and net signed state gas used; it does not prove that a run produces those inputs, that intrinsic gas or the calldata floor take any particular value, or anything about header validity, gas-limit admissibility or the wei settlement of the same transaction."
+}
