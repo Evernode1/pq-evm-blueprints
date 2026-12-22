@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib MODEXP gas exact frontier: EIP-198/2565/7883 regimes, min iff, Fusaka-Berlin ordering (formal)",
+  "claim": "Contribution.result proves, for every fork and every base, modulus, exponent length and exponent head, the exact MODEXP gas frontier of the pinned EthLib entry points complexity, iterations and gasCost: base/modulus symmetry of complexity and gas; the exact complexity formula in each of the three pricing regimes (pre-Berlin EIP-198 piecewise in the longer length, Berlin EIP-2565 words squared, Fusaka EIP-7883 flat 16 up to 32 bytes and twice words squared above); the exact iteration count with 8 or 16 per exponent byte past the first 32 and the log2 head term; the exact gas formula in each regime (cost/20, max 200 (cost/3), max 500 cost); the flat-complexity iff (Fusaka complexity 16 exactly when the longer length is at most 32), the Berlin zero-complexity iff, and the one-iteration iff (exponent length at most 32 and head below 4); the exact minimum-binding thresholds in all three regimes, including Berlin gas 200 exactly when the raw cost is at most 602; the cross-regime ordering that Fusaka gas is never below Berlin-regime gas on identical inputs; and attainment witnesses in each regime.",
+  "novelty": "No pq-evm-blueprints record states the MODEXP pricing frontier: issue search for modexp, EIP-198, EIP-2565, EIP-7883, complexity, iterations and gasCost returned zero hits, and the 500 most recent PR titles contain no MODEXP entry. The pinned EthLib proof file proves Fusaka monotonicity and empty-input values only; it does not give the exact three-regime formulas, the minimum-binding iff thresholds (the Berlin threshold is 602, not the naive 600, because of the division), the one-iteration characterization, or the Fusaka-over-Berlin ordering on identical inputs. This bundle closes that frontier in one statement over the pinned definitions with zero hypotheses and zero custom definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1047",
+      "relationship": "Merged full fee lifecycle accounting over EthLib settlement entry points; different subsystem (transaction fees, not the MODEXP precompile price) and no shared statement shape beyond exact accounting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4764",
+      "relationship": "Glamsterdam block-gas allocateGas frontier by the same author; different entry points and metering system, and this candidate deliberately avoids that shape after its provisional reject."
+    }
+  ],
+  "research_direction": "Priority #2 (IV-H): EthLib.Execution.Evm precompile gas exactness -- MODEXP EIP-198/2565/7883 pricing frontier across all forks.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Evm/Precompiles/Modexp/Gas.lean",
+        "title": "EthLib MODEXP Gas (pinned 102cfcdc)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of complexity, iterations and gasCost that the theorem is stated over; imported, not transcribed. Gas.lean and Constants.lean are byte-identical at the earlier local pin, verified by direct fetch and diff.",
+        "priority_evidence": "Track Wave 2 pin EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 per AGENTS.md on research; both MODEXP gas files identical between pins."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-198",
+        "title": "EIP-198: Big integer modular exponentiation",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Original MODEXP pricing: piecewise multiplication complexity times adjusted exponent length over 20; this result gives its exact form and zero-gas threshold in the pinned EthLib model.",
+        "priority_evidence": "EIP-198, Byzantium MODEXP precompile pricing."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-2565",
+        "title": "EIP-2565: ModExp Gas Cost",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Berlin repricing to words-squared complexity over 3 with a 200 minimum; this result proves the exact formula and that the minimum binds exactly up to raw cost 602.",
+        "priority_evidence": "EIP-2565, Berlin MODEXP repricing."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7883",
+        "title": "EIP-7883: ModExp Gas Cost Increase",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Fusaka repricing: flat complexity 16 up to 32 bytes, doubled iterations per extra exponent byte, 500 minimum; this result proves the flat iff, the minimum threshold and that Fusaka never prices below the Berlin regime.",
+        "priority_evidence": "EIP-7883, Fusaka MODEXP repricing."
+      }
+    ],
+    "discovery_basis": "Discovery audit 2026-12-22: inspected the pinned EthLib MODEXP Gas and Constants sources at EthLib@102cfcdc and diffed them against the local copy (both byte-identical), read the pinned proof file to avoid restating its Fusaka monotonicity and empty-input lemmas, and scanned the 500 most recent pq-evm-blueprints PRs #4550-#5050 plus GitHub issue search. Keyword hits: modexp 0, EIP-198 0, EIP-2565 0, EIP-7883 0, complexity 0, iterations 0, gasCost 0. The exact three-regime frontier with minimum-binding thresholds and cross-regime ordering was unclaimed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-modexp-gas-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, import EthLib.Execution.Evm.Precompiles.Modexp.Gas from the pinned EthLib@102cfcdc stack, then check Contribution.result from the artifact source with lean --trust=0; axioms are propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: duplication scan of the 500 most recent pq-evm-blueprints PRs and issue search, cross-pin stability diff of the pinned EthLib MODEXP gas definitions, derivation of the exact three-regime pricing frontier, Lean proof and this record. Exact three-regime MODEXP gas frontier over the pinned EthLib complexity, iterations and gasCost definitions: symmetry, exact formulas, flat/zero/one-iteration iff characterizations, minimum-binding thresholds including the Berlin 602 boundary, Fusaka-over-Berlin ordering, and attainment witnesses, with zero hypotheses and zero custom definitions."
+  },
+  "limitations": "The frontier is over the pinned EthLib complexity, iterations and gasCost functions of the three lengths and the exponent head; it does not characterize input parsing, the exponent-head extraction from calldata, length caps, or the modular exponentiation result itself. Cross-regime ordering is proved for Fusaka against the Berlin regime; the pre-Berlin regime can price above or below Berlin depending on size, so no total order across all three regimes is claimed."
+}
