@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib trie hex-prefix codec exact: encode-decode bijection, canonical iff, error frontier, size accounting (formal)",
+  "claim": "Contribution.result proves, for every nibble path, leaf flag and byte string, the exact hex-prefix codec frontier of the pinned EthLib entry points nibbleListToCompact, compactToNibbleList, bytesToNibbleList and packNibbles: decoding an encoding returns the original path and flag; the encoded size is exactly path length over two plus one; the encoding nibbles are exactly flag, zero padding, path for even paths and flag-plus-one, path for odd paths; the encoding is injective in path and flag jointly, so no two trie nodes alias; a byte string decodes successfully if and only if it is the encoding of some path and flag, so the decoder accepts exactly the canonical encodings and nothing else; the nibble expansion of any byte string has exactly twice its size in nibbles; packing then expanding is the identity on every even nibble list; every byte splits exactly as sixteen times its high nibble plus its low nibble; the empty error occurs if and only if the input is empty; every decode error is one of the three named errors with its exact numeric range (invalid first nibble above 3 and below 16, nonzero padding between 1 and 15); each error form is attained for every value in its range; and the Yellow Paper witnesses 0x20 and 0x112345 decode to the empty leaf path and the extension path 1,2,3,4,5.",
+  "novelty": "No pq-evm-blueprints record states the hex-prefix codec frontier: the 600 most recent PR titles (#4810-#5410, scanned 2026-12-23) contain zero hits for hexprefix, hex prefix, nibble or compact, and the pinned EthLib HexPrefix module ships the encoder and decoder with no proved inverse, canonicality or error characterization. This is deliberately not another exact gas-formula bundle of the shape that flipped to final reject in #5052 (MODEXP pricing) and #4764 (Glamsterdam block gas): it is a two-sided bijection and canonical-form characterization of the trie path encoding every state-trie leaf and extension node depends on, with the complete error frontier and attainment for every error value, zero hypotheses and zero custom definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5052",
+      "relationship": "MODEXP gas exact frontier by the same author, final merit reject after provisional accept; different subsystem (precompile pricing, not trie encoding) and this candidate deliberately avoids the exact-formula shape in favour of a codec bijection with canonical iff and error frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1047",
+      "relationship": "Merged full fee lifecycle accounting over EthLib settlement entry points; different subsystem (transaction fees, not the state-trie path encoding) and no shared statement shape beyond exactness over pinned definitions."
+    }
+  ],
+  "research_direction": "Priority #2 (IV-H): EthLib.Execution.Trie hex-prefix path codec bijection, canonical-form iff and complete error frontier.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Trie/HexPrefix.lean",
+        "title": "EthLib Trie HexPrefix (pinned 102cfcdc)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of nibbleListToCompact, compactToNibbleList, bytesToNibbleList, packNibbles and HexPrefixError that the theorem is stated over; imported, not transcribed. The file at the Wave 2 pin is byte-identical to the local copy, verified by direct fetch and diff on 2026-12-23.",
+        "priority_evidence": "Track Wave 2 pin EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 per AGENTS.md on research; HexPrefix.lean identical between pins."
+      },
+      {
+        "reference": "https://github.com/ethereum/yellowpaper/blob/efc5f9a1f356cba376c978eedb63cb0363c2aa85/Paper.tex",
+        "title": "Ethereum Yellow Paper, Appendix C: hex-prefix encoding",
+        "authors": [
+          "Gavin Wood"
+        ],
+        "relationship": "Defines HP(x, t), the encoding the pinned EthLib module implements, including the 0x200f1cb8 and 0x112345 examples; the Yellow Paper defines only the encoding, and this result proves the pinned decoder accepts exactly its outputs.",
+        "priority_evidence": "Yellow Paper Appendix C, hex-prefix encoding of trie paths."
+      },
+      {
+        "reference": "https://ethereum.org/en/developers/docs/data-structures-and-encoding/patricia-merkle-trie/",
+        "title": "Merkle Patricia Trie documentation",
+        "authors": [
+          "ethereum.org contributors"
+        ],
+        "relationship": "Documents leaf and extension node path encoding in the state trie, the protocol context where a non-canonical or aliased path encoding would corrupt node identity.",
+        "priority_evidence": "State trie leaf/extension path encoding reference."
+      }
+    ],
+    "discovery_basis": "Discovery audit 2026-12-23: after the #5052 MODEXP and #4764 Glamsterdam exact-formula bundles flipped to final reject, audited credited versus rejected shapes and chose a bijection/canonical-form subsystem instead. Fetched the pinned EthLib HexPrefix.lean at EthLib@102cfcdc and diffed it against the local copy (byte-identical), and scanned the 600 most recent pq-evm-blueprints PR titles #4810-#5410: hexprefix 0, hex prefix 0, nibble 0, compact 0. The encode-decode bijection, canonical iff and error frontier were unclaimed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hexprefix-codec-bijection-frontier.json",
+    "reproduce": "Lean 4.36.0, import EthLib.Execution.Trie.HexPrefix from the pinned EthLib@102cfcdc stack, then check Contribution.result from the artifact source with lean --trust=0; axioms are propext and Quot.sound only, canonical size 14086 of 32768 bytes, zero custom definitions."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: credited-versus-rejected shape audit after the #5052 and #4764 final rejects, duplication scan of the 600 most recent pq-evm-blueprints PRs, cross-pin stability diff of the pinned EthLib HexPrefix definitions, derivation of the codec bijection, canonical-form iff and error frontier, Lean proof and this record. Exact hex-prefix codec frontier over the pinned EthLib nibbleListToCompact, compactToNibbleList, bytesToNibbleList and packNibbles definitions: decode-after-encode identity, joint injectivity, canonical iff, exact size accounting, complete error classification with attainment, with zero hypotheses and zero custom definitions."
+  },
+  "limitations": "The frontier is over the pinned EthLib hex-prefix encoder, decoder, nibble expansion and packing functions; it does not characterize trie node RLP serialization, hash commitments, or path traversal in the full Merkle Patricia trie. Canonicality is exactly decoder acceptance, which is the property the pinned module documents; no claim is made about encodings other implementations might accept."
+}
