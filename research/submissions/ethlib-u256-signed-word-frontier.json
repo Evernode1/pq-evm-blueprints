@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib U256 signed word exact frontier: range, inverse iff, sign, negation fixed points, order (formal)",
+  "claim": "Contribution.result proves, for every pinned EthLib U256 word and every integer, the exact signed-word frontier of U256.toSigned and U256.fromSigned: the signed value always lies in [-2^255, 2^255); fromSigned inverts toSigned on every word; toSigned of fromSigned n equals n if and only if n lies in that exact range; toSigned is injective, so no two words alias; the signed value is negative if and only if the unsigned value is at least 2^255, and nonnegative if and only if it is below 2^255; zero, minus one, the minimum -2^255 and the maximum 2^255-1 occur exactly at unsigned values 0, 2^256-1, 2^255 and 2^255-1 respectively, and both bounds are attained; negation commutes with toSigned except at the minimum word, and the signed value of the negated word equals the original exactly for the two fixed points zero and the minimum word; the absolute signed value is at most 2^255 with equality only at the minimum word; signed order agrees with unsigned order inside each half and every negative-half word is signed-below every nonnegative-half word; fromSigned is periodic with exact period dividing 2^256; and adding 2^256 exactly on the negative half reconstructs the unsigned value. Zero hypotheses and zero custom definitions.",
+  "novelty": "No pq-evm-blueprints record states the U256 signed-word frontier: the 600 most recent PR titles (#5145-#5744, scanned 2026-12-25) contain zero hits for u256, signed-word or toSigned, and a code search for toSigned in the track repository returns zero results. This is deliberately not another exact gas-formula bundle of the shape that flipped to final reject in #5052 (MODEXP pricing) and #4764 (Glamsterdam block gas), and not a codec bijection of the shape that verifier-stopped in #5417 (hex-prefix, isolated type mismatches): it is the two's-complement arithmetic frontier of the single pinned signed conversion every SDIV, SMOD, SLT, SGT and SAR semantics depends on, stated only over BitVec, Int and Nat so no custom pinned type can mismatch in the isolated verifier, with exact range, inverse iff, negation fixed points and order reversal across halves.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5417",
+      "relationship": "Hex-prefix codec bijection by the same author, verifier-stop final zero from isolated Lean type mismatches on a custom pinned path type; different subsystem (trie encoding, not signed arithmetic) and this candidate deliberately uses only BitVec, Int and Nat types from EthLib.Base.U256."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5052",
+      "relationship": "MODEXP gas exact frontier by the same author, final merit reject after provisional accept; different subsystem (precompile pricing, not signed word arithmetic) and this candidate avoids the exact gas-formula shape."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1047",
+      "relationship": "Merged full fee lifecycle accounting over EthLib settlement entry points; different subsystem (transaction fees, not the signed U256 conversion) and no shared statement shape beyond exactness over pinned definitions."
+    }
+  ],
+  "research_direction": "EthLib.Base.U256 signed conversion: exact range, inverse iff, negation fixed points and signed order frontier.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Base/U256.lean",
+        "title": "EthLib Base U256 (pinned 102cfcdc)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of U256, U256.toSigned and U256.fromSigned that the theorem is stated over; imported, not transcribed.",
+        "priority_evidence": "Track Wave 2 pin EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 per AGENTS.md on research."
+      },
+      {
+        "reference": "https://ethereum.org/en/developers/docs/evm/opcodes/",
+        "title": "EVM opcodes documentation",
+        "authors": [
+          "ethereum.org contributors"
+        ],
+        "relationship": "Documents the signed EVM operations SDIV, SMOD, SLT, SGT and SAR whose semantics rest on the two's-complement signed interpretation of a 256-bit word proved exact here.",
+        "priority_evidence": "Signed opcode semantics reference."
+      }
+    ],
+    "discovery_basis": "Discovery audit 2026-12-25: after #5417 verifier-stopped on isolated custom-type mismatches and #5052/#4764 exact gas bundles flipped to final reject, audited credited versus rejected shapes and chose a pinned arithmetic conversion stated only over BitVec, Int and Nat. Scanned the 600 most recent pq-evm-blueprints PR titles #5145-#5744 (u256, signed-word, toSigned all zero hits) and code-searched toSigned in the track repository (zero results). The exact signed range, inverse iff, negation fixed points and cross-half order reversal were unclaimed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-u256-signed-word-frontier.json",
+    "reproduce": "Lean 4.36.0, import EthLib.Base.U256 from the pinned EthLib@102cfcdc stack, then check Contribution.result from the artifact source with lean --trust=0; axioms are propext and Quot.sound only, canonical size 16262 of 32768 bytes, zero custom definitions."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: credited-versus-rejected-versus-verifier-stop shape audit after the #5417, #5052 and #4764 terminal zeros, duplication scan of the 600 most recent pq-evm-blueprints PRs plus repository code search, derivation of the exact signed-word frontier, Lean proof and this record. Exact two's-complement frontier over the pinned EthLib U256.toSigned and U256.fromSigned definitions: exact range with attainment, inverse iff, injectivity, sign and extremal characterizations, negation law with exact fixed points, absolute bound, signed order inside and across halves, periodicity and unsigned reconstruction, with zero hypotheses and zero custom definitions."
+  },
+  "limitations": "The frontier is over the pinned EthLib U256 signed conversion functions only; it does not characterize SDIV, SMOD, SLT, SGT or SAR opcode execution, gas costs, or sign extension from narrower widths. Periodicity is stated as invariance under adding 2^256, not as a complete fiber classification of fromSigned."
+}
